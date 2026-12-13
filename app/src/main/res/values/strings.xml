@@ -118,4 +118,17 @@
     <string name="network_stage_failed">Failure observed</string>
     <string name="network_stage_mixed">Both completion and failure observed</string>
     <string name="network_stages_limit">These are events from this check, not separate tests or proof of current connectivity. DNS may concern a proxy; connection setup may include TLS. A completed HTTP exchange is not necessarily a successful endpoint response.</string>
+    <string name="power_diagnostics_title">Power and background restrictions</string>
+    <string name="power_diagnostics_limit">Read-only Android status for this app. A point-in-time reading of separate settings, not proof of background execution, scheduling, future availability or other apps. No history is kept.</string>
+    <string name="power_read">Read power status</string>
+    <string name="power_unobserved">Power status not observed in this session.</string>
+    <string name="power_read_time">Reading completed: %1$s</string>
+    <string name="power_saver">Battery saver enabled</string>
+    <string name="power_idle">Device idle restrictions active</string>
+    <string name="power_background_restriction">Android background restriction for Uptivue</string>
+    <string name="power_allowlist">Uptivue on power allowlist</string>
+    <string name="power_flag_value">%1$s: %2$s</string>
+    <string name="power_yes">Yes</string>
+    <string name="power_no">No</string>
+    <string name="power_unknown">Unknown</string>
 </resources>

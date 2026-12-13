@@ -118,4 +118,17 @@
     <string name="network_stage_failed">Наблюдался сбой</string>
     <string name="network_stage_mixed">Наблюдались завершение и сбой</string>
     <string name="network_stages_limit">Это события одной проверки, а не отдельные тесты или доказательство текущей доступности. DNS может относиться к прокси, а установка соединения включать TLS. Завершение обмена HTTP не обязательно означает успешный ответ сервера.</string>
+    <string name="power_diagnostics_title">Энергосбережение и фоновая работа</string>
+    <string name="power_diagnostics_limit">Только чтение состояния Android для Uptivue. Разовый снимок отдельных настроек, не доказательство фонового выполнения, работы планировщика, будущей доступности или работы других приложений. История не сохраняется.</string>
+    <string name="power_read">Проверить энергосбережение</string>
+    <string name="power_unobserved">В этом сеансе состояние энергосбережения не проверялось.</string>
+    <string name="power_read_time">Проверка завершена: %1$s</string>
+    <string name="power_saver">Режим энергосбережения включён</string>
+    <string name="power_idle">Ограничения режима простоя активны</string>
+    <string name="power_background_restriction">Ограничение фоновой работы Uptivue в Android</string>
+    <string name="power_allowlist">Uptivue в списке исключений энергосбережения</string>
+    <string name="power_flag_value">%1$s: %2$s</string>
+    <string name="power_yes">Да</string>
+    <string name="power_no">Нет</string>
+    <string name="power_unknown">Неизвестно</string>
 </resources>

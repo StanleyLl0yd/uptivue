@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, m2/on-m1-foundation, m3/network-stage-evidence]
+    branches: [main, m2/on-m1-foundation, m3/network-stage-evidence, m3/power-diagnostics]
   workflow_dispatch:
 
 permissions: {}
