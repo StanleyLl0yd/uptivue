@@ -228,8 +228,11 @@ abstract class AvailabilityDao {
     }
 }
 
+private const val AVAILABILITY_SCHEMA_VERSION = 2
+private const val STAGE_TRACE_SCHEMA_VERSION = 3
+
 val AVAILABILITY_MIGRATION =
-    object : Migration(1, 2) {
+    object : Migration(1, AVAILABILITY_SCHEMA_VERSION) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL(
                 "CREATE TABLE IF NOT EXISTS availability_contract (id TEXT NOT NULL PRIMARY KEY, " +
@@ -259,7 +262,7 @@ val AVAILABILITY_MIGRATION =
     }
 
 val STAGE_TRACE_MIGRATION =
-    object : Migration(2, 3) {
+    object : Migration(AVAILABILITY_SCHEMA_VERSION, STAGE_TRACE_SCHEMA_VERSION) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("ALTER TABLE availability_observation ADD COLUMN stageTrace TEXT")
         }

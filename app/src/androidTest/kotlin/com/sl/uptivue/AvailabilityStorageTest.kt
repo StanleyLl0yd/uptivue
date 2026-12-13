@@ -199,27 +199,27 @@ class AvailabilityStorageTest {
     private fun seedAvailabilityTables(db: android.database.sqlite.SQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `availability_contract` (`id` TEXT NOT NULL, `revision` " +
-            "INTEGER NOT NULL, `graceMillis` INTEGER NOT NULL, `endpointCiphertext` BLOB NOT " +
-            "NULL, `createdWallMillis` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+                "INTEGER NOT NULL, `graceMillis` INTEGER NOT NULL, `endpointCiphertext` BLOB NOT " +
+                "NULL, `createdWallMillis` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         )
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `availability_observation` (`sequence` INTEGER PRIMARY " +
-            "KEY AUTOINCREMENT NOT NULL, `evidenceId` TEXT NOT NULL, `contractId` TEXT NOT " +
-            "NULL, `contractRevision` INTEGER NOT NULL, `completedWallMillis` INTEGER NOT NULL, " +
-            "`startedElapsedMillis` INTEGER NOT NULL, `completedElapsedMillis` INTEGER NOT " +
-            "NULL, `sessionId` TEXT NOT NULL, `pathToken` TEXT, `outcomeKind` TEXT NOT NULL, " +
-            "`httpStatus` INTEGER, `detail` TEXT, `scopeGap` TEXT, `transports` TEXT, " +
-            "`platformInternet` INTEGER, `platformValidated` INTEGER, `metered` INTEGER, " +
-            "FOREIGN KEY(`contractId`) REFERENCES `availability_contract`(`id`) ON UPDATE NO " +
-            "ACTION ON DELETE CASCADE )",
+                "KEY AUTOINCREMENT NOT NULL, `evidenceId` TEXT NOT NULL, `contractId` TEXT NOT " +
+                "NULL, `contractRevision` INTEGER NOT NULL, `completedWallMillis` INTEGER NOT NULL, " +
+                "`startedElapsedMillis` INTEGER NOT NULL, `completedElapsedMillis` INTEGER NOT " +
+                "NULL, `sessionId` TEXT NOT NULL, `pathToken` TEXT, `outcomeKind` TEXT NOT NULL, " +
+                "`httpStatus` INTEGER, `detail` TEXT, `scopeGap` TEXT, `transports` TEXT, " +
+                "`platformInternet` INTEGER, `platformValidated` INTEGER, `metered` INTEGER, " +
+                "FOREIGN KEY(`contractId`) REFERENCES `availability_contract`(`id`) ON UPDATE NO " +
+                "ACTION ON DELETE CASCADE )",
         )
         db.execSQL(
             "CREATE UNIQUE INDEX IF NOT EXISTS `index_availability_observation_evidenceId` ON " +
-            "`availability_observation` (`evidenceId`)",
+                "`availability_observation` (`evidenceId`)",
         )
         db.execSQL(
             "CREATE INDEX IF NOT EXISTS `index_availability_observation_contractId` ON " +
-            "`availability_observation` (`contractId`)",
+                "`availability_observation` (`contractId`)",
         )
     }
 
