@@ -1,0 +1,58 @@
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import groovy.json.JsonOutput
+
+// Verified plugins only, strict verification remains active. Never compile or execute
+// candidate library artifacts during this diagnostic task.
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    root.tasks.register("probeReleaseInputs") {
+        doLast {
+            def report = []
+            def failed = false
+            root.subprojects.each { project ->
+                def selected = project.configurations.findAll { c ->
+                    if (!c.canBeResolved) return false
+                    def name = c.name.toLowerCase(java.util.Locale.ROOT)
+                    if (name.contains("debug")) return false
+                    if (project.name == "core") {
+                        return name.contains("classpath") || name.contains("annotationprocessor")
+                    }
+                    if (project.name != "app") return false
+                    return (name.contains("release") && (name.contains("classpath") ||
+                            name.contains("protobuf"))) || name.startsWith("kotlincompiler") ||
+                            name.startsWith("kotlinbuildtools") || name.startsWith("kspplugin") ||
+                            name.startsWith("_internal-unified-test-platform") ||
+                            name.startsWith("protobufTool".toLowerCase(java.util.Locale.ROOT)) ||
+                            name in ["androidapis", "androidjdkimage", "corelibrarydesugaring", "androidjacocoant"]
+                }.sort { it.name }
+                if (selected.isEmpty()) throw new GradleException("No release input configurations for " + project.path)
+                selected.each { cfg ->
+                    def entry = [project: project.path, configuration: cfg.name, artifacts: 0, failures: []]
+                    try {
+                        def collection = cfg.incoming.artifactView {
+                            lenient(true)
+                            componentFilter { id -> id instanceof ModuleComponentIdentifier }
+                        }.artifacts
+                        entry.artifacts = collection.artifacts.size()
+                        collection.failures.each { failure ->
+                            def writer = new StringWriter()
+                            failure.printStackTrace(new PrintWriter(writer))
+                            entry.failures.add(writer.toString().take(24000))
+                        }
+                    } catch (Exception failure) {
+                        def writer = new StringWriter()
+                        failure.printStackTrace(new PrintWriter(writer))
+                        entry.failures.add(writer.toString().take(24000))
+                    }
+                    failed |= !entry.failures.isEmpty()
+                    report.add(entry)
+                    println("INPUT " + project.path + ":" + cfg.name + " artifacts=" + entry.artifacts +
+                            " failures=" + entry.failures.size())
+                    new File(System.getenv("UPTIVUE_DISCOVERY_DIR"), "release-inputs.json").text =
+                            JsonOutput.prettyPrint(JsonOutput.toJson(report)) + "\n"
+                }
+            }
+            if (failed) throw new GradleException("Incomplete strict release input resolution; see retained report")
+        }
+    }
+}
