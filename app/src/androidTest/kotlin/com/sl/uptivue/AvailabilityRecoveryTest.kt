@@ -9,6 +9,7 @@ import com.sl.uptivue.core.availability.ProbeOutcome
 import com.sl.uptivue.data.EvidenceDatabase
 import com.sl.uptivue.data.network.AVAILABILITY_MIGRATION
 import com.sl.uptivue.data.network.AvailabilityStore
+import com.sl.uptivue.data.network.ContractHistory
 import com.sl.uptivue.data.network.DefaultNetworkObserver
 import com.sl.uptivue.data.network.EndpointCipher
 import com.sl.uptivue.data.network.HttpsEndpoint
@@ -131,78 +132,7 @@ class AvailabilityRecoveryTest {
                 val id = requireNotNull(store.create(endpoint, 0))
                 assertTrue(requireNotNull(store.history(id)).records.isEmpty())
 
-                assertEquals(ManualCheckResult.RECORDED, checks.run(id))
-                val first = requireNotNull(store.history(id))
-                assertEquals(
-                    "Initial raw observation",
-                    ProbeOutcome.HttpResponse(204),
-                    first.timeline.latest
-                        ?.latest
-                        ?.outcome,
-                )
-                assertEquals("Initial assessment", ContractOutcome.OBSERVED_SUCCESS, first.timeline.latest?.outcome)
-                assertTrue(first.timeline.incidents.isEmpty())
-
-                assertEquals(ManualCheckResult.RECORDED, checks.run(id))
-                val failed = requireNotNull(store.history(id))
-                assertEquals(
-                    "Failure raw observation",
-                    ProbeOutcome.HttpResponse(503),
-                    failed.timeline.latest
-                        ?.latest
-                        ?.outcome,
-                )
-                assertEquals("Failure assessment", ContractOutcome.CONFIRMED_VIOLATION, failed.timeline.latest?.outcome)
-                val incident = failed.timeline.incidents.single()
-                assertNull(incident.recovery)
-                assertEquals(incident.confirmation.latest.id, incident.firstFailureId)
-
-                assertEquals(ManualCheckResult.RECORDED, checks.run(id))
-                val recovered = requireNotNull(store.history(id))
-                assertEquals(
-                    "Recovery raw observation",
-                    ProbeOutcome.HttpResponse(204),
-                    recovered.timeline.latest
-                        ?.latest
-                        ?.outcome,
-                )
-                assertEquals(
-                    "Recovery assessment",
-                    ContractOutcome.OBSERVED_SUCCESS,
-                    recovered.timeline.latest?.outcome,
-                )
-                val resolved = recovered.timeline.incidents.single()
-                assertEquals(incident.confirmation.latest.id, resolved.confirmation.latest.id)
-                assertEquals(
-                    recovered.timeline.latest
-                        ?.latest
-                        ?.id,
-                    resolved.recovery?.id,
-                )
-                assertEquals(
-                    listOf(
-                        ProbeOutcome.HttpResponse(204),
-                        ProbeOutcome.HttpResponse(503),
-                        ProbeOutcome.HttpResponse(204),
-                    ),
-                    recovered.records.map { it.evidence().outcome },
-                )
-                assertTrue(recovered.records.all { it.scopeGap == null && it.pathToken != null })
-                assertEquals(
-                    1,
-                    recovered.records
-                        .map { it.pathToken }
-                        .toSet()
-                        .size,
-                )
-                assertEquals(
-                    1,
-                    recovered.records
-                        .map { it.sessionId }
-                        .toSet()
-                        .size,
-                )
-                assertEquals(0, recovered.timeline.ignoredObservations)
+                assertRecoveryJourney(store, checks, id)
             } finally {
                 checks.stopObservation()
                 database.close()
@@ -210,4 +140,87 @@ class AvailabilityRecoveryTest {
             }
             Unit
         }
+
+    private suspend fun assertRecoveryJourney(
+        store: AvailabilityStore,
+        checks: ManualAvailabilityCheck,
+        id: UUID,
+    ) {
+        assertEquals(ManualCheckResult.RECORDED, checks.run(id))
+        val first = requireNotNull(store.history(id))
+        assertEquals(
+            "Initial raw observation",
+            ProbeOutcome.HttpResponse(204),
+            first.timeline.latest
+                ?.latest
+                ?.outcome,
+        )
+        assertEquals("Initial assessment", ContractOutcome.OBSERVED_SUCCESS, first.timeline.latest?.outcome)
+        assertTrue(first.timeline.incidents.isEmpty())
+
+        assertEquals(ManualCheckResult.RECORDED, checks.run(id))
+        val failed = requireNotNull(store.history(id))
+        assertEquals(
+            "Failure raw observation",
+            ProbeOutcome.HttpResponse(503),
+            failed.timeline.latest
+                ?.latest
+                ?.outcome,
+        )
+        assertEquals("Failure assessment", ContractOutcome.CONFIRMED_VIOLATION, failed.timeline.latest?.outcome)
+        val incident = failed.timeline.incidents.single()
+        assertNull(incident.recovery)
+        assertEquals(incident.confirmation.latest.id, incident.firstFailureId)
+
+        assertEquals(ManualCheckResult.RECORDED, checks.run(id))
+        val recovered = requireNotNull(store.history(id))
+        assertEquals(
+            "Recovery raw observation",
+            ProbeOutcome.HttpResponse(204),
+            recovered.timeline.latest
+                ?.latest
+                ?.outcome,
+        )
+        assertEquals(
+            "Recovery assessment",
+            ContractOutcome.OBSERVED_SUCCESS,
+            recovered.timeline.latest?.outcome,
+        )
+        val resolved = recovered.timeline.incidents.single()
+        assertEquals(incident.confirmation.latest.id, resolved.confirmation.latest.id)
+        assertEquals(
+            recovered.timeline.latest
+                ?.latest
+                ?.id,
+            resolved.recovery?.id,
+        )
+        assertComparableHistory(recovered)
+    }
+
+    private fun assertComparableHistory(recovered: ContractHistory) {
+        assertEquals(
+            listOf(
+                ProbeOutcome.HttpResponse(204),
+                ProbeOutcome.HttpResponse(503),
+                ProbeOutcome.HttpResponse(204),
+            ),
+            recovered.records.map { it.evidence().outcome },
+        )
+        assertTrue(recovered.records.all { it.scopeGap == null && it.pathToken != null })
+        assertEquals(
+            1,
+            recovered.records
+                .map { it.pathToken }
+                .toSet()
+                .size,
+        )
+        assertEquals(
+            1,
+            recovered.records
+                .map { it.sessionId }
+                .toSet()
+                .size,
+        )
+        assertEquals(0, recovered.timeline.ignoredObservations)
+    }
 }

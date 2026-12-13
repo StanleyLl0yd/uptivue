@@ -253,8 +253,13 @@ private fun LazyListScope.destinationItems(
             item { InfoCard(R.string.local_only, R.string.foundation_description) }
         }
 
-        Destination.CONTRACTS -> networkContracts(network.state, network.model)
-        Destination.INCIDENTS -> networkIncidents(network.state, network.model)
+        Destination.CONTRACTS -> {
+            networkContracts(network.state, network.model)
+        }
+
+        Destination.INCIDENTS -> {
+            networkIncidents(network.state, network.model)
+        }
 
         Destination.DIAGNOSTICS -> {
             networkDiagnostics(network.state, network.model)

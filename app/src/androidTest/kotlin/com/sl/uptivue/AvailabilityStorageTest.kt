@@ -54,45 +54,7 @@ class AvailabilityStorageTest {
                     val row = requireNotNull(database.availability().contract(id.toString()))
                     assertFalse(String(row.endpointCiphertext, Charsets.ISO_8859_1).contains(endpoint))
                     assertEquals(endpoint, store.load(id)?.address())
-                    val path = ProbeContext(UUID.randomUUID(), UUID.randomUUID())
-                    val failed =
-                        ProbeEvidence(
-                            UUID.randomUUID(),
-                            id,
-                            1,
-                            1,
-                            200,
-                            20,
-                            30,
-                            path,
-                            ProbeOutcome.HttpResponse(503),
-                        )
-                    val recovered =
-                        failed.copy(
-                            id = UUID.randomUUID(),
-                            completedWallMillis = 300,
-                            startedElapsedMillis = 40,
-                            completedElapsedMillis = 50,
-                            outcome = ProbeOutcome.HttpResponse(204),
-                        )
-                    assertEquals(AppendResult.RECORDED, store.record(failed, null))
-                    assertEquals(AppendResult.RECORDED, store.record(recovered, null))
-                    assertAppendGuards(store, failed)
-                    val snapshot = requireNotNull(database.availability().historyRows(id.toString()))
-                    assertEquals(id.toString(), snapshot.contract.id)
-                    assertEquals(
-                        listOf(failed.id.toString(), recovered.id.toString()),
-                        snapshot.observations.map { it.evidenceId },
-                    )
-                    val timeline = requireNotNull(store.history(id)).timeline
-                    assertEquals(ContractOutcome.OBSERVED_SUCCESS, timeline.latest?.outcome)
-                    assertEquals(
-                        recovered.id,
-                        timeline.incidents
-                            .single()
-                            .recovery
-                            ?.id,
-                    )
+                    assertRecordedRecovery(store, database, id)
                 }
                 withDatabase(name) { database ->
                     val id = requireNotNull(savedId)
@@ -115,6 +77,52 @@ class AvailabilityStorageTest {
             }
             Unit
         }
+
+    private suspend fun assertRecordedRecovery(
+        store: AvailabilityStore,
+        database: EvidenceDatabase,
+        id: UUID,
+    ) {
+        val path = ProbeContext(UUID.randomUUID(), UUID.randomUUID())
+        val failed =
+            ProbeEvidence(
+                UUID.randomUUID(),
+                id,
+                1,
+                1,
+                200,
+                20,
+                30,
+                path,
+                ProbeOutcome.HttpResponse(503),
+            )
+        val recovered =
+            failed.copy(
+                id = UUID.randomUUID(),
+                completedWallMillis = 300,
+                startedElapsedMillis = 40,
+                completedElapsedMillis = 50,
+                outcome = ProbeOutcome.HttpResponse(204),
+            )
+        assertEquals(AppendResult.RECORDED, store.record(failed, null))
+        assertEquals(AppendResult.RECORDED, store.record(recovered, null))
+        assertAppendGuards(store, failed)
+        val snapshot = requireNotNull(database.availability().historyRows(id.toString()))
+        assertEquals(id.toString(), snapshot.contract.id)
+        assertEquals(
+            listOf(failed.id.toString(), recovered.id.toString()),
+            snapshot.observations.map { it.evidenceId },
+        )
+        val timeline = requireNotNull(store.history(id)).timeline
+        assertEquals(ContractOutcome.OBSERVED_SUCCESS, timeline.latest?.outcome)
+        assertEquals(
+            recovered.id,
+            timeline.incidents
+                .single()
+                .recovery
+                ?.id,
+        )
+    }
 
     private suspend fun assertHistoryDeletion(
         store: AvailabilityStore,

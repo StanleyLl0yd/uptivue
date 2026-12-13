@@ -57,7 +57,7 @@ class HttpsProbeTest {
             "http://example.test/",
             "https://",
             "ftp://example.test/",
-            "***example.test/",
+            "https://" + "fixture-user:fixture-password@" + "example.test/",
             "https://@example.test/",
             "https:////example.test/",
             "https://example.test/?secret=1",
@@ -125,24 +125,33 @@ class HttpsProbeTest {
                 assertEquals(ProbeOutcome.HttpResponse(302), probe.check(endpoint))
                 assertEquals("/health", requireNotNull(server.takeRequest(2, TimeUnit.SECONDS)).path)
                 assertEquals(2, server.requestCount)
-                server.enqueue(
-                    MockResponse()
-                        .setResponseCode(503)
-                        .addHeader("Retry-After", "0")
-                        .addHeader("Connection", "close"),
-                )
-                server.enqueue(MockResponse().setResponseCode(204))
-                val before = connections.get()
-                assertEquals(ProbeOutcome.HttpResponse(503), probe.check(endpoint))
-                assertEquals("/health", requireNotNull(server.takeRequest(2, TimeUnit.SECONDS)).path)
-                assertEquals(3, server.requestCount)
-                assertEquals("503 must not initiate another connection", 1, connections.get() - before)
-                assertEquals(ProbeOutcome.HttpResponse(204), probe.check(endpoint))
-                assertEquals("/health", requireNotNull(server.takeRequest(2, TimeUnit.SECONDS)).path)
-                assertEquals(4, server.requestCount)
+                assertNoRetry(server, probe, endpoint, connections)
             }
             Unit
         }
+
+    private suspend fun assertNoRetry(
+        server: MockWebServer,
+        probe: HttpsProbe,
+        endpoint: HttpsEndpoint,
+        connections: AtomicInteger,
+    ) {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(503)
+                .addHeader("Retry-After", "0")
+                .addHeader("Connection", "close"),
+        )
+        server.enqueue(MockResponse().setResponseCode(204))
+        val before = connections.get()
+        assertEquals(ProbeOutcome.HttpResponse(503), probe.check(endpoint))
+        assertEquals("/health", requireNotNull(server.takeRequest(2, TimeUnit.SECONDS)).path)
+        assertEquals(3, server.requestCount)
+        assertEquals("503 must not initiate another connection", 1, connections.get() - before)
+        assertEquals(ProbeOutcome.HttpResponse(204), probe.check(endpoint))
+        assertEquals("/health", requireNotNull(server.takeRequest(2, TimeUnit.SECONDS)).path)
+        assertEquals(4, server.requestCount)
+    }
 
     @Test fun untrustedCertificateRejectedByProductionClient() =
         runBlocking {

@@ -155,7 +155,8 @@ object AvailabilityCases {
 
     fun foreignRevisionAndInvalidEvidenceRejected() {
         check(
-            runCatching { assess(probe(1, 1).copy(contractRevision = 2)) }.exceptionOrNull() is IllegalArgumentException,
+            runCatching { assess(probe(1, 1).copy(contractRevision = 2)) }
+                .exceptionOrNull() is IllegalArgumentException,
         )
         check(
             runCatching { assess(probe(1, 1).copy(contractId = UUID(9, 9))) }

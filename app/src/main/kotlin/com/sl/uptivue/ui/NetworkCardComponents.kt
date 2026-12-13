@@ -110,7 +110,11 @@ internal fun ObservedPath(row: AvailabilityObservationRow) {
     Text(stringResource(R.string.network_observed_transports, names.joinToString(", ")))
     Text(
         stringResource(
-            if (context.validatedByPlatform) R.string.network_platform_validated else R.string.network_platform_not_validated,
+            if (context.validatedByPlatform) {
+                R.string.network_platform_validated
+            } else {
+                R.string.network_platform_not_validated
+            },
         ),
     )
     Text(stringResource(if (context.metered) R.string.network_metered else R.string.network_unmetered))

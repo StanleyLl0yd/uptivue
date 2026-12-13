@@ -207,7 +207,11 @@ fun LazyListScope.networkIncidents(
             NetworkCard {
                 Text(
                     stringResource(
-                        if (incident.recovery == null) R.string.network_incident_open else R.string.network_incident_recovered,
+                        if (incident.recovery == null) {
+                            R.string.network_incident_open
+                        } else {
+                            R.string.network_incident_recovered
+                        },
                     ),
                     style = MaterialTheme.typography.titleMedium,
                 )
@@ -233,7 +237,11 @@ fun LazyListScope.networkIncidents(
                 }
                 Text(
                     stringResource(
-                        if (incident.recovery == null) R.string.network_retest_advice else R.string.network_recovery_limit,
+                        if (incident.recovery == null) {
+                            R.string.network_retest_advice
+                        } else {
+                            R.string.network_recovery_limit
+                        },
                     ),
                 )
             }
