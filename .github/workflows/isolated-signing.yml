@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           test -z "${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
-          ./gradlew --no-daemon --no-build-cache --no-configuration-cache --dependency-verification=strict :core:test :app:testReleaseUnitTest :app:lintRelease :app:bundleRelease :app:assembleRelease
+          ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' --no-build-cache --no-configuration-cache --dependency-verification=strict --info :core:test :app:testReleaseUnitTest :app:lintRelease :app:bundleRelease :app:assembleRelease
           test -z "$(git status --porcelain -- app/schemas app/gradle.lockfile core/gradle.lockfile gradle/verification-metadata.xml)"
       - name: Verify signing-only path using fresh disposable key
         run: python3 scripts/ci_verify_isolated_signing.py
