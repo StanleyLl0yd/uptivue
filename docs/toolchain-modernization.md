@@ -9,20 +9,21 @@ The actual selected baseline must be recovered from the current integration base
 | Component | Current | Latest observed stable | Initial candidate |
 | --- | --- | --- | --- |
 | AGP | 9.1.1 | 9.5.3 | 9.4.1 |
-| Gradle | 9.3.1 | 9.9.4 | 9.8.1 |
+| Gradle | 9.3.1 | 9.9.4 | 9.9.4 (compatibility experiment) |
 | Kotlin and Compose compiler plugin | 2.4.20 | 2.5.0 | 2.5.0 |
 | KSP2 | 2.3.6 | 2.3.15 | 2.3.15 |
 | Dagger/Hilt | 2.60.1 | 2.61 | 2.61 |
 | Room (2.x) | 2.8.4 | 2.8.5 | 2.8.5 |
 | JDK | 21 LTS | latest supported 21 security patch | 21 LTS |
 
-Kotlin's documented full-support matrix places Kotlin 2.5.0 at Gradle 8.14–9.8.1 and AGP 8.8.2–9.4.1. AGP 9.4/9.5 requires Gradle 9.6.0 or later. First evaluate the common fully supported range; KSP/Hilt/Room and project-specific compatibility still need verification. Evaluate AGP 9.5.3 with Gradle 9.8.1, then Gradle 9.9.4 separately; these exceed one or both published Kotlin full-support maxima, so accept only when official support is confirmed or a documented supported compatibility decision with independent review and complete practical evidence justifies the combination. Prefer fully supported stable combinations over newest individual numbers. Recheck release metadata, regression notices, actual artifact availability, and compatibility ranges at execution time. No alpha/beta/RC/nightly tooling. Do not migrate Room to a different major architecture or change approved JDK major solely for freshness.
+Kotlin 2.5.0's documented fully supported range ends at Gradle 9.8.1 / AGP 9.4.1. Gradle 9.9.4 (2026-12-10) contains additional critical and high severity fixes beyond the 9.8 line, including Kotlin DSL accessor injection and repository filter matching. Security takes priority over merely staying inside the older tested range. Initial isolated experiment: AGP 9.4.1, Gradle 9.9.4, Kotlin 2.5.0, KSP 2.3.15, Hilt 2.61, Room 2.8.5. The Gradle combination exceeds the published Kotlin full-support ceiling; it is not accepted. Confirm supported compatibility or obtain a documented independently reviewed compatibility decision with full practical evidence before protected integration. Evaluate AGP 9.5.3 separately after this experiment. Do not select an older vulnerable Gradle solely for its compatibility table. No previews. Retain the current verified baseline until remediation and acceptance; independently review security exposure of that baseline too. Recheck upstream support and advisories at integration.
 
 Primary references checked 2026-12-13:
 - https://developer.android.com/build/releases/about-agp
 - https://developer.android.com/build/releases/agp-9-5-0-release-notes
 - https://developer.android.com/build/releases/agp-9-4-0-release-notes
 - https://docs.gradle.org/9.9.4/release-notes.html
+- https://gradle.org/release-checksums/
 - https://kotlinlang.org/docs/gradle-configure-project.html
 - https://kotlinlang.org/docs/releases.html
 - https://github.com/google/ksp/releases
@@ -42,3 +43,7 @@ Primary references checked 2026-12-13:
 ## Acceptance
 
 Latest mutually compatible stable stack actually demonstrated, with exact versions and reproducible evidence, full changed-dependency provenance and advisory disposition, no regression in existing workflows, independent approval and protected integration. If full compatibility cannot yet be established, retain the newest verified supported combination and record the precise constraint. Recheck upstream on subsequent planned maintenance/security updates. No change to product scope or mandatory release criteria.
+
+## First experiment: metadata discovery (2026-12-13)
+
+The discovery workflow runs a SHA-256-verified Gradle 9.9.4 distribution in a fresh runner using a separate minimal build with no external plugins applied, no app code compiled, no signing, no production secrets, read-only repository access, and no shared Gradle cache. It collects candidate plugin and processor artifact metadata only. Gradle checksum-writing is restricted to that isolated discovery project, not the actual app or static analyzer. Candidate checksums are not accepted automatically; compare retained hashes against the existing frozen inventory and independently check each new row using the existing authoritative-repository collector. Partial failures are blockers and must be retained. No actual upgrade or compatibility assertion is made until the candidate project can run strict builds and mandatory tests. Actual plugin resolution, Android-specific variants, runtime dependencies, UTP and updated lockfiles require subsequent evidence. The official Gradle 9.9.4 distribution SHA-256 is b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b; published wrapper JAR SHA-256 is 621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8. The production wrapper and version catalog remain unchanged during this discovery.

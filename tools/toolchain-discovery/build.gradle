@@ -1,0 +1,77 @@
+import groovy.json.JsonOutput
+import org.gradle.api.attributes.plugin.GradlePluginApiVersion
+import org.gradle.api.attributes.java.TargetJvmVersion
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+
+// No external plugin is applied or loaded. This project only resolves candidate artifact bytes.
+def candidates = [
+    plugins: [
+        'com.android.tools.build:gradle:9.4.1',
+        'org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0',
+        'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.5.0',
+        'com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.15',
+        'com.google.dagger:hilt-android-gradle-plugin:2.61',
+        'com.google.protobuf:protobuf-gradle-plugin:0.10.1'
+    ],
+    processors: [
+        'androidx.room:room-compiler:2.8.5',
+        'com.google.dagger:hilt-compiler:2.61'
+    ]
+]
+
+candidates.each { scope, coordinates ->
+    configurations.create(scope) {
+        canBeResolved = true
+        canBeConsumed = false
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+            attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling, Bundling.EXTERNAL))
+            attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, LibraryElements.JAR))
+            attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
+            if (scope == 'plugins') {
+                attribute(GradlePluginApiVersion.GRADLE_PLUGIN_API_VERSION_ATTRIBUTE,
+                    objects.named(GradlePluginApiVersion, gradle.gradleVersion))
+            }
+        }
+    }
+    coordinates.each { coordinate -> dependencies.add(scope, coordinate) }
+}
+
+tasks.register('discover') {
+    doLast {
+        def reports = [:]
+        def output = new File(System.getenv('UPTIVUE_DISCOVERY_DIR') ?: '')
+        if (!output.isDirectory()) throw new GradleException('Missing evidence directory')
+        def failures = []
+        candidates.keySet().each { scope ->
+            try {
+                def configuration = configurations.getByName(scope)
+                def resolution = configuration.incoming.resolutionResult
+                def edges = resolution.allDependencies.collect { dependency ->
+                    def row = [from: dependency.from.id.displayName, requested: dependency.requested.displayName]
+                    if (dependency instanceof ResolvedDependencyResult) {
+                        row.selected = dependency.selected.id.displayName
+                    } else {
+                        row.failure = dependency.failure.message
+                    }
+                    row
+                }
+                reports[scope] = [edges: edges, artifacts: []]
+                if (edges.any { it.containsKey('failure') }) failures.add(scope)
+                configuration.incoming.artifacts.artifacts.each { artifact ->
+                    reports[scope].artifacts.add([
+                        coordinate: artifact.id.componentIdentifier.displayName,
+                        name: artifact.file.name
+                    ])
+                }
+            } catch (Exception failure) {
+                failures.add(scope)
+                reports[scope] = (reports[scope] ?: [:]) + [failure: failure.message]
+            }
+            new File(output, 'candidate-graph.json').text =
+                JsonOutput.prettyPrint(JsonOutput.toJson(reports)) + '\n'
+        }
+        if (!failures.isEmpty()) throw new GradleException('Incomplete candidate discovery: ' + failures)
+    }
+}
