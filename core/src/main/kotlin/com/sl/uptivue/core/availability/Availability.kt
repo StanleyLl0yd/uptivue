@@ -58,6 +58,7 @@ data class ProbeEvidence(
     val context: ProbeContext,
     val outcome: ProbeOutcome,
     val scopeGap: CoverageGap? = null,
+    val stages: ProbeStages? = null,
 ) {
     init {
         require(contractRevision > 0)

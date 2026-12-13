@@ -41,7 +41,7 @@ class ManualProbeCaptureTest {
                         ProbeClock({ 10L }, { 20L }),
                         {
                             dispatched = true
-                            ProbeOutcome.HttpResponse(200)
+                            ProbeMeasurement(ProbeOutcome.HttpResponse(200))
                         },
                         { error("Unexpected cancellation") },
                     )
@@ -67,7 +67,7 @@ class ManualProbeCaptureTest {
                     ProbeClock({ time }, { 42L }),
                     {
                         time = 30L
-                        ProbeOutcome.HttpResponse(204)
+                        ProbeMeasurement(ProbeOutcome.HttpResponse(204))
                     },
                     { error("Unexpected cancellation") },
                 )
@@ -86,7 +86,7 @@ class ManualProbeCaptureTest {
                 captureManualProbe(
                     ProbePathSource(unknown, { observed }, { observed }),
                     ProbeClock({ 10L }, { 20L }),
-                    { ProbeOutcome.HttpResponse(503) },
+                    { ProbeMeasurement(ProbeOutcome.HttpResponse(503)) },
                     { error("Unexpected cancellation") },
                 )
             assertEquals(ProbeOutcome.HttpResponse(503), result.outcome)

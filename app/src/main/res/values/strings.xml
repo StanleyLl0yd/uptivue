@@ -105,4 +105,17 @@
     <string name="network_other">Other</string>
     <string name="network_overlapping_observations">Check intervals overlap. Their observations are retained, but they cannot confirm the expectation or recovery.</string>
     <string name="network_ignored_observations">Retained observations excluded from analysis because of duplicate or out-of-order evidence: %1$d.</string>
+    <string name="network_stages_title">Observed request stages</string>
+    <string name="network_stages_unavailable">Stage details are not available for this observation.</string>
+    <string name="network_stage_dns">DNS lookup</string>
+    <string name="network_stage_connection">Connection setup</string>
+    <string name="network_stage_tls">TLS handshake</string>
+    <string name="network_stage_http">HTTP exchange</string>
+    <string name="network_stage_result">%1$s: %2$s</string>
+    <string name="network_stage_not_observed">Not observed</string>
+    <string name="network_stage_started">Started; no completion or failure observed</string>
+    <string name="network_stage_completed">Completion observed</string>
+    <string name="network_stage_failed">Failure observed</string>
+    <string name="network_stage_mixed">Both completion and failure observed</string>
+    <string name="network_stages_limit">These are events from this check, not separate tests or proof of current connectivity. DNS may concern a proxy; connection setup may include TLS. A completed HTTP exchange is not necessarily a successful endpoint response.</string>
 </resources>

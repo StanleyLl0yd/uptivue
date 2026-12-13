@@ -9,6 +9,7 @@ import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.ConnectionPool
 import okhttp3.CookieJar
+import okhttp3.EventListener
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
@@ -71,6 +72,7 @@ private const val HTTP_MAX = 599
 
 private class ExchangeBudget {
     val attempted = AtomicBoolean(false)
+    val stages = ProbeStageRecorder()
 
     @Volatile var observedStatus: Int? = null
 }
@@ -82,7 +84,9 @@ class HttpsProbe internal constructor(
     @Inject
     constructor() : this(secureBuilder().build())
 
-    suspend fun check(endpoint: HttpsEndpoint): ProbeOutcome =
+    suspend fun check(endpoint: HttpsEndpoint): ProbeOutcome = measure(endpoint).outcome
+
+    internal suspend fun measure(endpoint: HttpsEndpoint): ProbeMeasurement =
         suspendCancellableCoroutine { continuation ->
             val budget = ExchangeBudget()
             val request =
@@ -101,7 +105,10 @@ class HttpsProbe internal constructor(
                         e: IOException,
                     ) {
                         continuation.resume(
-                            budget.observedStatus?.let(::responseOutcome) ?: ProbeOutcome.Failed(classify(e)),
+                            ProbeMeasurement(
+                                budget.observedStatus?.let(::responseOutcome) ?: ProbeOutcome.Failed(classify(e)),
+                                budget.stages.snapshot(),
+                            ),
                         )
                     }
 
@@ -115,7 +122,7 @@ class HttpsProbe internal constructor(
                         } catch (_: IOException) {
                             // The HEAD response status was already observed.
                         }
-                        continuation.resume(result)
+                        continuation.resume(ProbeMeasurement(result, budget.stages.snapshot()))
                     }
                 },
             )
@@ -137,6 +144,10 @@ class HttpsProbe internal constructor(
                 .proxyAuthenticator(Authenticator.NONE)
                 .cache(null)
                 .connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS))
+                .eventListenerFactory { call ->
+                    call.request().tag(ExchangeBudget::class.java)?.let { ProbeStageListener(it.stages) }
+                        ?: EventListener.NONE
+                }
                 .addNetworkInterceptor { chain ->
                     val budget =
                         chain.request().tag(ExchangeBudget::class.java)
@@ -146,6 +157,7 @@ class HttpsProbe internal constructor(
                     }
                     val response = chain.proceed(chain.request())
                     budget.observedStatus = response.code
+                    budget.stages.complete(ProbeStage.HTTP)
                     if (response.code == HTTP_SERVICE_UNAVAILABLE) {
                         // The client must not initiate a new connection for a 503 Retry-After.
                         response.newBuilder().removeHeader("Retry-After").build()

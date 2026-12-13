@@ -66,6 +66,7 @@ data class AvailabilityObservationRow(
     val platformInternet: Boolean?,
     val platformValidated: Boolean?,
     val metered: Boolean?,
+    val stageTrace: String? = null,
 ) {
     fun pathCapabilities(): PathCapabilities? {
         if (platformInternet == null || platformValidated == null || metered == null) {
@@ -104,6 +105,7 @@ data class AvailabilityObservationRow(
             ProbeContext(UUID.fromString(sessionId), pathToken?.let(UUID::fromString)),
             outcome,
             scopeGap?.let(CoverageGap::valueOf),
+            StageTraceCodec.decode(stageTrace),
         )
     }
 
@@ -145,6 +147,7 @@ data class AvailabilityObservationRow(
                 platformInternet = path?.internetCapability,
                 platformValidated = path?.validatedByPlatform,
                 metered = path?.metered,
+                stageTrace = evidence.stages?.let(StageTraceCodec::encode),
             )
         }
     }
@@ -252,6 +255,13 @@ val AVAILABILITY_MIGRATION =
                 "CREATE INDEX IF NOT EXISTS index_availability_observation_contractId ON " +
                     "availability_observation (contractId)",
             )
+        }
+    }
+
+val STAGE_TRACE_MIGRATION =
+    object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE availability_observation ADD COLUMN stageTrace TEXT")
         }
     }
 

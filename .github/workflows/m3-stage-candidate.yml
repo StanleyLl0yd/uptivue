@@ -1,0 +1,62 @@
+name: M3 network-stage candidate
+
+on:
+  push:
+    branches: [m3/network-stage-evidence]
+
+permissions: {}
+
+jobs:
+  stage-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb
+        with:
+          validate-wrappers: true
+          cache-provider: basic
+          cache-read-only: true
+      - name: Verify wrapper checksum
+        run: echo "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+      - name: Test release tooling
+        run: python3 -m unittest discover -s scripts/tests -v
+      - name: Install stable platform
+        run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Create disposable CI key
+        run: |
+          set -euo pipefail
+          umask 077
+          keytool -genkeypair -keystore "$RUNNER_TEMP/ci-only.p12" -storetype PKCS12 -storepass ci-only -keypass ci-only -alias ci -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Uptivue CI only"
+          echo "UPTIVUE_CI_KEYSTORE=$RUNNER_TEMP/ci-only.p12" >> "$GITHUB_ENV"
+      - name: Compile release and run unit tests with strict verification
+        run: ./gradlew --no-daemon --dependency-verification=strict :core:test :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease :app:assembleReleaseAndroidTest --stacktrace
+      - name: Verify unchanged old schemas and dependency baseline
+        if: always()
+        run: |
+          set -euo pipefail
+          test -z "$(git status --porcelain -- app/schemas/com.sl.uptivue.data.EvidenceDatabase/1.json app/schemas/com.sl.uptivue.data.EvidenceDatabase/2.json app/gradle.lockfile core/gradle.lockfile gradle/verification-metadata.xml)"
+      - name: Retain generated schema and test reports without packages
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: m3-stage-candidate-reports
+          path: |
+            app/schemas/com.sl.uptivue.data.EvidenceDatabase/3.json
+            core/build/test-results/test/
+            app/build/test-results/testReleaseUnitTest/
+            app/build/reports/lint-results-release.*
+          if-no-files-found: warn
+          retention-days: 7

@@ -85,6 +85,7 @@ internal fun ObservationDetails(row: AvailabilityObservationRow) {
     Text(resultDescription(evidence.outcome))
     evidence.scopeGap?.let { Text(stringResource(R.string.network_scope_gap, stringResource(it.label()))) }
     Text(stringResource(R.string.network_duration, row.completedElapsedMillis - row.startedElapsedMillis))
+    ObservedStages(evidence.stages)
     ObservedPath(row)
 }
 

@@ -8,8 +8,11 @@ import com.sl.uptivue.core.availability.ContractOutcome
 import com.sl.uptivue.core.availability.ProbeContext
 import com.sl.uptivue.core.availability.ProbeEvidence
 import com.sl.uptivue.core.availability.ProbeOutcome
+import com.sl.uptivue.core.availability.ProbeStages
+import com.sl.uptivue.core.availability.StageObservation
 import com.sl.uptivue.data.EvidenceDatabase
 import com.sl.uptivue.data.network.AVAILABILITY_MIGRATION
+import com.sl.uptivue.data.network.STAGE_TRACE_MIGRATION
 import com.sl.uptivue.data.network.AppendResult
 import com.sl.uptivue.data.network.AvailabilityStore
 import com.sl.uptivue.data.network.EndpointCipher
@@ -60,7 +63,10 @@ class AvailabilityStorageTest {
                     val id = requireNotNull(savedId)
                     val store = AvailabilityStore(database.availability(), EndpointCipher())
                     assertEquals(endpoint, store.load(id)?.address())
-                    assertEquals(2, requireNotNull(store.history(id)).records.size)
+                    val records = requireNotNull(store.history(id)).records
+                    assertEquals(2, records.size)
+                    assertNull(records.first().evidence().stages)
+                    assertEquals(StageObservation.COMPLETION_OBSERVED, records.last().evidence().stages?.tls)
                     assertHistoryDeletion(store, database, id)
                     assertEquals(
                         firstTestId,
@@ -103,6 +109,13 @@ class AvailabilityStorageTest {
                 startedElapsedMillis = 40,
                 completedElapsedMillis = 50,
                 outcome = ProbeOutcome.HttpResponse(204),
+                stages =
+                    ProbeStages(
+                        StageObservation.NOT_OBSERVED,
+                        StageObservation.COMPLETION_OBSERVED,
+                        StageObservation.COMPLETION_OBSERVED,
+                        StageObservation.COMPLETION_OBSERVED,
+                    ),
             )
         assertEquals(AppendResult.RECORDED, store.record(failed, null))
         assertEquals(AppendResult.RECORDED, store.record(recovered, null))
@@ -113,6 +126,8 @@ class AvailabilityStorageTest {
             listOf(failed.id.toString(), recovered.id.toString()),
             snapshot.observations.map { it.evidenceId },
         )
+        assertNull(snapshot.observations.first().evidence().stages)
+        assertEquals(recovered.stages, snapshot.observations.last().evidence().stages)
         val timeline = requireNotNull(store.history(id)).timeline
         assertEquals(ContractOutcome.OBSERVED_SUCCESS, timeline.latest?.outcome)
         assertEquals(
@@ -205,7 +220,7 @@ class AvailabilityStorageTest {
         val database =
             Room
                 .databaseBuilder(context, EvidenceDatabase::class.java, name)
-                .addMigrations(AVAILABILITY_MIGRATION)
+                .addMigrations(AVAILABILITY_MIGRATION, STAGE_TRACE_MIGRATION)
                 .build()
         try {
             action(database)

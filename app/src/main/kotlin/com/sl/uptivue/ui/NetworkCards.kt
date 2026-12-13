@@ -149,6 +149,7 @@ fun LazyListScope.networkDiagnostics(
                 }
                 Text(formatTime(latest.latest.completedWallMillis))
                 Text(resultDescription(latest.latest.outcome))
+                ObservedStages(latest.latest.stages)
                 latest.latest.scopeGap?.let {
                     Text(stringResource(R.string.network_scope_gap, stringResource(it.label())))
                 }

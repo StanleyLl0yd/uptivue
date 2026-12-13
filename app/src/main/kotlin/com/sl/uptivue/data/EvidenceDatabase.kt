@@ -15,6 +15,7 @@ import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import com.sl.uptivue.core.evidence.EvidenceFactory
 import com.sl.uptivue.data.network.AVAILABILITY_MIGRATION
+import com.sl.uptivue.data.network.STAGE_TRACE_MIGRATION
 import com.sl.uptivue.data.network.AvailabilityContractRow
 import com.sl.uptivue.data.network.AvailabilityDao
 import com.sl.uptivue.data.network.AvailabilityObservationRow
@@ -67,7 +68,7 @@ abstract class TestEvidenceDao {
 
 @Database(
     entities = [TestEvidenceRow::class, AvailabilityContractRow::class, AvailabilityObservationRow::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class EvidenceDatabase : RoomDatabase() {
@@ -86,7 +87,7 @@ object EvidenceModule {
     ): EvidenceDatabase =
         Room
             .databaseBuilder(context, EvidenceDatabase::class.java, "evidence.db")
-            .addMigrations(AVAILABILITY_MIGRATION)
+            .addMigrations(AVAILABILITY_MIGRATION, STAGE_TRACE_MIGRATION)
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .build()
 

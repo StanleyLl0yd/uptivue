@@ -4,6 +4,7 @@ import com.sl.uptivue.core.availability.CoverageGap
 import com.sl.uptivue.core.availability.DefaultPathSnapshot
 import com.sl.uptivue.core.availability.DefaultPathStatus
 import com.sl.uptivue.core.availability.ProbeOutcome
+import com.sl.uptivue.core.availability.ProbeStages
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -17,6 +18,7 @@ internal data class CapturedProbe(
     val completedWallMillis: Long,
     val outcome: ProbeOutcome,
     val scopeGap: CoverageGap?,
+    val stages: ProbeStages? = null,
 )
 
 internal class ProbeClock(
@@ -33,7 +35,7 @@ internal class ProbePathSource(
 internal suspend fun captureManualProbe(
     path: ProbePathSource,
     clock: ProbeClock,
-    check: suspend () -> ProbeOutcome,
+    check: suspend () -> ProbeMeasurement,
     onCancelled: suspend (CapturedProbe) -> Unit,
 ): CapturedProbe {
     var before = path.initial
@@ -42,7 +44,8 @@ internal suspend fun captureManualProbe(
     fun capture(
         outcome: ProbeOutcome,
         gap: CoverageGap? = null,
-    ) = CapturedProbe(before, started, clock.elapsed(), clock.wall(), outcome, gap)
+        stages: ProbeStages? = null,
+    ) = CapturedProbe(before, started, clock.elapsed(), clock.wall(), outcome, gap, stages)
 
     return try {
         before = path.prepare()
@@ -58,7 +61,7 @@ internal suspend fun captureManualProbe(
             capture(ProbeOutcome.Unobserved(unavailable))
         } else {
             started = clock.elapsed()
-            val outcome = check()
+            val measurement = check()
             val after = path.snapshot()
             val gap =
                 when {
@@ -69,7 +72,7 @@ internal suspend fun captureManualProbe(
 
                     else -> null
                 }
-            capture(outcome, gap)
+            capture(measurement.outcome, gap, measurement.stages)
         }
     } catch (cancelled: CancellationException) {
         val observation = capture(ProbeOutcome.Unobserved(CoverageGap.CANCELLED))

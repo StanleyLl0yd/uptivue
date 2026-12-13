@@ -105,4 +105,17 @@
     <string name="network_other">Другая сеть</string>
     <string name="network_overlapping_observations">Интервалы проверок пересекаются. Наблюдения сохранены, но по ним нельзя подтвердить выполнение ожидания или восстановление.</string>
     <string name="network_ignored_observations">Сохранённые наблюдения, исключённые из анализа из-за дублирования или нарушения порядка: %1$d.</string>
+    <string name="network_stages_title">Наблюдавшиеся этапы запроса</string>
+    <string name="network_stages_unavailable">Для этой записи сведения об этапах недоступны.</string>
+    <string name="network_stage_dns">Разрешение DNS</string>
+    <string name="network_stage_connection">Установка соединения</string>
+    <string name="network_stage_tls">Рукопожатие TLS</string>
+    <string name="network_stage_http">Обмен HTTP</string>
+    <string name="network_stage_result">%1$s: %2$s</string>
+    <string name="network_stage_not_observed">Не наблюдался</string>
+    <string name="network_stage_started">Начат; завершение или сбой не наблюдались</string>
+    <string name="network_stage_completed">Наблюдалось завершение</string>
+    <string name="network_stage_failed">Наблюдался сбой</string>
+    <string name="network_stage_mixed">Наблюдались завершение и сбой</string>
+    <string name="network_stages_limit">Это события одной проверки, а не отдельные тесты или доказательство текущей доступности. DNS может относиться к прокси, а установка соединения включать TLS. Завершение обмена HTTP не обязательно означает успешный ответ сервера.</string>
 </resources>

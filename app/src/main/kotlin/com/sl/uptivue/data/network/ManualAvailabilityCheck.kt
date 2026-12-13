@@ -41,6 +41,7 @@ class ManualAvailabilityCheck
                         observation.before.context,
                         observation.outcome,
                         observation.scopeGap,
+                        observation.stages,
                     )
                 return when (store.record(evidence, observation.before.capabilities)) {
                     AppendResult.RECORDED -> ManualCheckResult.RECORDED
@@ -58,7 +59,7 @@ class ManualAvailabilityCheck
                             snapshot = observer::snapshot,
                         ),
                     clock = ProbeClock(SystemClock::elapsedRealtime, System::currentTimeMillis),
-                    check = { probe.check(contract.endpoint) },
+                    check = { probe.measure(contract.endpoint) },
                     onCancelled = { persist(it) },
                 )
             return withContext(NonCancellable) { persist(observation) }

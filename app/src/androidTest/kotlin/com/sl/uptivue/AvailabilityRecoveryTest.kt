@@ -8,6 +8,7 @@ import com.sl.uptivue.core.availability.ContractOutcome
 import com.sl.uptivue.core.availability.ProbeOutcome
 import com.sl.uptivue.data.EvidenceDatabase
 import com.sl.uptivue.data.network.AVAILABILITY_MIGRATION
+import com.sl.uptivue.data.network.STAGE_TRACE_MIGRATION
 import com.sl.uptivue.data.network.AvailabilityStore
 import com.sl.uptivue.data.network.ContractHistory
 import com.sl.uptivue.data.network.DefaultNetworkObserver
@@ -123,7 +124,7 @@ class AvailabilityRecoveryTest {
             val database =
                 Room
                     .databaseBuilder(context, EvidenceDatabase::class.java, name)
-                    .addMigrations(AVAILABILITY_MIGRATION)
+                    .addMigrations(AVAILABILITY_MIGRATION, STAGE_TRACE_MIGRATION)
                     .build()
             val observer = DefaultNetworkObserver(context)
             val store = AvailabilityStore(database.availability(), EndpointCipher())
