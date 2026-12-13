@@ -39,7 +39,8 @@ jobs:
         run: |
           set -euo pipefail
           gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16686426423/zip > "$RUNNER_TEMP/verified-candidate.zip"
-          python3 scripts/extend_verified_candidate.py "$RUNNER_TEMP/verified-candidate.zip" "$RUNNER_TEMP/candidate-evidence"
+          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16687037981/zip > "$RUNNER_TEMP/partial-proof.zip"
+          python3 scripts/extend_verified_candidate.py "$RUNNER_TEMP/verified-candidate.zip" "$RUNNER_TEMP/partial-proof.zip" "$RUNNER_TEMP/candidate-evidence"
       - name: Group strict candidate release input resolution
         run: |
           set -euo pipefail

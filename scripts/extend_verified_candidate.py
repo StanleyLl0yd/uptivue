@@ -76,6 +76,36 @@ def verify(url):
     return actual, source, second_source, method, size
 
 
+def reuse_partial(path, inputs):
+    require(path.stat().st_size <= 1024 * 1024, "Oversized partial archive")
+    require(hashlib.sha256(path.read_bytes()).hexdigest() ==
+            "a4a84e5a51c49a669f20bc628e7ddfeabe29d2d59f9e838db7119915ef957343", "Partial ZIP digest mismatch")
+    with zipfile.ZipFile(path) as archive:
+        name = "_temp/candidate-evidence/new-release-proof.json"
+        require(archive.namelist().count(name) == 1 and archive.getinfo(name).file_size <= 65536,
+                "Invalid partial proof member")
+        raw = archive.read(name)
+    require(hashlib.sha256(raw).hexdigest() ==
+            "2ef135455fd0c961645690b9aea2d35f441b3c46725c2e4df39b205fd066b90c", "Partial proof digest mismatch")
+    rows = json.loads(raw)
+    result = {}
+    for row in rows:
+        key = (tuple(row["coordinate"]), row["artifact"])
+        require(key in inputs and key != ALIAS and key not in result, "Unexpected partial row")
+        url = inputs[key] + source_path(*key)
+        method = row["method"]
+        require(method in ("authoritative checksum and fresh bytes", "two fresh authoritative acquisitions"),
+                "Unexpected proof method")
+        second = url + ".sha256" if method == "authoritative checksum and fresh bytes" else url
+        require(row["source"] == url and row["second_source"] == second and
+                DIGEST.fullmatch(row["sha256"]) and type(row["bytes"]) is int and row["bytes"] > 0,
+                "Invalid partial proof row")
+        result[key] = row
+    require(len(rows) == len(result) == 38 and set(result) == set(inputs) - {ALIAS},
+            "Incomplete partial proof")
+    return result
+
+
 def alias_url(coord, filename, repository, retained):
     module_name = f"{coord[1]}-{coord[2]}.module"
     expected = retained[(coord, module_name)]
@@ -89,8 +119,29 @@ def alias_url(coord, filename, repository, retained):
     require(len(raw) <= MAX_JSON and expected == (hashlib.sha256(raw).hexdigest(),),
             "Alias module metadata differs from verified bytes")
     module = json.loads(raw)
-    require(tuple(module["component"][k] for k in ("group", "module", "version")) == coord,
-            "Alias module identity mismatch")
+    identity = tuple(module["component"][k] for k in ("group", "module", "version"))
+    if identity != coord:
+        parent = ("androidx.room", "room-runtime", "2.8.5")
+        parent_filename = "room-runtime-2.8.5.module"
+        require(coord == ALIAS[0] and identity == parent and
+                module["component"].get("url") == "../../room-runtime/2.8.5/room-runtime-2.8.5.module",
+                "Unexpected multiplatform parent identity")
+        parent_url = repository + source_path(parent, parent_filename)
+
+        def download_parent():
+            with open_source(parent_url) as response:
+                return response.read(MAX_JSON + 1)
+
+        parent_raw = retry(download_parent)
+        require(len(parent_raw) <= MAX_JSON and retained[(parent, parent_filename)] ==
+                (hashlib.sha256(parent_raw).hexdigest(),), "Parent metadata differs from verified bytes")
+        parent_module = json.loads(parent_raw)
+        require(tuple(parent_module["component"][k] for k in ("group", "module", "version")) == parent,
+                "Unexpected parent identity")
+        targets = [variant.get("available-at", {}) for variant in parent_module["variants"]]
+        require(any(tuple(target.get(k) for k in ("group", "module", "version")) == coord and
+                    target.get("url") == "../../room-runtime-android/2.8.5/room-runtime-android-2.8.5.module"
+                    for target in targets), "Missing exact parent-to-Android variant link")
     matches = {
         (safe_segment(f["url"]), f["sha256"], f["size"])
         for variant in module["variants"] for f in variant.get("files", [])
@@ -110,8 +161,8 @@ def policy(root):
 
 
 def main():
-    require(len(sys.argv) == 3, "Pinned archive and output directory required")
-    archive, output = map(Path, sys.argv[1:])
+    require(len(sys.argv) == 4, "Pinned archive, partial proof and output directory required")
+    archive, partial, output = map(Path, sys.argv[1:])
     require(archive.stat().st_size <= 2 * 1024 * 1024, "Oversized prior evidence")
     require(hashlib.sha256(archive.read_bytes()).hexdigest() == ZIP_DIGEST, "Prior ZIP digest mismatch")
     with zipfile.ZipFile(archive) as z:
@@ -135,7 +186,9 @@ def main():
             "Unexpected retained additions")
     output.mkdir(parents=True, exist_ok=True)
     proof = []
-    for (coord, filename), repository in missing_inputs(data["release-inputs.json"]):
+    inputs = dict(missing_inputs(data["release-inputs.json"]))
+    reused = reuse_partial(partial, inputs)
+    for (coord, filename), repository in inputs.items():
         key = (coord, filename)
         require(key not in retained, "Artifact already verified; do not repeat")
         url = repository + source_path(coord, filename)
@@ -143,7 +196,13 @@ def main():
         if key == ALIAS:
             url, declared, declared_size, module_url = alias_url(coord, filename, repository, retained)
             mapping = {"module_url": module_url, "resolved_url": url}
-        actual, source, second_source, method, size = verify(url)
+        if key in reused:
+            row = reused[key]
+            actual, source, second_source, method, size = (
+                row[k] for k in ("sha256", "source", "second_source", "method", "bytes")
+            )
+        else:
+            actual, source, second_source, method, size = verify(url)
         if mapping:
             require(actual == declared and size == declared_size, "Alias bytes differ from module")
         component = components.get(coord)
@@ -167,7 +226,7 @@ def main():
     (output / "added-artifacts.json").write_text(json.dumps(old_additions + [
         {key: row[key] for key in ("coordinate", "artifact", "sha256")} for row in proof
     ], indent=2) + "\n")
-    print("Retained verified additions: 151; new verified additions:", len(proof))
+    print("Retained verified additions: 151; reused partial rows:", len(reused), "new verified rows:", len(proof) - len(reused))
 
 
 if __name__ == "__main__":
