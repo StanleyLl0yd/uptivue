@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from dependency_evidence import (NS, DIGEST, CENTRAL, GOOGLE, PORTAL, safe_segment,
-                                 validate_url, open_source, reacquire, source_path)
+                                 validate_url, open_source, reacquire, source_path, published_checksum)
 
 ROOT = Path(__file__).resolve().parents[1]
 META = ROOT / "gradle/verification-metadata.xml"
@@ -107,6 +107,34 @@ def marker_proof():
     return rows
 
 
+# Additional exact artifacts observed in both real Gradle 9.9.4 classpaths.
+RUNTIME_INPUTS = (
+    (("org.jetbrains.kotlin", "kotlin-reflect", "2.4.21"), "kotlin-reflect-2.4.21.jar"),
+    (("org.jetbrains.kotlin", "kotlin-reflect", "2.4.21"), "kotlin-reflect-2.4.21.pom"),
+    (("org.jetbrains.kotlin", "kotlin-stdlib", "2.4.21"), "kotlin-stdlib-2.4.21.jar"),
+    (("org.jetbrains.kotlin", "kotlin-stdlib", "2.4.21"), "kotlin-stdlib-2.4.21.module"),
+)
+
+
+def runtime_proof():
+    rows = []
+    for coord, filename in RUNTIME_INPUTS:
+        url = CENTRAL + source_path(coord, filename)
+        actual, source, size = reacquire(url)
+        checksum = published_checksum(url)
+        if checksum is not None:
+            expected, second_source = checksum
+            method = "authoritative checksum and fresh bytes"
+        else:
+            expected, second_source, second_size = reacquire(url)
+            require(size == second_size, "Independent artifact length mismatch")
+            method = "two fresh authoritative acquisitions"
+        require(actual == expected and size > 0, "Independent runtime digest mismatch")
+        rows.append({"coordinate": coord, "artifact": filename, "sha256": actual, "bytes": size,
+                     "source": source, "second_source": second_source, "method": method})
+    return rows
+
+
 def prepare(files, output):
     graph = json.loads(files["candidate-graph.json"])
     require(set(graph) == {"plugins", "processors", *[f"pluginsDirect{i}" for i in range(6)],
@@ -142,13 +170,15 @@ def prepare(files, output):
     require(proof.keys() == discovered.keys() and counts == {"retained-match": 232, "match": 142},
             "Incomplete discovery inventory")
     markers = marker_proof()
-    for row in markers:
+    runtime = runtime_proof()
+    for row in markers + runtime:
         key = (tuple(row["coordinate"]), row["artifact"])
         digest = (row["sha256"],)
         require(key not in discovered or discovered[key] == digest, "Conflicting marker digest")
         discovered[key] = digest
     output.mkdir(parents=True, exist_ok=True)
     (output / "verified-plugin-markers.json").write_text(json.dumps(markers, indent=2) + "\n")
+    (output / "verified-gradle-runtime-inputs.json").write_text(json.dumps(runtime, indent=2) + "\n")
     # Preserve the old policy and every old hash. Add only exact artifact rows with evidence.
     old_policy = ET.tostring(current.find("g:configuration", NS))
     old_component_root = current.find("g:components", NS)
@@ -164,7 +194,7 @@ def prepare(files, output):
                                       dict(zip(("group", "name", "version"), coord)))
             components[coord] = component
         artifact = ET.SubElement(component, TAG + "artifact", {"name": filename})
-        ET.SubElement(artifact, TAG + "sha256", {"value": hashes[0], "origin": "Verified discovery or exact plugin marker reacquisition"})
+        ET.SubElement(artifact, TAG + "sha256", {"value": hashes[0], "origin": "Verified discovery or exact authoritative artifact proof"})
         added.append({"coordinate": coord, "artifact": filename, "sha256": hashes[0]})
     require(ET.tostring(current.find("g:configuration", NS)) == old_policy, "Verification policy changed")
     _, after = inventory(current)
