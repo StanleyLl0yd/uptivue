@@ -140,6 +140,8 @@ class NetworkEmulator(Emulator):
         self.scroll_to("Check observation saved.")
         self.scroll_to("Last check: Observed expectation violation")
         self.scroll_to("Observed request failure: TLS")
+        self.scroll_to("TLS handshake: Failure observed")
+        self.scroll_to("HTTP exchange: Not observed")
         attempts, handshakes, http_bytes = fixture.counts()
         if (attempts, handshakes, http_bytes) != (expected_attempts, 0, 0):
             raise ValueError(f"Unexpected controlled fixture counts: {fixture.counts()}")
@@ -169,6 +171,8 @@ class NetworkEmulator(Emulator):
             raise ValueError("Restart failed")
         self.tap("History")
         self.scroll_to("Observed request failure: TLS")
+        self.scroll_to("TLS handshake: Failure observed")
+        self.scroll_to("HTTP exchange: Not observed")
         self.tap("Contracts")
         self.scroll_to(ADDRESS)
         self.tap_visible("Delete selected contract")
