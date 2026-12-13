@@ -3,6 +3,12 @@ import org.gradle.api.attributes.plugin.GradlePluginApiVersion
 import org.gradle.api.attributes.java.TargetJvmVersion
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
 
+// Built-in plugin supplies Gradle's JVM and plugin-variant compatibility rules.
+// No candidate external plugin is applied, and no Java compilation task is invoked.
+plugins {
+    id 'java-gradle-plugin'
+}
+
 // No external plugin is applied or loaded. This project only resolves candidate artifact bytes.
 def candidates = [
     plugins: [
