@@ -1,0 +1,59 @@
+name: Gradle security upgrade compatibility
+
+on:
+  push:
+    branches: [maintenance/gradle-9-9-4-compatibility]
+
+permissions: {}
+
+jobs:
+  gradle-compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Acquire and verify Gradle distribution before execution
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --proto '=https' --proto-redir '=https' https://services.gradle.org/distributions/gradle-9.9.4-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          echo "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b  $RUNNER_TEMP/gradle.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Install stable platform
+        run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Test release tooling and unchanged Gradle inputs
+        run: |
+          echo "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+          python3 -m unittest discover -s scripts/tests -v
+      - name: Test the actual frozen M1 build on Gradle 9.9.4
+        run: |
+          set -euo pipefail
+          export GRADLE_USER_HOME="$RUNNER_TEMP/gradle-compatibility-home"
+          test -z "${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
+          "$RUNNER_TEMP/gradle-9.9.4/bin/gradle" --no-daemon --no-build-cache --no-configuration-cache --dependency-verification=strict --console=plain --info :core:test :app:testReleaseUnitTest :app:lintRelease :app:bundleRelease :app:assembleRelease
+      - name: Confirm unchanged lockfiles, schemas and verification inputs
+        if: always()
+        run: test -z "$(git status --porcelain -- gradle app/gradle.lockfile core/gradle.lockfile app/schemas tools/static-analysis)"
+      - name: Retain reports without installable packages
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gradle-compatibility-reports
+          path: |
+            core/build/test-results/test/
+            app/build/test-results/testReleaseUnitTest/
+            app/build/reports/lint-results-release.*
+            app/schemas/
+          if-no-files-found: warn
+          retention-days: 7
