@@ -10,16 +10,21 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from prepare_toolchain_candidate import META, NS, TAG, inventory, require
-from dependency_evidence import GOOGLE, source_path, reacquire, published_checksum
+from dependency_evidence import CENTRAL, source_path, reacquire, published_checksum
 
-ZIP_DIGEST = "fdcd2c52e05c4e6f7b5ce05d93057772ddb06a145225bbde2ba514e7939955e1"
+ZIP_DIGEST = "2297d24e228e4b57efd870890a01f473bb394f3fb67cbce201ad844abc3a4445"
 FILES = {
-    "verification-metadata.xml": "ab18b03cdd915cb69999b45cd8ac5bec06a1a61e846fad9061d284f1b991f13b",
-    "added-artifacts.json": "d86f8530f537c976f1e486905a5e09467b773b6d0da8a80284ed6dbec1357522",
+    "verification-metadata.xml": "1c98f3a25a1dedcdfbd3efa237a45f93890e6e748470398af4e61f0f9b255828",
+    "added-artifacts.json": "a024eb1116527c809d585a53ff60530a9d52d9c5da42461509b8f0efe4272169",
     "release-inputs.json": "1cdc74231aef99c98aac9a12330e7faa98a6c5dcb733ada94b65c3ec3bbba247",
 }
-COORD = ("com.android.tools.build", "aapt2", "9.4.1-15978811")
-INPUTS = ("aapt2-9.4.1-15978811-linux.jar", "aapt2-9.4.1-15978811.pom")
+INPUTS = (
+    (("org.jetbrains.kotlinx", "kotlinx-coroutines-bom", "1.10.2"), "kotlinx-coroutines-bom-1.10.2.pom"),
+    (("org.jetbrains.kotlinx", "kotlinx-coroutines-core-jvm", "1.10.2"), "kotlinx-coroutines-core-jvm-1.10.2.jar"),
+    (("org.jetbrains.kotlinx", "kotlinx-coroutines-core-jvm", "1.10.2"), "kotlinx-coroutines-core-jvm-1.10.2.module"),
+    (("com.google.devtools.ksp", "symbol-processing-aa-embeddable", "2.3.15"), "symbol-processing-aa-embeddable-2.3.15.jar"),
+    (("com.google.devtools.ksp", "symbol-processing-aa-embeddable", "2.3.15"), "symbol-processing-aa-embeddable-2.3.15.pom"),
+)
 
 
 def retry(operation):
@@ -79,18 +84,17 @@ def main():
     require(all(retained.get(key) == value for key, value in frozen.items()), "Frozen artifact changed")
     old_additions = json.loads(data["added-artifacts.json"])
     expected = {(tuple(row["coordinate"]), row["artifact"]): (row["sha256"],) for row in old_additions}
-    require(len(old_additions) == len(expected) == 190 and retained == frozen | expected,
+    require(len(old_additions) == len(expected) == 192 and retained == frozen | expected,
             "Unexpected retained additions")
     release = json.loads(data["release-inputs.json"])
     require(len(release) == 47 and all(not row["failures"] for row in release),
             "Prior grouped resolution incomplete")
     output.mkdir(parents=True, exist_ok=True)
     proof = []
-    coord = COORD
-    for filename in INPUTS:
+    for coord, filename in INPUTS:
         key = (coord, filename)
         require(key not in retained, "Artifact already verified; do not repeat")
-        url = GOOGLE + source_path(coord, filename)
+        url = CENTRAL + source_path(coord, filename)
         actual, source, second_source, method, size = verify(url)
         component = components.get(coord)
         if component is None:
@@ -113,7 +117,7 @@ def main():
     (output / "added-artifacts.json").write_text(json.dumps(old_additions + [
         {key: row[key] for key in ("coordinate", "artifact", "sha256")} for row in proof
     ], indent=2) + "\n")
-    print("Retained verified additions: 190; new verified rows:", len(proof))
+    print("Retained verified additions: 192; new verified rows:", len(proof))
 
 
 if __name__ == "__main__":
