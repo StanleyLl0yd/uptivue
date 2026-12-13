@@ -36,7 +36,19 @@ class ReleaseSmokeTest {
 
     private fun expect(name: String) {
         val label = label(name)
-        assertTrue("Missing: $label", device.wait(Until.hasObject(By.text(label)), 15_000))
+        val selector = By.text(label)
+        if (device.wait(Until.hasObject(selector), 3_000)) return
+        val width = device.displayWidth
+        val height = device.displayHeight
+        for (down in listOf(true, false)) {
+            repeat(7) {
+                val from = if (down) height * 3 / 4 else height / 3
+                val to = if (down) height / 3 else height * 3 / 4
+                device.swipe(width / 2, from, width / 2, to, 25)
+                if (device.wait(Until.hasObject(selector), 1_000)) return
+            }
+        }
+        assertTrue("Missing: $label", device.wait(Until.hasObject(selector), 3_000))
     }
 
     private fun tap(name: String) {

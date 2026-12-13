@@ -8,6 +8,8 @@ from verify_release_manifest import verify_manifest
 VALID = """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.sl.uptivue">
 <permission android:name="com.sl.uptivue.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature"/>
 <uses-permission android:name="com.sl.uptivue.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 <application android:allowBackup="false" android:fullBackupContent="false" android:usesCleartextTraffic="false"
 android:dataExtractionRules="@xml/data_extraction_rules">
 <activity android:name=".MainActivity" android:exported="true"><intent-filter>
@@ -23,7 +25,10 @@ android:permission="android.permission.DUMP"><intent-filter>
 
 class ManifestPolicyTest(unittest.TestCase):
     def test_valid(self):
-        self.assertEqual(len(verify_manifest(VALID)["components"]), 3)
+        report = verify_manifest(VALID)
+        self.assertEqual(len(report["components"]), 3)
+        self.assertIn("android.permission.INTERNET", report["permissions"])
+        self.assertIn("android.permission.ACCESS_NETWORK_STATE", report["permissions"])
 
     def test_security_attributes(self):
         for attribute in ("allowBackup", "fullBackupContent", "usesCleartextTraffic"):
@@ -38,6 +43,11 @@ class ManifestPolicyTest(unittest.TestCase):
 
     def test_permissions(self):
         for modified in (VALID.replace("</manifest>", '<uses-permission android:name="android.permission.INTERNET"/></manifest>'),
+                         VALID.replace("</manifest>", '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/></manifest>'),
+                         VALID.replace('<uses-permission android:name="android.permission.INTERNET"/>', ''),
+                         VALID.replace('<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>', ''),
+                         VALID.replace('android:name="android.permission.INTERNET"/>',
+                                       'android:name="android.permission.INTERNET" android:maxSdkVersion="32"/>'),
                          VALID.replace('protectionLevel="signature"', 'protectionLevel="normal"'),
                          VALID.replace("android.permission.DUMP", "android.permission.INTERNET")):
             with self.assertRaises(ValueError):
