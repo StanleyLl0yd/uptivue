@@ -13,10 +13,11 @@ dependencyResolutionManagement {
             filter {
                 includeGroupByRegex("com\\.android(\\..*)?")
                 includeGroupByRegex("androidx(\\..*)?")
+                includeGroupByRegex("com\\.google\\.testing\\.platform(\\..*)?")
+                includeGroupByRegex("com\\.google\\.android\\..*")
             }
         }
         mavenCentral()
-        google()
         gradlePluginPortal()
     }
 }

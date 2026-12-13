@@ -33,7 +33,7 @@ jobs:
           export GRADLE_USER_HOME="$RUNNER_TEMP/discovery-gradle-home"
           mkdir -p "$UPTIVUE_DISCOVERY_DIR"
           test -z "${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
-          "$RUNNER_TEMP/gradle-9.9.4/bin/gradle" --no-daemon --no-build-cache --no-configuration-cache --console=plain -p tools/toolchain-discovery --write-verification-metadata sha256 discover
+          "$RUNNER_TEMP/gradle-9.9.4/bin/gradle" --no-daemon --no-build-cache --no-configuration-cache --console=plain --info -p tools/toolchain-discovery --write-verification-metadata sha256 discover
       - name: Compare and independently verify discovered hashes
         if: always()
         run: |

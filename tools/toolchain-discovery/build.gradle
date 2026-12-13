@@ -19,7 +19,17 @@ def candidates = [
     ]
 ]
 
-candidates.each { scope, coordinates ->
+// Separate direct resolution from the combined graphs, so a failed transitive graph
+// cannot hide successful acquisition of other candidate components.
+def directScopes = [:]
+candidates.each { family, coordinates ->
+    coordinates.eachWithIndex { coordinate, index ->
+        directScopes["${family}Direct${index}"] = [coordinate]
+    }
+}
+def scopes = candidates + directScopes
+
+scopes.each { scope, coordinates ->
     configurations.create(scope) {
         canBeResolved = true
         canBeConsumed = false
@@ -29,13 +39,23 @@ candidates.each { scope, coordinates ->
             attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling, Bundling.EXTERNAL))
             attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, LibraryElements.JAR))
             attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
-            if (scope == 'plugins') {
+            if (scope.startsWith('plugins')) {
                 attribute(GradlePluginApiVersion.GRADLE_PLUGIN_API_VERSION_ATTRIBUTE,
                     objects.named(GradlePluginApiVersion, gradle.gradleVersion))
             }
         }
     }
+    if (scope in directScopes) {
+        configurations.getByName(scope).transitive = false
+    }
     coordinates.each { coordinate -> dependencies.add(scope, coordinate) }
+}
+
+def describeFailure = { Throwable failure ->
+    def writer = new StringWriter()
+    failure.printStackTrace(new PrintWriter(writer))
+    // Preserve Gradle multi-cause diagnostics without unbounded stack output.
+    writer.toString().take(24000)
 }
 
 tasks.register('discover') {
@@ -43,8 +63,9 @@ tasks.register('discover') {
         def reports = [:]
         def output = new File(System.getenv('UPTIVUE_DISCOVERY_DIR') ?: '')
         if (!output.isDirectory()) throw new GradleException('Missing evidence directory')
-        def failures = []
-        candidates.keySet().each { scope ->
+        def failures = [] as Set
+        // Combined graphs remain the acceptance condition; direct scopes are diagnostics.
+        scopes.keySet().each { scope ->
             try {
                 def configuration = configurations.getByName(scope)
                 def resolution = configuration.incoming.resolutionResult
@@ -54,21 +75,29 @@ tasks.register('discover') {
                         row.selected = dependency.selected.id.displayName
                     } else {
                         row.failure = dependency.failure.message
+                        row.details = describeFailure(dependency.failure)
                     }
                     row
                 }
                 reports[scope] = [edges: edges, artifacts: []]
                 if (edges.any { it.containsKey('failure') }) failures.add(scope)
-                configuration.incoming.artifacts.artifacts.each { artifact ->
+                def artifactResults = configuration.incoming.artifactView {
+                    lenient(true)
+                }.artifacts
+                artifactResults.artifacts.each { artifact ->
                     reports[scope].artifacts.add([
                         coordinate: artifact.id.componentIdentifier.displayName,
                         name: artifact.file.name
                     ])
                 }
+                reports[scope].artifactFailures = artifactResults.failures.collect(describeFailure)
+                if (!reports[scope].artifactFailures.isEmpty()) failures.add(scope)
             } catch (Exception failure) {
                 failures.add(scope)
-                reports[scope] = (reports[scope] ?: [:]) + [failure: failure.message]
+                reports[scope] = (reports[scope] ?: [:]) +
+                    [failure: failure.message, details: describeFailure(failure)]
             }
+            println("Discovery ${scope}: ${reports[scope].artifacts?.size() ?: 0} artifacts; failed=${scope in failures}")
             new File(output, 'candidate-graph.json').text =
                 JsonOutput.prettyPrint(JsonOutput.toJson(reports)) + '\n'
         }
