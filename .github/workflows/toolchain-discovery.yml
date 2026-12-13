@@ -1,8 +1,8 @@
-name: Toolchain metadata discovery
+name: AGP 9.5.3 comparative discovery
 
 on:
   push:
-    branches: [maintenance/toolchain-discovery]
+    branches: [maintenance/agp-9-5-3-discovery]
 
 permissions: {}
 
@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -34,13 +35,18 @@ jobs:
           mkdir -p "$UPTIVUE_DISCOVERY_DIR"
           test -z "${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
           "$RUNNER_TEMP/gradle-9.9.4/bin/gradle" --no-daemon --no-build-cache --no-configuration-cache --console=plain --info -p tools/toolchain-discovery --write-verification-metadata sha256 discover
+      - name: Fetch pinned prior evidence
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16683771116/zip > "$RUNNER_TEMP/toolchain-evidence.zip"
       - name: Compare and independently verify discovered hashes
         if: always()
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/discovery"
           cp tools/toolchain-discovery/gradle/verification-metadata.xml "$RUNNER_TEMP/discovery/verification-metadata.xml"
-          python3 scripts/verify_toolchain_discovery.py "$RUNNER_TEMP/discovery"
+          python3 scripts/verify_toolchain_discovery.py "$RUNNER_TEMP/discovery" "$RUNNER_TEMP/toolchain-evidence.zip"
       - name: Ensure frozen app and static baselines are untouched
         if: always()
         run: |

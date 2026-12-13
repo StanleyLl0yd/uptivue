@@ -12,16 +12,12 @@ plugins {
 // No external plugin is applied or loaded. This project only resolves candidate artifact bytes.
 def candidates = [
     plugins: [
-        'com.android.tools.build:gradle:9.4.1',
+        'com.android.tools.build:gradle:9.5.3',
         'org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0',
         'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.5.0',
         'com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.15',
         'com.google.dagger:hilt-android-gradle-plugin:2.61',
         'com.google.protobuf:protobuf-gradle-plugin:0.10.1'
-    ],
-    processors: [
-        'androidx.room:room-compiler:2.8.5',
-        'com.google.dagger:hilt-compiler:2.61'
     ]
 ]
 
