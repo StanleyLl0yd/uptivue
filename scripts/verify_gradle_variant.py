@@ -49,7 +49,8 @@ def variant_file(module, name):
         attrs = variant["attributes"]
         if attrs.get("org.gradle.plugin.api-version") != API or attrs.get("org.gradle.usage") != "java-runtime":
             continue
-        require(attrs.get("org.gradle.category") == "library", "Unexpected variant category")
+        if attrs.get("org.gradle.category") != "library":
+            continue
         for entry in variant.get("files", []):
             require(entry["url"] == expected, "Unexpected variant artifact URL")
             require(entry["name"] in (expected, f"{name}-{VERSION}.jar"), "Unexpected artifact name")
@@ -141,6 +142,11 @@ def self_test():
                        "url": f"{TARGETS[0]}-{VERSION}-gradle96.jar", "sha256": "a" * 64, "size": 1}],
         }],
     }
+    base["variants"].append({
+        "attributes": {"org.gradle.plugin.api-version": API, "org.gradle.usage": "java-runtime",
+                       "org.gradle.category": "documentation"},
+        "files": [{"url": "irrelevant-sources.jar"}],
+    })
     assert variant_file(base, TARGETS[0])[1:] == ("a" * 64, 1)
     base["variants"][0]["files"][0]["url"] = "../unexpected.jar"
     try:
