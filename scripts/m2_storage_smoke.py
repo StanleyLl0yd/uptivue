@@ -33,7 +33,7 @@ def main():
         output = emulator.adb("shell", "am", "instrument", "-w", "-e", "class",
                               f"{APP}.AvailabilityStorageTest", RUNNER, timeout=120)
         print(output, flush=True)
-        if not re.search(r"^OK \(2 tests\)", output, re.MULTILINE) or re.search(
+        if not re.search(r"^OK \(3 tests\)", output, re.MULTILINE) or re.search(
             r"FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed", output
         ):
             raise ValueError("Storage assertions failed")

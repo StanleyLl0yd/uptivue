@@ -15,10 +15,10 @@ import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import com.sl.uptivue.core.evidence.EvidenceFactory
 import com.sl.uptivue.data.network.AVAILABILITY_MIGRATION
-import com.sl.uptivue.data.network.STAGE_TRACE_MIGRATION
 import com.sl.uptivue.data.network.AvailabilityContractRow
 import com.sl.uptivue.data.network.AvailabilityDao
 import com.sl.uptivue.data.network.AvailabilityObservationRow
+import com.sl.uptivue.data.network.STAGE_TRACE_MIGRATION
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

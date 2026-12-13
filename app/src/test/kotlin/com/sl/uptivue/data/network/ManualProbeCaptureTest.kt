@@ -5,6 +5,8 @@ import com.sl.uptivue.core.availability.DefaultPathSnapshot
 import com.sl.uptivue.core.availability.DefaultPathStatus
 import com.sl.uptivue.core.availability.ProbeContext
 import com.sl.uptivue.core.availability.ProbeOutcome
+import com.sl.uptivue.core.availability.ProbeStages
+import com.sl.uptivue.core.availability.StageObservation
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
@@ -54,6 +56,8 @@ class ManualProbeCaptureTest {
     fun observedRequestExcludesPreparationTimeAndRetainsRawResponseAfterPathChange() =
         runBlocking {
             var time = 10L
+            val completed = StageObservation.COMPLETION_OBSERVED
+            val stages = ProbeStages(completed, completed, completed, completed)
             val result =
                 captureManualProbe(
                     ProbePathSource(
@@ -67,7 +71,7 @@ class ManualProbeCaptureTest {
                     ProbeClock({ time }, { 42L }),
                     {
                         time = 30L
-                        ProbeMeasurement(ProbeOutcome.HttpResponse(204))
+                        ProbeMeasurement(ProbeOutcome.HttpResponse(204), stages)
                     },
                     { error("Unexpected cancellation") },
                 )
@@ -76,6 +80,7 @@ class ManualProbeCaptureTest {
             assertEquals(42L, result.completedWallMillis)
             assertEquals(ProbeOutcome.HttpResponse(204), result.outcome)
             assertEquals(CoverageGap.PATH_CHANGED, result.scopeGap)
+            assertEquals(stages, result.stages)
             assertEquals(observed, result.before)
         }
 
@@ -121,6 +126,7 @@ class ManualProbeCaptureTest {
                 assertEquals(!cancelDuringPrepare, dispatched)
                 val record = records.single()
                 assertEquals(ProbeOutcome.Unobserved(CoverageGap.CANCELLED), record.outcome)
+                assertNull(record.stages)
                 assertEquals(if (cancelDuringPrepare) unknown else observed, record.before)
             }
         }

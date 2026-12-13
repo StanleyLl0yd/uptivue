@@ -14,6 +14,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.net.InetAddress
 import java.net.Proxy
+import java.net.UnknownHostException
 
 class ProbeStageTest {
     @Test
@@ -89,5 +90,28 @@ class ProbeStageTest {
                 assertEquals(StageObservation.NOT_OBSERVED, measured.stages?.http)
                 assertEquals(0, server.requestCount)
             }
+        }
+
+    @Test
+    fun lookupFailureDoesNotInventLaterStages() =
+        runBlocking {
+            val client =
+                HttpsProbe
+                    .secureBuilder()
+                    .proxy(Proxy.NO_PROXY)
+                    .dns { throw UnknownHostException("fixture lookup failure") }
+                    .build()
+            val endpoint = requireNotNull(HttpsEndpoint.parse("https://example.test/health"))
+            val measured = HttpsProbe(client).measure(endpoint)
+            assertEquals(ProbeOutcome.Failed(ProbeFailure.DNS), measured.outcome)
+            assertEquals(
+                ProbeStages(
+                    StageObservation.FAILURE_OBSERVED,
+                    StageObservation.NOT_OBSERVED,
+                    StageObservation.NOT_OBSERVED,
+                    StageObservation.NOT_OBSERVED,
+                ),
+                measured.stages,
+            )
         }
 }

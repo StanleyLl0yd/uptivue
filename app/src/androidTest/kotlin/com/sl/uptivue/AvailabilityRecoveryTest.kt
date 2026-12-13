@@ -6,9 +6,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sl.uptivue.core.availability.ContractOutcome
 import com.sl.uptivue.core.availability.ProbeOutcome
+import com.sl.uptivue.core.availability.StageObservation
 import com.sl.uptivue.data.EvidenceDatabase
 import com.sl.uptivue.data.network.AVAILABILITY_MIGRATION
-import com.sl.uptivue.data.network.STAGE_TRACE_MIGRATION
 import com.sl.uptivue.data.network.AvailabilityStore
 import com.sl.uptivue.data.network.ContractHistory
 import com.sl.uptivue.data.network.DefaultNetworkObserver
@@ -17,21 +17,14 @@ import com.sl.uptivue.data.network.HttpsEndpoint
 import com.sl.uptivue.data.network.HttpsProbe
 import com.sl.uptivue.data.network.ManualAvailabilityCheck
 import com.sl.uptivue.data.network.ManualCheckResult
+import com.sl.uptivue.data.network.STAGE_TRACE_MIGRATION
 import kotlinx.coroutines.runBlocking
-import okhttp3.Call
-import okhttp3.EventListener
-import okhttp3.Handshake
-import okhttp3.Protocol
-import okhttp3.Response
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayInputStream
-import java.io.IOException
-import java.net.InetSocketAddress
-import java.net.Proxy
 import java.security.KeyStore
 import java.security.cert.CertificateFactory
 import java.util.Base64
@@ -58,56 +51,10 @@ class AvailabilityRecoveryTest {
         factory.init(store)
         val trust = factory.trustManagers.filterIsInstance<X509TrustManager>().single()
         val tls = SSLContext.getInstance("TLS").apply { init(null, arrayOf(trust), null) }
-        val events =
-            object : EventListener() {
-                override fun connectStart(
-                    call: Call,
-                    inetSocketAddress: InetSocketAddress,
-                    proxy: Proxy,
-                ) {
-                    Log.i("UptivueRecoveryFixture", "connectStart")
-                }
-
-                override fun secureConnectStart(call: Call) {
-                    Log.i("UptivueRecoveryFixture", "secureConnectStart")
-                }
-
-                override fun secureConnectEnd(
-                    call: Call,
-                    handshake: Handshake?,
-                ) {
-                    Log.i("UptivueRecoveryFixture", "secureConnectEnd")
-                }
-
-                override fun responseHeadersEnd(
-                    call: Call,
-                    response: Response,
-                ) {
-                    Log.i("UptivueRecoveryFixture", "responseHeadersEnd " + response.code)
-                }
-
-                override fun connectFailed(
-                    call: Call,
-                    inetSocketAddress: InetSocketAddress,
-                    proxy: Proxy,
-                    protocol: Protocol?,
-                    ioe: IOException,
-                ) {
-                    Log.i("UptivueRecoveryFixture", "connectFailed " + ioe.javaClass.simpleName)
-                }
-
-                override fun callFailed(
-                    call: Call,
-                    ioe: IOException,
-                ) {
-                    Log.i("UptivueRecoveryFixture", "callFailed " + ioe.javaClass.simpleName)
-                }
-            }
         val client =
             HttpsProbe
                 .secureBuilder()
                 .sslSocketFactory(tls.socketFactory, trust)
-                .eventListener(events)
                 .build()
         return HttpsProbe(client)
     }
@@ -223,5 +170,17 @@ class AvailabilityRecoveryTest {
                 .size,
         )
         assertEquals(0, recovered.timeline.ignoredObservations)
+        assertObservedStages(recovered)
+    }
+
+    private fun assertObservedStages(history: ContractHistory) {
+        for (record in history.records) {
+            val stages = requireNotNull(record.evidence().stages)
+            val completed = StageObservation.COMPLETION_OBSERVED
+            assertEquals(completed, stages.connection)
+            assertEquals(completed, stages.tls)
+            assertEquals(completed, stages.http)
+            Log.i("UptivueRecoveryFixture", "Persisted stages: $stages")
+        }
     }
 }

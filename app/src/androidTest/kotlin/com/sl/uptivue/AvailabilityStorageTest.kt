@@ -12,11 +12,11 @@ import com.sl.uptivue.core.availability.ProbeStages
 import com.sl.uptivue.core.availability.StageObservation
 import com.sl.uptivue.data.EvidenceDatabase
 import com.sl.uptivue.data.network.AVAILABILITY_MIGRATION
-import com.sl.uptivue.data.network.STAGE_TRACE_MIGRATION
 import com.sl.uptivue.data.network.AppendResult
 import com.sl.uptivue.data.network.AvailabilityStore
 import com.sl.uptivue.data.network.EndpointCipher
 import com.sl.uptivue.data.network.HttpsEndpoint
+import com.sl.uptivue.data.network.STAGE_TRACE_MIGRATION
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -66,7 +66,8 @@ class AvailabilityStorageTest {
                     val records = requireNotNull(store.history(id)).records
                     assertEquals(2, records.size)
                     assertNull(records.first().evidence().stages)
-                    assertEquals(StageObservation.COMPLETION_OBSERVED, records.last().evidence().stages?.tls)
+                    val recovered = records.last().evidence()
+                    assertEquals(StageObservation.COMPLETION_OBSERVED, recovered.stages?.tls)
                     assertHistoryDeletion(store, database, id)
                     assertEquals(
                         firstTestId,
@@ -83,6 +84,144 @@ class AvailabilityStorageTest {
             }
             Unit
         }
+
+    @Test
+    fun migratedV2PreservesExistingContractAndObservation() =
+        runBlocking {
+            val name = "stage-migration-${UUID.randomUUID()}.db"
+            val testId = UUID.randomUUID().toString()
+            val endpoint = "https://example.test/legacy"
+            val evidence = legacyObservation()
+            try {
+                seedVersionOne(name, testId)
+                seedVersionTwo(name, endpoint, evidence)
+                withDatabase(name) { database ->
+                    val store = AvailabilityStore(database.availability(), EndpointCipher())
+                    assertEquals(endpoint, store.load(evidence.contractId)?.address())
+                    val history = requireNotNull(store.history(evidence.contractId))
+                    assertEquals(evidence, history.records.single().evidence())
+                    assertEquals(ContractOutcome.CONFIRMED_VIOLATION, history.timeline.latest?.outcome)
+                    assertAppendGuards(store, evidence)
+                    assertLegacyRecovery(store, evidence)
+                    val retainedTest =
+                        database
+                            .tests()
+                            .history()
+                            .first()
+                            .single()
+                    assertEquals(testId, retainedTest.evidenceId)
+                }
+            } finally {
+                context.deleteDatabase(name)
+            }
+            Unit
+        }
+
+    private fun legacyObservation(): ProbeEvidence =
+        ProbeEvidence(
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            1,
+            1,
+            200,
+            20,
+            30,
+            ProbeContext(UUID.randomUUID(), UUID.randomUUID()),
+            ProbeOutcome.HttpResponse(503),
+        )
+
+    private suspend fun assertLegacyRecovery(
+        store: AvailabilityStore,
+        failed: ProbeEvidence,
+    ) {
+        val completed = StageObservation.COMPLETION_OBSERVED
+        val stages = ProbeStages(StageObservation.NOT_OBSERVED, completed, completed, completed)
+        val recovered =
+            failed.copy(
+                id = UUID.randomUUID(),
+                completedWallMillis = 300,
+                startedElapsedMillis = 40,
+                completedElapsedMillis = 50,
+                outcome = ProbeOutcome.HttpResponse(204),
+                stages = stages,
+            )
+        assertEquals(AppendResult.RECORDED, store.record(recovered, null))
+        val history = requireNotNull(store.history(failed.contractId))
+        val observations = history.records.map { it.evidence() }
+        assertEquals(listOf(failed, recovered.copy(sequence = 2)), observations)
+        val incident = history.timeline.incidents.single()
+        assertEquals(recovered.id, incident.recovery?.id)
+    }
+
+    private fun seedVersionTwo(
+        name: String,
+        endpoint: String,
+        evidence: ProbeEvidence,
+    ) {
+        context.openOrCreateDatabase(name, Context.MODE_PRIVATE, null).use { db ->
+            seedAvailabilityTables(db)
+            db.execSQL(
+                "INSERT INTO availability_contract (id,revision,graceMillis,endpointCiphertext,createdWallMillis) " +
+                    "VALUES (?,?,?,?,?)",
+                arrayOf<Any>(
+                    evidence.contractId.toString(),
+                    1,
+                    0L,
+                    EndpointCipher().encrypt(evidence.contractId, endpoint),
+                    100L,
+                ),
+            )
+            db.execSQL(
+                "INSERT INTO availability_observation (evidenceId,contractId,contractRevision,completedWallMillis," +
+                    "startedElapsedMillis,completedElapsedMillis,sessionId,pathToken,outcomeKind,httpStatus) " +
+                    "VALUES (?,?,?,?,?,?,?,?,?,?)",
+                arrayOf<Any>(
+                    evidence.id.toString(),
+                    evidence.contractId.toString(),
+                    1,
+                    evidence.completedWallMillis,
+                    evidence.startedElapsedMillis,
+                    evidence.completedElapsedMillis,
+                    evidence.context.sessionId.toString(),
+                    requireNotNull(evidence.context.pathToken).toString(),
+                    "HTTP",
+                    503,
+                ),
+            )
+            db.execSQL(
+                "INSERT OR REPLACE INTO room_master_table (id,identity_hash) " +
+                    "VALUES(42, 'ba228d114997676bc6c56e2db6d4402e')",
+            )
+            db.version = 2
+        }
+    }
+
+    private fun seedAvailabilityTables(db: android.database.sqlite.SQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `availability_contract` (`id` TEXT NOT NULL, `revision` " +
+            "INTEGER NOT NULL, `graceMillis` INTEGER NOT NULL, `endpointCiphertext` BLOB NOT " +
+            "NULL, `createdWallMillis` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `availability_observation` (`sequence` INTEGER PRIMARY " +
+            "KEY AUTOINCREMENT NOT NULL, `evidenceId` TEXT NOT NULL, `contractId` TEXT NOT " +
+            "NULL, `contractRevision` INTEGER NOT NULL, `completedWallMillis` INTEGER NOT NULL, " +
+            "`startedElapsedMillis` INTEGER NOT NULL, `completedElapsedMillis` INTEGER NOT " +
+            "NULL, `sessionId` TEXT NOT NULL, `pathToken` TEXT, `outcomeKind` TEXT NOT NULL, " +
+            "`httpStatus` INTEGER, `detail` TEXT, `scopeGap` TEXT, `transports` TEXT, " +
+            "`platformInternet` INTEGER, `platformValidated` INTEGER, `metered` INTEGER, " +
+            "FOREIGN KEY(`contractId`) REFERENCES `availability_contract`(`id`) ON UPDATE NO " +
+            "ACTION ON DELETE CASCADE )",
+        )
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_availability_observation_evidenceId` ON " +
+            "`availability_observation` (`evidenceId`)",
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_availability_observation_contractId` ON " +
+            "`availability_observation` (`contractId`)",
+        )
+    }
 
     private suspend fun assertRecordedRecovery(
         store: AvailabilityStore,
@@ -126,8 +265,10 @@ class AvailabilityStorageTest {
             listOf(failed.id.toString(), recovered.id.toString()),
             snapshot.observations.map { it.evidenceId },
         )
-        assertNull(snapshot.observations.first().evidence().stages)
-        assertEquals(recovered.stages, snapshot.observations.last().evidence().stages)
+        val firstObservation = snapshot.observations.first().evidence()
+        val lastObservation = snapshot.observations.last().evidence()
+        assertNull(firstObservation.stages)
+        assertEquals(recovered.stages, lastObservation.stages)
         val timeline = requireNotNull(store.history(id)).timeline
         assertEquals(ContractOutcome.OBSERVED_SUCCESS, timeline.latest?.outcome)
         assertEquals(

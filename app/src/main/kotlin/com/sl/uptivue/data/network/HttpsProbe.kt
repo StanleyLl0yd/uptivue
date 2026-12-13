@@ -144,10 +144,7 @@ class HttpsProbe internal constructor(
                 .proxyAuthenticator(Authenticator.NONE)
                 .cache(null)
                 .connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS))
-                .eventListenerFactory { call ->
-                    call.request().tag(ExchangeBudget::class.java)?.let { ProbeStageListener(it.stages) }
-                        ?: EventListener.NONE
-                }
+                .eventListenerFactory(::stageListener)
                 .addNetworkInterceptor { chain ->
                     val budget =
                         chain.request().tag(ExchangeBudget::class.java)
@@ -165,6 +162,11 @@ class HttpsProbe internal constructor(
                         response
                     }
                 }
+
+        private fun stageListener(call: Call): EventListener {
+            val budget = call.request().tag(ExchangeBudget::class.java)
+            return if (budget == null) EventListener.NONE else ProbeStageListener(budget.stages)
+        }
 
         private fun responseOutcome(code: Int): ProbeOutcome =
             if (code in HTTP_MIN..HTTP_MAX) {
