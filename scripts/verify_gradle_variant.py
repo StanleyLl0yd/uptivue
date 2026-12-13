@@ -110,13 +110,18 @@ def prepare(text, reports):
     require(ET.tostring(parsed.find("g:configuration", NS)) == ET.tostring(original.find("g:configuration", NS)),
             "Verification policy changed")
     def inventory(root):
-        return {
-            (tuple(c.get(k) for k in ("group", "name", "version")), a.get("name")): ET.tostring(a)
-            for c in root.findall("g:components/g:component", NS)
-            for a in c.findall("g:artifact", NS)
-        }
+        result = {}
+        for component in root.findall("g:components/g:component", NS):
+            coordinate = tuple(component.get(key) for key in ("group", "name", "version"))
+            for artifact in component.findall("g:artifact", NS):
+                key = (coordinate, artifact.get("name"))
+                require(key not in result, "Duplicate artifact")
+                # Ignore indentation between sibling elements, not artifact content.
+                artifact.tail = None
+                result[key] = ET.tostring(artifact)
+        return result
+
     before, after = inventory(original), inventory(parsed)
-    # Whitespace tails are preserved for old rows by the text-only insertion.
     require(all(after.get(key) == value for key, value in before.items()), "Frozen artifact changed")
     expected_new = {
         (tuple(row["coordinate"].split(":")), row["artifact"]) for row in reports
