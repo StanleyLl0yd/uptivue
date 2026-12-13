@@ -33,12 +33,12 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - name: Install stable platform
         run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
-      - name: Reuse 197 verified additions and verify twenty exact lint inputs
+      - name: Reuse 217 verified additions and verify two exact Compose mapping inputs
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16689969959/zip > "$RUNNER_TEMP/verified-candidate.zip"
+          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16692633315/zip > "$RUNNER_TEMP/verified-candidate.zip"
           python3 scripts/extend_verified_candidate.py "$RUNNER_TEMP/verified-candidate.zip" "$RUNNER_TEMP/candidate-evidence"
       - name: Group strict candidate release input resolution
         run: |
@@ -55,7 +55,7 @@ jobs:
           export GRADLE_USER_HOME="$RUNNER_TEMP/modernized-candidate-home"
           test -z "${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
           test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}"
-          "$RUNNER_TEMP/gradle-9.9.4/bin/gradle" --no-daemon --no-build-cache --no-configuration-cache --dependency-verification=strict --console=plain --info --continue --write-locks :core:test :app:testReleaseUnitTest :app:lintRelease :app:bundleRelease :app:assembleRelease :app:assembleReleaseAndroidTest
+          "$RUNNER_TEMP/gradle-9.9.4/bin/gradle" --no-daemon --no-build-cache --no-configuration-cache --dependency-verification=strict --console=plain --info --continue --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' --write-locks :core:test :app:testReleaseUnitTest :app:lintRelease :app:bundleRelease :app:assembleRelease :app:assembleReleaseAndroidTest
       - name: Retain candidate lock state and verify no other tracked inputs changed
         if: always()
         run: |
