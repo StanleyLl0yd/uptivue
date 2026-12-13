@@ -5,10 +5,12 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import urllib.error
 import xml.etree.ElementTree as ET
 import zipfile
 
-from dependency_evidence import NS, DIGEST, safe_segment, validate_url
+from dependency_evidence import (NS, DIGEST, CENTRAL, GOOGLE, PORTAL, safe_segment,
+                                 validate_url, open_source, reacquire, source_path)
 
 ROOT = Path(__file__).resolve().parents[1]
 META = ROOT / "gradle/verification-metadata.xml"
@@ -58,6 +60,53 @@ def inventory(root):
     return components, artifacts
 
 
+# Exact changed marker coordinates and their expected implementation dependencies.
+MARKERS = (
+    (("com.android.application", "com.android.application.gradle.plugin", "9.4.1"),
+     ("com.android.tools.build", "gradle", "9.4.1"), (GOOGLE,)),
+    (("com.google.devtools.ksp", "com.google.devtools.ksp.gradle.plugin", "2.3.15"),
+     ("com.google.devtools.ksp", "symbol-processing-gradle-plugin", "2.3.15"), (CENTRAL, PORTAL)),
+    (("com.google.dagger.hilt.android", "com.google.dagger.hilt.android.gradle.plugin", "2.61"),
+     ("com.google.dagger", "hilt-android-gradle-plugin", "2.61"), (CENTRAL, PORTAL)),
+)
+
+
+def marker_proof():
+    rows = []
+    for coord, target, repositories in MARKERS:
+        filename = f"{coord[1]}-{coord[2]}.pom"
+        for repository in repositories:
+            url = repository + source_path(coord, filename)
+            try:
+                with open_source(url) as response:
+                    raw = response.read(1024 * 1024 + 1)
+                    source = response.geturl()
+            except urllib.error.HTTPError as error:
+                if error.code in (404, 410):
+                    continue
+                raise
+            require(len(raw) <= 1024 * 1024, "Oversized marker POM")
+            pom = ET.fromstring(raw)
+            ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+            def identity(node):
+                return tuple(node.findtext("m:" + key, namespaces=ns)
+                             for key in ("groupId", "artifactId", "version"))
+            require(identity(pom) == coord, "Marker identity mismatch")
+            require(pom.findtext("m:packaging", namespaces=ns) == "pom", "Unexpected marker packaging")
+            dependencies = pom.findall("m:dependencies/m:dependency", ns)
+            require(len(dependencies) == 1 and identity(dependencies[0]) == target,
+                    "Unexpected marker implementation dependency")
+            digest = hashlib.sha256(raw).hexdigest()
+            actual, second_source, size = reacquire(url)
+            require(actual == digest and size == len(raw), "Marker independent reacquisition mismatch")
+            rows.append({"coordinate": coord, "artifact": filename, "sha256": digest,
+                         "source": source, "second_source": second_source, "implementation": target})
+            break
+        else:
+            raise ValueError(f"Marker unavailable: {coord}")
+    return rows
+
+
 def prepare(files, output):
     graph = json.loads(files["candidate-graph.json"])
     require(set(graph) == {"plugins", "processors", *[f"pluginsDirect{i}" for i in range(6)],
@@ -92,6 +141,14 @@ def prepare(files, output):
         counts[status] += 1
     require(proof.keys() == discovered.keys() and counts == {"retained-match": 232, "match": 142},
             "Incomplete discovery inventory")
+    markers = marker_proof()
+    for row in markers:
+        key = (tuple(row["coordinate"]), row["artifact"])
+        digest = (row["sha256"],)
+        require(key not in discovered or discovered[key] == digest, "Conflicting marker digest")
+        discovered[key] = digest
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "verified-plugin-markers.json").write_text(json.dumps(markers, indent=2) + "\n")
     # Preserve the old policy and every old hash. Add only exact artifact rows with evidence.
     old_policy = ET.tostring(current.find("g:configuration", NS))
     old_component_root = current.find("g:components", NS)
@@ -107,7 +164,7 @@ def prepare(files, output):
                                       dict(zip(("group", "name", "version"), coord)))
             components[coord] = component
         artifact = ET.SubElement(component, TAG + "artifact", {"name": filename})
-        ET.SubElement(artifact, TAG + "sha256", {"value": hashes[0], "origin": "Verified discovery 49131576137"})
+        ET.SubElement(artifact, TAG + "sha256", {"value": hashes[0], "origin": "Verified discovery or exact plugin marker reacquisition"})
         added.append({"coordinate": coord, "artifact": filename, "sha256": hashes[0]})
     require(ET.tostring(current.find("g:configuration", NS)) == old_policy, "Verification policy changed")
     _, after = inventory(current)
