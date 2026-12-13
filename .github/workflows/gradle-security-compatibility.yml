@@ -36,10 +36,17 @@ jobs:
         run: |
           echo "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
           python3 -m unittest discover -s scripts/tests -v
-      - name: Test the actual frozen M1 build on Gradle 9.9.4
+      - name: Verify alternate variants using frozen upstream module metadata and fresh bytes
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_gradle_variant.py --self-test
+          python3 scripts/verify_gradle_variant.py "$RUNNER_TEMP/variant-evidence"
+      - name: Test the actual frozen M1 build with only independently verified alternate variants
         run: |
           set -euo pipefail
           export GRADLE_USER_HOME="$RUNNER_TEMP/gradle-compatibility-home"
+          trap 'git restore -- gradle/verification-metadata.xml' EXIT
+          cp "$RUNNER_TEMP/variant-evidence/verification-metadata.xml" gradle/verification-metadata.xml
           test -z "${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
           "$RUNNER_TEMP/gradle-9.9.4/bin/gradle" --no-daemon --no-build-cache --no-configuration-cache --dependency-verification=strict --console=plain --info :core:test :app:testReleaseUnitTest :app:lintRelease :app:bundleRelease :app:assembleRelease
       - name: Confirm unchanged lockfiles, schemas and verification inputs
@@ -55,5 +62,7 @@ jobs:
             app/build/test-results/testReleaseUnitTest/
             app/build/reports/lint-results-release.*
             app/schemas/
+            build/reports/dependency-verification/
+            ${{ runner.temp }}/variant-evidence/
           if-no-files-found: warn
           retention-days: 7
