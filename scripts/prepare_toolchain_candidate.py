@@ -5,12 +5,11 @@ import hashlib
 import json
 from pathlib import Path
 import sys
-import urllib.error
 import xml.etree.ElementTree as ET
 import zipfile
 
 from dependency_evidence import (NS, DIGEST, CENTRAL, GOOGLE, PORTAL, safe_segment,
-                                 validate_url, open_source, reacquire, source_path, published_checksum)
+                                 validate_url, reacquire, source_path, published_checksum)
 
 ROOT = Path(__file__).resolve().parents[1]
 META = ROOT / "gradle/verification-metadata.xml"
@@ -71,39 +70,26 @@ MARKERS = (
 )
 
 
-def marker_proof():
-    rows = []
-    for coord, target, repositories in MARKERS:
+def marker_proof(path):
+    # Reuse the independently reacquired, previously inspected exact three markers.
+    require(path.stat().st_size <= 2 * 1024 * 1024, "Unexpected marker evidence archive size")
+    require(hashlib.sha256(path.read_bytes()).hexdigest() ==
+            "796f8baa49c7c6e7f4ec481106201c33a9cadb7c9503d2c691092725f94a8f4b", "Marker archive digest mismatch")
+    with zipfile.ZipFile(path) as archive:
+        name = "_temp/candidate-evidence/verified-plugin-markers.json"
+        require(archive.namelist().count(name) == 1 and archive.getinfo(name).file_size <= 16384,
+                "Invalid marker evidence member")
+        raw = archive.read(name)
+    require(hashlib.sha256(raw).hexdigest() ==
+            "439e7aea3217dd25379c861b6f84bf39147f7fad6902f7fe464e66228b49bf6b", "Marker evidence digest mismatch")
+    rows = json.loads(raw)
+    require(len(rows) == len(MARKERS), "Unexpected marker count")
+    for row, (coord, target, repositories) in zip(rows, MARKERS):
         filename = f"{coord[1]}-{coord[2]}.pom"
-        for repository in repositories:
-            url = repository + source_path(coord, filename)
-            try:
-                with open_source(url) as response:
-                    raw = response.read(1024 * 1024 + 1)
-                    source = response.geturl()
-            except urllib.error.HTTPError as error:
-                if error.code in (404, 410):
-                    continue
-                raise
-            require(len(raw) <= 1024 * 1024, "Oversized marker POM")
-            pom = ET.fromstring(raw)
-            ns = {"m": "http://maven.apache.org/POM/4.0.0"}
-            def identity(node):
-                return tuple(node.findtext("m:" + key, namespaces=ns)
-                             for key in ("groupId", "artifactId", "version"))
-            require(identity(pom) == coord, "Marker identity mismatch")
-            require(pom.findtext("m:packaging", namespaces=ns) == "pom", "Unexpected marker packaging")
-            dependencies = pom.findall("m:dependencies/m:dependency", ns)
-            require(len(dependencies) == 1 and identity(dependencies[0]) == target,
-                    "Unexpected marker implementation dependency")
-            digest = hashlib.sha256(raw).hexdigest()
-            actual, second_source, size = reacquire(url)
-            require(actual == digest and size == len(raw), "Marker independent reacquisition mismatch")
-            rows.append({"coordinate": coord, "artifact": filename, "sha256": digest,
-                         "source": source, "second_source": second_source, "implementation": target})
-            break
-        else:
-            raise ValueError(f"Marker unavailable: {coord}")
+        urls = {repository + source_path(coord, filename) for repository in repositories}
+        require(tuple(row["coordinate"]) == coord and row["artifact"] == filename and
+                tuple(row["implementation"]) == target and DIGEST.fullmatch(row["sha256"]) and
+                row["source"] in urls and row["second_source"] in urls, "Invalid marker evidence")
     return rows
 
 
@@ -135,7 +121,7 @@ def runtime_proof():
     return rows
 
 
-def prepare(files, output):
+def prepare(files, marker_archive, output):
     graph = json.loads(files["candidate-graph.json"])
     require(set(graph) == {"plugins", "processors", *[f"pluginsDirect{i}" for i in range(6)],
                            *[f"processorsDirect{i}" for i in range(2)]}, "Unexpected discovery scopes")
@@ -169,7 +155,7 @@ def prepare(files, output):
         counts[status] += 1
     require(proof.keys() == discovered.keys() and counts == {"retained-match": 232, "match": 142},
             "Incomplete discovery inventory")
-    markers = marker_proof()
+    markers = marker_proof(marker_archive)
     runtime = runtime_proof()
     for row in markers + runtime:
         key = (tuple(row["coordinate"]), row["artifact"])
@@ -209,5 +195,5 @@ def prepare(files, output):
 
 
 if __name__ == "__main__":
-    require(len(sys.argv) == 3, "Evidence ZIP and output directory required")
-    prepare(evidence(Path(sys.argv[1])), Path(sys.argv[2]))
+    require(len(sys.argv) == 4, "Discovery ZIP, marker ZIP and output directory required")
+    prepare(evidence(Path(sys.argv[1])), Path(sys.argv[2]), Path(sys.argv[3]))

@@ -39,7 +39,8 @@ jobs:
         run: |
           set -euo pipefail
           gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16683771116/zip > "$RUNNER_TEMP/toolchain-evidence.zip"
-          python3 scripts/prepare_toolchain_candidate.py "$RUNNER_TEMP/toolchain-evidence.zip" "$RUNNER_TEMP/candidate-evidence"
+          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16683433158/zip > "$RUNNER_TEMP/marker-evidence.zip"
+          python3 scripts/prepare_toolchain_candidate.py "$RUNNER_TEMP/toolchain-evidence.zip" "$RUNNER_TEMP/marker-evidence.zip" "$RUNNER_TEMP/candidate-evidence"
       - name: Strict actual candidate build with candidate lock resolution
         run: |
           set -euo pipefail
