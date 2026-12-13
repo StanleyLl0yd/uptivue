@@ -1,0 +1,36 @@
+name: Candidate advisory comparison
+on:
+  push:
+    branches: [maintenance/candidate-advisory-comparison]
+permissions: {}
+jobs:
+  compare-advisories:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch exact discovery reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16683771116/zip > "$RUNNER_TEMP/agp941.zip"
+          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16683641632/zip > "$RUNNER_TEMP/agp953.zip"
+      - name: Scan unique coordinates across all scopes once
+        run: python3 scripts/compare_candidate_advisories.py "$RUNNER_TEMP/agp941.zip" "$RUNNER_TEMP/agp953.zip" "$RUNNER_TEMP/advisory-comparison"
+      - name: Check unchanged frozen inputs
+        if: always()
+        run: test -z "$(git status --porcelain -- gradle app/gradle.lockfile core/gradle.lockfile tools/static-analysis)"
+      - name: Retain advisory evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: candidate-advisory-comparison
+          path: ${{ runner.temp }}/advisory-comparison/
+          if-no-files-found: warn
+          retention-days: 7
