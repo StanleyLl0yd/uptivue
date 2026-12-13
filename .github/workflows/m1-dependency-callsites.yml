@@ -1,0 +1,57 @@
+name: M1 dependency callsite evidence
+
+on:
+  push:
+    branches: [m1/dependency-callsite-evidence]
+
+permissions: {}
+
+jobs:
+  callsite-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb
+        with:
+          validate-wrappers: true
+          cache-provider: basic
+          cache-read-only: true
+      - name: Verify wrapper checksum
+        run: echo "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+      - name: Install stable platform
+        run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Verify parser on a compiled fixture
+        run: python3 scripts/inspect_m1_callsites.py --self-test
+      - name: Resolve actual locked artifact files
+        run: |
+          set -euo pipefail
+          export UPTIVUE_EVIDENCE_DIR="$RUNNER_TEMP/callsite-evidence"
+          mkdir -p "$UPTIVUE_EVIDENCE_DIR"
+          ./gradlew --no-daemon --dependency-verification=strict --console=plain -I scripts/collect_m1_callsites.init.gradle collectCallsiteInputs
+      - name: Inspect frozen JAR method references without loading classes
+        if: always()
+        run: python3 scripts/inspect_m1_callsites.py "$RUNNER_TEMP/callsite-evidence"
+      - name: Verify unchanged dependency baseline
+        if: always()
+        run: test -z "$(git status --porcelain -- app/gradle.lockfile core/gradle.lockfile gradle/verification-metadata.xml)"
+      - name: Retain callsite report
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: dependency-callsite-evidence
+          path: ${{ runner.temp }}/callsite-evidence/callsite-report.json
+          if-no-files-found: warn
+          retention-days: 7

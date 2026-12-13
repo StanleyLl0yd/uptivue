@@ -1,0 +1,42 @@
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    root.tasks.register('collectCallsiteInputs') {
+        doLast {
+            def output = new File(System.getenv('UPTIVUE_EVIDENCE_DIR') ?: '')
+            if (!output.isDirectory()) throw new GradleException('Missing evidence directory')
+            def app = root.project(':app')
+            def configurations = ['root:buildscript': root.buildscript.configurations.getByName('classpath')]
+            [
+                '_internal-unified-test-platform-core',
+                '_internal-unified-test-platform-android-test-plugin-host-emulator-control',
+                '_internal-unified-test-platform-android-test-plugin-result-listener-gradle',
+                '_agp_internal_release_kspClasspath',
+                'hiltAnnotationProcessorRelease',
+                'kspReleaseKotlinProcessorClasspath'
+            ].each { name ->
+                configurations[':app:' + name] = app.configurations.getByName(name)
+            }
+            def rows = []
+            def failures = []
+            configurations.each { name, configuration ->
+                try {
+                    configuration.incoming.artifactView {
+                        componentFilter { it instanceof ModuleComponentIdentifier }
+                    }.artifacts.artifacts.each { artifact ->
+                        rows.add([configuration: name,
+                                  coordinate: artifact.id.componentIdentifier.displayName,
+                                  path: artifact.file.absolutePath,
+                                  filename: artifact.file.name])
+                    }
+                } catch (Exception failure) {
+                    failures.add([configuration: name, failure: failure.message])
+                }
+                new File(output, 'inputs.json').text = JsonOutput.toJson([rows: rows, failures: failures])
+            }
+            if (!failures.isEmpty()) throw new GradleException('Incomplete callsite input resolution')
+        }
+    }
+}
