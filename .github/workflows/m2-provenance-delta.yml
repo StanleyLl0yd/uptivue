@@ -1,0 +1,34 @@
+name: M2 provenance delta
+on:
+  push:
+    branches: [maintenance/m2-provenance-delta]
+permissions: {}
+jobs:
+  verify-delta:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch exact M1 frozen metadata blob
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/StanleyLl0yd/uptivue/git/blobs/699a80ca45be22d5680203b80edef3ac9a5534fd --jq .content | base64 --decode > "$RUNNER_TEMP/m1-frozen.xml"
+      - name: Verify only M2 artifact additions
+        run: python3 scripts/verify_m2_provenance_delta.py "$RUNNER_TEMP/m1-frozen.xml" "$RUNNER_TEMP/m2-provenance"
+      - name: Confirm unchanged tracked dependency inputs
+        if: always()
+        run: test -z "$(git status --porcelain -- gradle app/gradle.lockfile core/gradle.lockfile tools/static-analysis)"
+      - name: Retain delta proof
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: m2-provenance-delta
+          path: ${{ runner.temp }}/m2-provenance/
+          if-no-files-found: warn
+          retention-days: 7
