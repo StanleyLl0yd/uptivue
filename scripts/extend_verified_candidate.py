@@ -10,20 +10,35 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from prepare_toolchain_candidate import META, NS, TAG, inventory, require
-from dependency_evidence import CENTRAL, source_path, reacquire, published_checksum
+from dependency_evidence import CENTRAL, GOOGLE, source_path, reacquire, published_checksum
 
-ZIP_DIGEST = "2297d24e228e4b57efd870890a01f473bb394f3fb67cbce201ad844abc3a4445"
+ZIP_DIGEST = "d63999ef8646fb140c5dcc30cb96ec03de62dae4b0cf0efd2b48f5d0586fafa2"
 FILES = {
-    "verification-metadata.xml": "1c98f3a25a1dedcdfbd3efa237a45f93890e6e748470398af4e61f0f9b255828",
-    "added-artifacts.json": "a024eb1116527c809d585a53ff60530a9d52d9c5da42461509b8f0efe4272169",
+    "verification-metadata.xml": "951c318fad3fe4754f5d5823ed7ab109740a04321a898cefbcae6adbc4668ba5",
+    "added-artifacts.json": "ad86c637f47909b49b00293ead7ad9f9ea00ad13a3a7bdd4a3a9bfb0546f5adf",
     "release-inputs.json": "1cdc74231aef99c98aac9a12330e7faa98a6c5dcb733ada94b65c3ec3bbba247",
 }
 INPUTS = (
-    (("org.jetbrains.kotlinx", "kotlinx-coroutines-bom", "1.10.2"), "kotlinx-coroutines-bom-1.10.2.pom"),
-    (("org.jetbrains.kotlinx", "kotlinx-coroutines-core-jvm", "1.10.2"), "kotlinx-coroutines-core-jvm-1.10.2.jar"),
-    (("org.jetbrains.kotlinx", "kotlinx-coroutines-core-jvm", "1.10.2"), "kotlinx-coroutines-core-jvm-1.10.2.module"),
-    (("com.google.devtools.ksp", "symbol-processing-aa-embeddable", "2.3.15"), "symbol-processing-aa-embeddable-2.3.15.jar"),
-    (("com.google.devtools.ksp", "symbol-processing-aa-embeddable", "2.3.15"), "symbol-processing-aa-embeddable-2.3.15.pom"),
+    (("org.apache.groovy", "groovy", "4.0.29"), "groovy-4.0.29.jar", CENTRAL),
+    (("org.apache.groovy", "groovy", "4.0.29"), "groovy-4.0.29.module", CENTRAL),
+    (("org.apache.groovy", "groovy-bom", "4.0.29"), "groovy-bom-4.0.29.module", CENTRAL),
+    (("org.apache.groovy", "groovy-bom", "4.0.29"), "groovy-bom-4.0.29.pom", CENTRAL),
+    (("com.android.tools.external.com-intellij", "intellij-core", "32.4.1"), "intellij-core-32.4.1.jar", GOOGLE),
+    (("com.android.tools.external.com-intellij", "intellij-core", "32.4.1"), "intellij-core-32.4.1.pom", GOOGLE),
+    (("com.android.tools.external.com-intellij", "kotlin-compiler", "32.4.1"), "kotlin-compiler-32.4.1.jar", GOOGLE),
+    (("com.android.tools.external.com-intellij", "kotlin-compiler", "32.4.1"), "kotlin-compiler-32.4.1.pom", GOOGLE),
+    (("com.android.tools.lint", "lint", "32.4.1"), "lint-32.4.1.jar", GOOGLE),
+    (("com.android.tools.lint", "lint", "32.4.1"), "lint-32.4.1.pom", GOOGLE),
+    (("com.android.tools.lint", "lint-api", "32.4.1"), "lint-api-32.4.1.jar", GOOGLE),
+    (("com.android.tools.lint", "lint-api", "32.4.1"), "lint-api-32.4.1.pom", GOOGLE),
+    (("com.android.tools.lint", "lint-checks", "32.4.1"), "lint-checks-32.4.1.jar", GOOGLE),
+    (("com.android.tools.lint", "lint-checks", "32.4.1"), "lint-checks-32.4.1.pom", GOOGLE),
+    (("com.android.tools.lint", "lint-gradle", "32.4.1"), "lint-gradle-32.4.1.jar", GOOGLE),
+    (("com.android.tools.lint", "lint-gradle", "32.4.1"), "lint-gradle-32.4.1.pom", GOOGLE),
+    (("com.android.tools", "play-sdk-proto", "32.4.1"), "play-sdk-proto-32.4.1.jar", GOOGLE),
+    (("com.android.tools", "play-sdk-proto", "32.4.1"), "play-sdk-proto-32.4.1.pom", GOOGLE),
+    (("com.android.tools.external.org-jetbrains", "uast", "32.4.1"), "uast-32.4.1.jar", GOOGLE),
+    (("com.android.tools.external.org-jetbrains", "uast", "32.4.1"), "uast-32.4.1.pom", GOOGLE),
 )
 
 
@@ -84,17 +99,17 @@ def main():
     require(all(retained.get(key) == value for key, value in frozen.items()), "Frozen artifact changed")
     old_additions = json.loads(data["added-artifacts.json"])
     expected = {(tuple(row["coordinate"]), row["artifact"]): (row["sha256"],) for row in old_additions}
-    require(len(old_additions) == len(expected) == 192 and retained == frozen | expected,
+    require(len(old_additions) == len(expected) == 197 and retained == frozen | expected,
             "Unexpected retained additions")
     release = json.loads(data["release-inputs.json"])
     require(len(release) == 47 and all(not row["failures"] for row in release),
             "Prior grouped resolution incomplete")
     output.mkdir(parents=True, exist_ok=True)
     proof = []
-    for coord, filename in INPUTS:
+    for coord, filename, repository in INPUTS:
         key = (coord, filename)
         require(key not in retained, "Artifact already verified; do not repeat")
-        url = CENTRAL + source_path(coord, filename)
+        url = repository + source_path(coord, filename)
         actual, source, second_source, method, size = verify(url)
         component = components.get(coord)
         if component is None:
@@ -117,7 +132,7 @@ def main():
     (output / "added-artifacts.json").write_text(json.dumps(old_additions + [
         {key: row[key] for key in ("coordinate", "artifact", "sha256")} for row in proof
     ], indent=2) + "\n")
-    print("Retained verified additions: 192; new verified rows:", len(proof))
+    print("Retained verified additions: 197; new verified rows:", len(proof))
 
 
 if __name__ == "__main__":

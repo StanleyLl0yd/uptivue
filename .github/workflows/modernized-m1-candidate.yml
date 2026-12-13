@@ -33,12 +33,12 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - name: Install stable platform
         run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
-      - name: Reuse 192 verified additions and verify five detached KSP inputs
+      - name: Reuse 197 verified additions and verify twenty exact lint inputs
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16690708783/zip > "$RUNNER_TEMP/verified-candidate.zip"
+          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16689969959/zip > "$RUNNER_TEMP/verified-candidate.zip"
           python3 scripts/extend_verified_candidate.py "$RUNNER_TEMP/verified-candidate.zip" "$RUNNER_TEMP/candidate-evidence"
       - name: Group strict candidate release input resolution
         run: |
