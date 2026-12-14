@@ -4,6 +4,7 @@ import com.sl.uptivue.core.availability.AssessmentResult
 import com.sl.uptivue.core.availability.AvailabilityContract
 import com.sl.uptivue.core.availability.AvailabilityEvaluator
 import com.sl.uptivue.core.availability.AvailabilityReplay
+import com.sl.uptivue.core.availability.ConnectionFamilies
 import com.sl.uptivue.core.availability.ContractOutcome
 import com.sl.uptivue.core.availability.CoverageGap
 import com.sl.uptivue.core.availability.NetworkTransport
@@ -12,6 +13,8 @@ import com.sl.uptivue.core.availability.ProbeContext
 import com.sl.uptivue.core.availability.ProbeEvidence
 import com.sl.uptivue.core.availability.ProbeFailure
 import com.sl.uptivue.core.availability.ProbeOutcome
+import com.sl.uptivue.core.availability.ProbeStages
+import com.sl.uptivue.core.availability.StageObservation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -97,5 +100,17 @@ class AvailabilityObservationTest {
         for (invalid in listOf(row.copy(outcomeKind = "OTHER"), row.copy(httpStatus = 600), row.copy(detail = "DNS"))) {
             assertTrue(runCatching { invalid.evidence() }.isFailure)
         }
+    }
+
+    @Test
+    fun familyEvidenceRoundTripsAndOldTraceDoesNotInventFamilies() {
+        val absent = StageObservation.NOT_OBSERVED
+        val completed = StageObservation.COMPLETION_OBSERVED
+        val trace = ProbeStages(absent, completed, completed, completed, ConnectionFamilies(completed, absent, absent))
+        val expected = evidence(ProbeOutcome.HttpResponse(204)).copy(stages = trace)
+        val row = AvailabilityObservationRow.from(expected, null).copy(sequence = expected.sequence)
+        assertEquals(expected, row.evidence())
+        val old = expected.copy(stages = trace.copy(connectionFamilies = null))
+        assertEquals(old, AvailabilityObservationRow.from(old, null).copy(sequence = old.sequence).evidence())
     }
 }

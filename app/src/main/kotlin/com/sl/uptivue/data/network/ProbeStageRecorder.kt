@@ -1,5 +1,6 @@
 package com.sl.uptivue.data.network
 
+import com.sl.uptivue.core.availability.ConnectionFamilies
 import com.sl.uptivue.core.availability.ProbeOutcome
 import com.sl.uptivue.core.availability.ProbeStages
 import com.sl.uptivue.core.availability.StageObservation
@@ -9,6 +10,8 @@ import okhttp3.Handshake
 import okhttp3.Protocol
 import okhttp3.Response
 import java.io.IOException
+import java.net.Inet4Address
+import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Proxy
@@ -20,7 +23,9 @@ internal data class ProbeMeasurement(
     val stages: ProbeStages? = null,
 )
 
-internal enum class ProbeStage { DNS, CONNECTION, TLS, HTTP }
+internal enum class ProbeStage { DNS, CONNECTION, TLS, HTTP, IPV4, IPV6, UNCLASSIFIED }
+
+internal enum class ConnectionEvent { START, COMPLETE, FAIL }
 
 internal class ProbeStageRecorder {
     private val flags = IntArray(ProbeStage.entries.size)
@@ -46,12 +51,34 @@ internal class ProbeStageRecorder {
     }
 
     @Synchronized
+    fun connection(
+        target: InetSocketAddress,
+        event: ConnectionEvent,
+    ) {
+        val family =
+            when (target.address) {
+                is Inet4Address -> ProbeStage.IPV4
+                is Inet6Address -> ProbeStage.IPV6
+                else -> ProbeStage.UNCLASSIFIED
+            }
+        val flag =
+            when (event) {
+                ConnectionEvent.START -> STARTED
+                ConnectionEvent.COMPLETE -> COMPLETED
+                ConnectionEvent.FAIL -> FAILED
+            }
+        flags[ProbeStage.CONNECTION.ordinal] = flags[ProbeStage.CONNECTION.ordinal] or flag
+        flags[family.ordinal] = flags[family.ordinal] or flag
+    }
+
+    @Synchronized
     fun snapshot(): ProbeStages =
         ProbeStages(
             status(ProbeStage.DNS),
             status(ProbeStage.CONNECTION),
             status(ProbeStage.TLS),
             status(ProbeStage.HTTP),
+            ConnectionFamilies(status(ProbeStage.IPV4), status(ProbeStage.IPV6), status(ProbeStage.UNCLASSIFIED)),
         )
 
     private fun status(stage: ProbeStage): StageObservation {
@@ -93,7 +120,7 @@ internal class ProbeStageListener(
         call: Call,
         inetSocketAddress: InetSocketAddress,
         proxy: Proxy,
-    ) = recorder.start(ProbeStage.CONNECTION)
+    ) = recorder.connection(inetSocketAddress, ConnectionEvent.START)
 
     override fun secureConnectStart(call: Call) = recorder.start(ProbeStage.TLS)
 
@@ -109,7 +136,7 @@ internal class ProbeStageListener(
         inetSocketAddress: InetSocketAddress,
         proxy: Proxy,
         protocol: Protocol?,
-    ) = recorder.complete(ProbeStage.CONNECTION)
+    ) = recorder.connection(inetSocketAddress, ConnectionEvent.COMPLETE)
 
     override fun connectFailed(
         call: Call,
@@ -118,7 +145,7 @@ internal class ProbeStageListener(
         protocol: Protocol?,
         ioe: IOException,
     ) {
-        recorder.fail(ProbeStage.CONNECTION)
+        recorder.connection(inetSocketAddress, ConnectionEvent.FAIL)
         if (ioe is SSLException) recorder.failIfStartedOnly(ProbeStage.TLS)
     }
 

@@ -4,6 +4,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.sl.uptivue.R
+import com.sl.uptivue.core.availability.ConnectionFamilies
 import com.sl.uptivue.core.availability.ProbeStages
 import com.sl.uptivue.core.availability.StageObservation
 
@@ -24,6 +25,24 @@ internal fun ObservedStages(stages: ProbeStages?) {
         Text(stringResource(R.string.network_stage_result, stringResource(label), stringResource(result.label())))
     }
     Text(stringResource(R.string.network_stages_limit))
+    FamilyDetails(stages.connectionFamilies)
+}
+
+@Suppress("FunctionNaming")
+@Composable
+private fun FamilyDetails(families: ConnectionFamilies?) {
+    if (families == null) {
+        Text(stringResource(R.string.network_family_unavailable))
+    } else {
+        for ((label, result) in listOf(
+            R.string.network_family_ipv4 to families.ipv4,
+            R.string.network_family_ipv6 to families.ipv6,
+            R.string.network_family_unclassified to families.unclassified,
+        )) {
+            Text(stringResource(R.string.network_stage_result, stringResource(label), stringResource(result.label())))
+        }
+        Text(stringResource(R.string.network_family_limit))
+    }
 }
 
 private fun StageObservation.label(): Int =

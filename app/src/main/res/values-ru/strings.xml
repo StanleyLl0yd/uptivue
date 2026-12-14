@@ -118,4 +118,9 @@
     <string name="network_stage_failed">Наблюдался сбой</string>
     <string name="network_stage_mixed">Наблюдались завершение и сбой</string>
     <string name="network_stages_limit">Это события одной проверки, а не отдельные тесты или доказательство текущей доступности. DNS может относиться к прокси, а установка соединения включать TLS. Завершение обмена HTTP не обязательно означает успешный ответ сервера.</string>
+    <string name="network_family_unavailable">Сведения о семействе адресов для этой записи недоступны.</string>
+    <string name="network_family_ipv4">Установка соединения IPv4</string>
+    <string name="network_family_ipv6">Установка соединения IPv6</string>
+    <string name="network_family_unclassified">Неопределённое семейство адреса</string>
+    <string name="network_family_limit">Только адресные семейства целей соединения, сообщённые этой проверкой, возможно прокси. Отдельных проверок IPv4 или IPv6 не было. Отсутствие наблюдения не означает недоступность.</string>
 </resources>

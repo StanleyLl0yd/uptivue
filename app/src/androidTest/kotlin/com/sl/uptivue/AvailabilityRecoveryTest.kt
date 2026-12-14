@@ -180,6 +180,8 @@ class AvailabilityRecoveryTest {
             assertEquals(completed, stages.connection)
             assertEquals(completed, stages.tls)
             assertEquals(completed, stages.http)
+            assertEquals(completed, stages.connectionFamilies?.ipv4)
+            assertEquals(StageObservation.NOT_OBSERVED, stages.connectionFamilies?.ipv6)
             Log.i("UptivueRecoveryFixture", "Persisted stages: $stages")
         }
     }
