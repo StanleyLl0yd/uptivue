@@ -1,0 +1,68 @@
+name: Prepare verified Gradle 9.9.4 wrapper
+on:
+  push:
+    branches: [maintenance/modernized-wrapper-preparation]
+permissions: {}
+jobs:
+  wrapper:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Acquire verified distribution and generate stock wrapper in empty project
+        run: |
+          set -euo pipefail
+          test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
+          curl --fail --silent --show-error --location --retry 2 --proto '=https' --proto-redir '=https' https://services.gradle.org/distributions/gradle-9.9.4-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          echo "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b  $RUNNER_TEMP/gradle.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/wrapper-project"
+          cd "$RUNNER_TEMP/wrapper-project"
+          printf "rootProject.name = 'verified-wrapper'\n" > settings.gradle
+          export GRADLE_USER_HOME="$RUNNER_TEMP/wrapper-home"
+          "$RUNNER_TEMP/gradle-9.9.4/bin/gradle" --no-daemon --offline wrapper --gradle-version 9.9.4 --distribution-type bin --gradle-distribution-sha256-sum b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b --network-timeout 30000 --no-validate-url
+          echo "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+          # Keep the repository's existing URL validation and distribution hash policy.
+          sed -i 's/^validateDistributionUrl=false$/validateDistributionUrl=true/' gradle/wrapper/gradle-wrapper.properties
+          grep -Fx 'validateDistributionUrl=true' gradle/wrapper/gradle-wrapper.properties
+          grep -Fx 'distributionSha256Sum=b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b' gradle/wrapper/gradle-wrapper.properties
+      - name: Exercise generated wrapper and export only exact stock files
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/wrapper-project"
+          export GRADLE_USER_HOME="$RUNNER_TEMP/wrapper-home"
+          ./gradlew --no-daemon --version | tee "$RUNNER_TEMP/wrapper-version.txt"
+          grep -Fx 'Gradle 9.9.4' "$RUNNER_TEMP/wrapper-version.txt"
+          python3 - <<'PY'
+          import base64, hashlib, pathlib
+          for name in ('gradlew', 'gradlew.bat', 'gradle/wrapper/gradle-wrapper.jar', 'gradle/wrapper/gradle-wrapper.properties'):
+              raw = pathlib.Path(name).read_bytes()
+              git = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+              print('WRAPPER-START', name, len(raw), hashlib.sha256(raw).hexdigest(), git)
+              data = base64.b64encode(raw).decode('ascii')
+              for n, offset in enumerate(range(0, len(data), 2048)):
+                  print('WRAPPER-DATA', name, n, data[offset:offset+2048])
+              print('WRAPPER-END', name)
+          PY
+      - name: Identify existing wrapper references
+        run: |
+          git grep -n -E 'b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13|b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06|gradle-9\.3\.1-bin' -- ':!docs/evidence' || true
+          test -z "$(git status --porcelain)"
+      - name: Retain verified wrapper files
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: verified-gradle-wrapper
+          path: |
+            ${{ runner.temp }}/wrapper-project/gradlew
+            ${{ runner.temp }}/wrapper-project/gradlew.bat
+            ${{ runner.temp }}/wrapper-project/gradle/wrapper/
+            ${{ runner.temp }}/wrapper-version.txt
+          retention-days: 7
