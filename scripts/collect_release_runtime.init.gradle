@@ -15,10 +15,13 @@ gradle.projectsEvaluated {
                 def id = artifact.id.componentIdentifier
                 if (!(id instanceof ModuleComponentIdentifier)) return null
                 [coordinate: [id.group, id.module, id.version], file: artifact.file.absolutePath]
-            }.findAll { it != null }.sort { it.coordinate.join(':') + ':' + it.file }
-            if (selected.isEmpty()) throw new GradleException('No external runtime artifacts selected')
-            new File(indexPath).text = JsonOutput.prettyPrint(JsonOutput.toJson(selected)) + '\n'
-            println("Selected external runtime artifacts: " + selected.size())
+            }.findAll { it != null }
+            def distinct = selected.unique(false) { [it.coordinate, it.file] }
+                .sort { it.coordinate.join(':') + ':' + it.file }
+            if (distinct.isEmpty()) throw new GradleException('No external runtime artifacts selected')
+            new File(indexPath).text = JsonOutput.prettyPrint(JsonOutput.toJson(distinct)) + '\n'
+            println("Selected external runtime artifacts: " + distinct.size() +
+                "; repeated identical coordinate/path entries: " + (selected.size() - distinct.size()))
         }
     }
 }
