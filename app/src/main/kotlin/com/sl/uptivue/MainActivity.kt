@@ -39,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sl.uptivue.data.ThemePreference
+import com.sl.uptivue.data.notification.NotificationObservation
 import com.sl.uptivue.ui.AvailabilityViewModel
 import com.sl.uptivue.ui.EvidenceViewModel
 import com.sl.uptivue.ui.HistoryState
@@ -51,6 +52,7 @@ import com.sl.uptivue.ui.networkDiagnostics
 import com.sl.uptivue.ui.networkHistory
 import com.sl.uptivue.ui.networkIncidents
 import com.sl.uptivue.ui.networkOverview
+import com.sl.uptivue.ui.notificationDiagnostics
 import com.sl.uptivue.ui.powerDiagnostics
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -64,6 +66,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent { Uptivue(model, network, power) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        NotificationObservation.refresh(applicationContext)
     }
 
     override fun onStop() {
@@ -166,7 +173,10 @@ private fun Uptivue(
                     settingsItems(settingsState, settingsSaving, settingsWriteFailed, model)
                 } else {
                     destinationItems(destination, history, write, model, NetworkScreen(networkState, network))
-                    if (destination == Destination.DIAGNOSTICS) powerDiagnostics(powerState, power)
+                    if (destination == Destination.DIAGNOSTICS) {
+                        powerDiagnostics(powerState, power)
+                        notificationDiagnostics()
+                    }
                 }
             }
         }

@@ -148,4 +148,25 @@
     <string name="power_comparison">Latest two snapshots: %1$d different of %2$d comparable flags. The interval was not observed.</string>
     <string name="power_snapshot_number">Power snapshot %1$d</string>
     <string name="power_comparison_unknown">No comparable flags in the latest two snapshots. The interval was not observed.</string>
+    <string name="notification_title">Notification observation</string>
+    <string name="notification_limit">Android grants broad notification access. Uptivue uses only the package identifier of a post during an explicit two-minute check, stops at the first matching callback, and does not read or keep messages, titles, keys or notification contents. No history is kept. A matching post is not proof of server delivery or sound.</string>
+    <string name="notification_settings">Open Android notification access settings</string>
+    <string name="notification_settings_unavailable">Notification access settings could not be opened.</string>
+    <string name="notification_refresh">Refresh access status</string>
+    <string name="notification_access_unknown">Notification access status unknown.</string>
+    <string name="notification_access_denied">Notification access not granted.</string>
+    <string name="notification_access_waiting">Notification access granted; listener connection not observed.</string>
+    <string name="notification_access_connected">Notification listener connected at last check.</string>
+    <string name="notification_source">Source package ID</string>
+    <string name="notification_source_hint">For example: com.example.app</string>
+    <string name="notification_source_invalid">Enter a valid package ID with at least two segments.</string>
+    <string name="notification_start">Observe one post</string>
+    <string name="notification_stop">Stop observation</string>
+    <string name="notification_idle">No notification observation in this process.</string>
+    <string name="notification_waiting">Waiting for a post callback from %1$s.</string>
+    <string name="notification_clear">Clear observation</string>
+    <string name="notification_observed">Matching post callback observed: %1$s</string>
+    <string name="notification_elapsed">Elapsed since check started: %1$d ms</string>
+    <string name="notification_expired">No matching callback observed before the window ended. Delivery is unknown.</string>
+    <string name="notification_interrupted">Observation interrupted or stopped. Delivery is unknown.</string>
 </resources>

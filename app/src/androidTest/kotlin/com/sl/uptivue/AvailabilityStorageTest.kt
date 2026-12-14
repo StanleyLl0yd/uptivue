@@ -166,7 +166,13 @@ class AvailabilityStorageTest {
                         evidence,
                         requireNotNull(store.history(evidence.contractId)).records.single().evidence(),
                     )
-                    assertEquals(testId, database.tests().history().first().single().evidenceId)
+                    val retainedTest =
+                        database
+                            .tests()
+                            .history()
+                            .first()
+                            .single()
+                    assertEquals(testId, retainedTest.evidenceId)
                 }
             } finally {
                 context.deleteDatabase(name)
