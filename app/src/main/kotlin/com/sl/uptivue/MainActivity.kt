@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -28,6 +29,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -37,20 +39,33 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sl.uptivue.data.ThemePreference
+import com.sl.uptivue.ui.AvailabilityViewModel
 import com.sl.uptivue.ui.EvidenceViewModel
 import com.sl.uptivue.ui.HistoryState
+import com.sl.uptivue.ui.NetworkUiState
 import com.sl.uptivue.ui.SettingsState
 import com.sl.uptivue.ui.WriteState
+import com.sl.uptivue.ui.networkContracts
+import com.sl.uptivue.ui.networkDiagnostics
+import com.sl.uptivue.ui.networkHistory
+import com.sl.uptivue.ui.networkIncidents
+import com.sl.uptivue.ui.networkOverview
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val model: EvidenceViewModel by viewModels()
+    private val network: AvailabilityViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { Uptivue(model) }
+        setContent { Uptivue(model, network) }
+    }
+
+    override fun onStop() {
+        network.pause()
+        super.onStop()
     }
 }
 
@@ -111,7 +126,10 @@ private val dark =
 
 @Suppress("FunctionNaming")
 @Composable
-private fun Uptivue(model: EvidenceViewModel) {
+private fun Uptivue(
+    model: EvidenceViewModel,
+    network: AvailabilityViewModel,
+) {
     var destination by rememberSaveable { mutableStateOf(Destination.OVERVIEW) }
     var settings by rememberSaveable { mutableStateOf(false) }
     val settingsState by model.settingsState.collectAsStateWithLifecycle()
@@ -119,7 +137,9 @@ private fun Uptivue(model: EvidenceViewModel) {
     val settingsWriteFailed by model.settingsWriteFailed.collectAsStateWithLifecycle()
     val theme = (settingsState as? SettingsState.Ready)?.theme ?: ThemePreference.SYSTEM
     val history by model.history.collectAsStateWithLifecycle()
+    val networkState by network.state.collectAsStateWithLifecycle()
     val write by model.writeState.collectAsStateWithLifecycle()
+    val listState = key(destination, settings) { rememberLazyListState() }
     val darkTheme = theme == ThemePreference.DARK || (theme == ThemePreference.SYSTEM && isSystemInDarkTheme())
     MaterialTheme(colorScheme = if (darkTheme) dark else light) {
         Scaffold(
@@ -131,6 +151,7 @@ private fun Uptivue(model: EvidenceViewModel) {
             },
         ) { padding ->
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -138,7 +159,7 @@ private fun Uptivue(model: EvidenceViewModel) {
                 if (settings) {
                     settingsItems(settingsState, settingsSaving, settingsWriteFailed, model)
                 } else {
-                    destinationItems(destination, history, write, model)
+                    destinationItems(destination, history, write, model, NetworkScreen(networkState, network))
                 }
             }
         }
@@ -217,28 +238,40 @@ private fun LazyListScope.settingsItems(
     if (writeFailed) item { Text(stringResource(R.string.settings_save_failed)) }
 }
 
+private data class NetworkScreen(
+    val state: NetworkUiState,
+    val model: AvailabilityViewModel,
+)
+
 private fun LazyListScope.destinationItems(
     destination: Destination,
     history: HistoryState,
     write: WriteState,
     model: EvidenceViewModel,
+    network: NetworkScreen,
 ) {
     item { Text(stringResource(destination.title), style = MaterialTheme.typography.headlineSmall) }
     when (destination) {
         Destination.OVERVIEW -> {
-            item { InfoCard(R.string.coverage_unknown, R.string.no_monitoring) }
+            networkOverview(network.state)
             item { InfoCard(R.string.local_only, R.string.foundation_description) }
         }
 
-        Destination.CONTRACTS, Destination.INCIDENTS -> {
-            item { InfoCard(R.string.unavailable, R.string.no_monitoring) }
+        Destination.CONTRACTS -> {
+            networkContracts(network.state, network.model)
+        }
+
+        Destination.INCIDENTS -> {
+            networkIncidents(network.state, network.model)
         }
 
         Destination.DIAGNOSTICS -> {
+            networkDiagnostics(network.state, network.model)
             diagnosticsItems(write, model)
         }
 
         Destination.HISTORY -> {
+            networkHistory(network.state, network.model)
             historyItems(history, write, model)
         }
     }

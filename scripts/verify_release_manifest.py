@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check actual decoded release manifest against the M1 security policy."""
+"""Check actual decoded release manifest against the M2 security policy."""
 import json
 from pathlib import Path
 import sys
@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 A = "{http://schemas.android.com/apk/res/android}"
 APP = "com.sl.uptivue"
 SIGNATURE_PERMISSION = APP + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+NETWORK_PERMISSIONS = {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"}
 PROFILE_RECEIVER = "androidx.profileinstaller.ProfileInstallReceiver"
 PROFILE_ACTIONS = {
     "androidx.profileinstaller.action.INSTALL_PROFILE",
@@ -49,14 +50,19 @@ def verify_manifest(xml):
     permissions = []
     for node in root:
         if node.tag.startswith("uses-permission"):
-            permissions.append(node.get(A + "name"))
+            permission = node.get(A + "name")
+            if permission in NETWORK_PERMISSIONS:
+                require(node.tag == "uses-permission" and node.get(A + "maxSdkVersion") is None,
+                        "Network permission must be unrestricted by SDK version")
+            permissions.append(permission)
     require(len(permissions) == len(set(permissions)), "Duplicate requested permission")
-    require(set(permissions) <= {SIGNATURE_PERMISSION}, "Unexpected requested permission")
+    require(NETWORK_PERMISSIONS <= set(permissions) <= NETWORK_PERMISSIONS | {SIGNATURE_PERMISSION},
+            "Missing required network permission or unexpected requested permission")
     definitions = root.findall("permission")
     require(all(node.get(A + "name") == SIGNATURE_PERMISSION and
                 node.get(A + "protectionLevel") in ("signature", "0x00000002", "0x2", "2")
                 for node in definitions), "Unexpected permission definition")
-    require(len(definitions) == len(permissions), "Signature permission definition mismatch")
+    require(len(definitions) == int(SIGNATURE_PERMISSION in permissions), "Signature permission definition mismatch")
     require(not root.findall("permission-tree") and not root.findall("permission-group"), "Unexpected permission declaration")
     components = []
     launcher = 0

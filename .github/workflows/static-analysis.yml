@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, maintenance/modernized-m1-wrapper]
+    branches: [main, m3/on-modernized-candidate]
   workflow_dispatch:
 
 permissions: {}

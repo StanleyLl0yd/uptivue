@@ -16,8 +16,8 @@ android {
         minSdk = 33
         ndk { abiFilters.addAll(listOf("arm64-v8a", "x86_64")) }
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testProguardFiles("proguard-android-test.pro")
     }
@@ -54,7 +54,9 @@ android {
             isShrinkResources = true
             if (signingPath != null) {
                 signingConfig = signingConfigs.getByName("ciOnly")
-                if (!ciBlackBox) proguardFiles("proguard-ci-instrumentation.pro")
+                if (!ciBlackBox) {
+                    proguardFiles("proguard-ci-instrumentation.pro", "proguard-ci-storage.pro")
+                }
             }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -95,8 +97,11 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.datastore)
+    implementation(libs.okhttp)
     implementation(libs.protobuf.lite)
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.okhttp.tls)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.runner)
     androidTestImplementation(libs.uiautomator)
