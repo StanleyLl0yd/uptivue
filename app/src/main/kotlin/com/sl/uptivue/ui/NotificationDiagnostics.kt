@@ -1,0 +1,116 @@
+package com.sl.uptivue.ui
+
+import android.content.Intent
+import android.provider.Settings
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sl.uptivue.R
+import com.sl.uptivue.data.notification.ListenerAccess
+import com.sl.uptivue.data.notification.NotificationCheck
+import com.sl.uptivue.data.notification.NotificationObservation
+import com.sl.uptivue.data.notification.validNotificationSource
+
+internal fun LazyListScope.notificationDiagnostics() {
+    item("notification-diagnostics") {
+        NotificationCard()
+    }
+}
+
+@Suppress("FunctionNaming")
+@Composable
+private fun NotificationCard() {
+    val context = LocalContext.current
+    val access by NotificationObservation.access.collectAsStateWithLifecycle()
+    val check by NotificationObservation.check.collectAsStateWithLifecycle()
+    val current = check
+    var source by remember { mutableStateOf("") }
+    var settingsUnavailable by remember { mutableStateOf(false) }
+    val valid = validNotificationSource(source)
+    NetworkCard {
+        Text(stringResource(R.string.notification_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.notification_limit))
+        Text(stringResource(access.title()))
+        OutlinedButton(onClick = {
+            settingsUnavailable =
+                try {
+                    context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    false
+                } catch (_: RuntimeException) {
+                    true
+                }
+        }) {
+            Text(stringResource(R.string.notification_settings))
+        }
+        if (settingsUnavailable) Text(stringResource(R.string.notification_settings_unavailable))
+        OutlinedButton(onClick = { NotificationObservation.refresh(context.applicationContext) }) {
+            Text(stringResource(R.string.notification_refresh))
+        }
+        NotificationSourceField(source, current, valid) { source = it }
+        OutlinedButton(
+            enabled = valid && access == ListenerAccess.CONNECTED && current !is NotificationCheck.Waiting,
+            onClick = { NotificationObservation.start(context.applicationContext, source) },
+        ) {
+            Text(stringResource(R.string.notification_start))
+        }
+        if (current is NotificationCheck.Waiting) {
+            OutlinedButton(onClick = NotificationObservation::stop) {
+                Text(stringResource(R.string.notification_stop))
+            }
+        }
+        NotificationResult(current)
+    }
+}
+
+@Suppress("FunctionNaming")
+@Composable
+private fun NotificationSourceField(
+    source: String,
+    check: NotificationCheck,
+    valid: Boolean,
+    update: (String) -> Unit,
+) {
+    OutlinedTextField(
+        value = source,
+        onValueChange = { update(it.take(255)) },
+        label = { Text(stringResource(R.string.notification_source)) },
+        placeholder = { Text(stringResource(R.string.notification_source_hint)) },
+        enabled = check !is NotificationCheck.Waiting,
+        isError = source.isNotEmpty() && !valid,
+        singleLine = true,
+    )
+    if (source.isNotEmpty() && !valid) Text(stringResource(R.string.notification_source_invalid))
+}
+
+private fun ListenerAccess.title(): Int =
+    when (this) {
+        ListenerAccess.UNKNOWN -> R.string.notification_access_unknown
+        ListenerAccess.DENIED -> R.string.notification_access_denied
+        ListenerAccess.GRANTED_NOT_CONNECTED -> R.string.notification_access_waiting
+        ListenerAccess.CONNECTED -> R.string.notification_access_connected
+    }
+
+@Suppress("FunctionNaming")
+@Composable
+private fun NotificationResult(check: NotificationCheck) {
+    when (check) {
+        NotificationCheck.Idle -> Text(stringResource(R.string.notification_idle))
+        NotificationCheck.Expired -> Text(stringResource(R.string.notification_expired))
+        NotificationCheck.Interrupted -> Text(stringResource(R.string.notification_interrupted))
+        is NotificationCheck.Waiting -> Text(stringResource(R.string.notification_waiting))
+        is NotificationCheck.Observed -> {
+            Text(stringResource(R.string.notification_observed, check.source))
+            Text(stringResource(R.string.notification_elapsed, check.elapsedMillis))
+        }
+    }
+}

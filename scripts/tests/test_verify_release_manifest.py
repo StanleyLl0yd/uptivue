@@ -20,13 +20,17 @@ android:permission="android.permission.DUMP"><intent-filter>
 <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE"/>
 </intent-filter></receiver>
 <provider android:name="androidx.startup.InitializationProvider" android:exported="false"/>
+<service android:name=".data.notification.NotificationObservationService" android:exported="false"
+android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter>
+<action android:name="android.service.notification.NotificationListenerService"/>
+</intent-filter></service>
 </application></manifest>"""
 
 
 class ManifestPolicyTest(unittest.TestCase):
     def test_valid(self):
         report = verify_manifest(VALID)
-        self.assertEqual(len(report["components"]), 3)
+        self.assertEqual(len(report["components"]), 4)
         self.assertIn("android.permission.INTERNET", report["permissions"])
         self.assertIn("android.permission.ACCESS_NETWORK_STATE", report["permissions"])
 
@@ -62,3 +66,14 @@ class ManifestPolicyTest(unittest.TestCase):
                 verify_manifest(VALID.replace("</application>", addition + "</application>"))
         with self.assertRaises(ValueError):
             verify_manifest(VALID.replace("android.intent.action.MAIN", "android.intent.action.VIEW"))
+
+    def test_notification_listener_policy(self):
+        for modified in (VALID.replace('android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"', ''),
+                         VALID.replace('android:name=".data.notification.NotificationObservationService" android:exported="false"',
+                                       'android:name=".data.notification.NotificationObservationService" android:exported="true"'),
+                         VALID.replace('android:name="android.service.notification.NotificationListenerService"',
+                                       'android:name="android.intent.action.VIEW"'),
+                         VALID.replace('android:name=".data.notification.NotificationObservationService"',
+                                       'android:name=".data.notification.NotificationObservationService" android:process=":other"')):
+            with self.assertRaises(ValueError):
+                verify_manifest(modified)

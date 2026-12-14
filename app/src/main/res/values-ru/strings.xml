@@ -136,4 +136,24 @@
     <string name="power_yes">Да</string>
     <string name="power_no">Нет</string>
     <string name="power_unknown">Неизвестно</string>
+    <string name="notification_title">Наблюдение за уведомлениями</string>
+    <string name="notification_limit">Android предоставляет широкий доступ к уведомлениям. Uptivue использует только идентификатор пакета при явной двухминутной проверке, останавливается после первого совпадающего события и не читает и не хранит сообщения, заголовки, ключи или содержимое уведомлений. История не сохраняется. Событие не доказывает доставку с сервера или воспроизведение звука.</string>
+    <string name="notification_settings">Открыть доступ к уведомлениям в Android</string>
+    <string name="notification_settings_unavailable">Не удалось открыть настройки доступа к уведомлениям.</string>
+    <string name="notification_refresh">Обновить состояние доступа</string>
+    <string name="notification_access_unknown">Состояние доступа к уведомлениям неизвестно.</string>
+    <string name="notification_access_denied">Доступ к уведомлениям не предоставлен.</string>
+    <string name="notification_access_waiting">Доступ предоставлен; подключение слушателя не наблюдалось.</string>
+    <string name="notification_access_connected">При последней проверке слушатель уведомлений был подключён.</string>
+    <string name="notification_source">Идентификатор пакета источника</string>
+    <string name="notification_source_hint">Например: com.example.app</string>
+    <string name="notification_source_invalid">Введите корректный идентификатор пакета из двух или более частей.</string>
+    <string name="notification_start">Наблюдать одно уведомление</string>
+    <string name="notification_stop">Остановить наблюдение</string>
+    <string name="notification_idle">В этом процессе нет наблюдения за уведомлениями.</string>
+    <string name="notification_waiting">Ожидание события выбранного источника.</string>
+    <string name="notification_observed">Наблюдалось событие выбранного источника: %1$s</string>
+    <string name="notification_elapsed">С начала проверки прошло: %1$d мс</string>
+    <string name="notification_expired">За время проверки совпадающее событие не наблюдалось. Доставка неизвестна.</string>
+    <string name="notification_interrupted">Наблюдение прервано или остановлено. Доставка неизвестна.</string>
 </resources>

@@ -100,6 +100,15 @@ class ReleaseSmokeTest {
         expectFlag("power_allowlist", power.isIgnoringBatteryOptimizations(context.packageName))
     }
 
+    @Test
+    fun notificationAccessDeniedLeavesObservationUnavailable() {
+        tap("diagnostics")
+        expect("notification_access_denied")
+        expect("notification_idle")
+        expect("notification_start")
+        assertTrue(!device.findObject(By.text(label("notification_start"))).isEnabled)
+    }
+
     private fun expectFlag(
         name: String,
         expected: Boolean,

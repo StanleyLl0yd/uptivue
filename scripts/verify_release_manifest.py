@@ -10,6 +10,7 @@ APP = "com.sl.uptivue"
 SIGNATURE_PERMISSION = APP + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
 NETWORK_PERMISSIONS = {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"}
 PROFILE_RECEIVER = "androidx.profileinstaller.ProfileInstallReceiver"
+NOTIFICATION_SERVICE = APP + ".data.notification.NotificationObservationService"
 PROFILE_ACTIONS = {
     "androidx.profileinstaller.action.INSTALL_PROFILE",
     "androidx.profileinstaller.action.SKIP_FILE",
@@ -67,6 +68,7 @@ def verify_manifest(xml):
     components = []
     launcher = 0
     profile = 0
+    notification_service = 0
     for node in app:
         if node.tag not in COMPONENTS:
             continue
@@ -76,6 +78,17 @@ def verify_manifest(xml):
         require(exported in ("true", "false") or
                 (exported is None and node.tag != "provider" and not node.findall("intent-filter")),
                 f"Ambiguous export policy: {component}")
+        if component == NOTIFICATION_SERVICE:
+            require(node.tag == "service" and exported == "false" and
+                    node.get(A + "permission") == "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE",
+                    "Notification listener must be private and system-bound")
+            filters = node.findall("intent-filter")
+            require(len(filters) == 1 and len(list(filters[0])) == 1 and
+                    filters[0].find("action") is not None and filters[0].find("action").get(A + "name") ==
+                    "android.service.notification.NotificationListenerService", "Unexpected listener intent filter")
+            require(node.get(A + "process") is None and node.get(A + "isolatedProcess", "false") == "false" and
+                    node.get(A + "directBootAware", "false") == "false", "Unexpected listener process policy")
+            notification_service += 1
         if exported == "true":
             if node.tag == "activity" and component == APP + ".MainActivity":
                 filters = node.findall("intent-filter")
@@ -99,7 +112,8 @@ def verify_manifest(xml):
                 "Unexpected URI grant capability")
         components.append({"kind": node.tag, "name": component, "exported": exported == "true",
                            "permission": node.get(A + "permission")})
-    require(launcher == 1 and profile <= 1, "Unexpected launcher/profile receiver count")
+    require(launcher == 1 and profile <= 1 and notification_service == 1,
+            "Unexpected launcher/profile/listener component count")
     return {"package": APP, "permissions": permissions, "components": components,
             "allowBackup": False, "fullBackupContent": False, "usesCleartextTraffic": False,
             "debuggable": False, "dataExtractionRules": extraction}
