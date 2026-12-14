@@ -1,0 +1,81 @@
+name: Complete three stale candidate lock scopes
+on:
+  push:
+    branches: [maintenance/modernized-m1-lock-completion]
+permissions: {}
+jobs:
+  scoped-locks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Install stable platform
+        run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Reuse exact prior scan and graph scope evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16725799453/zip > "$RUNNER_TEMP/prior.zip"
+          python3 scripts/complete_candidate_locks.py prepare "$RUNNER_TEMP/prior.zip" "$RUNNER_TEMP/graph"
+      - name: Verify distribution and frozen inputs
+        run: |
+          set -euo pipefail
+          test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
+          echo "2fa5be613d7f4751fc241009ea1e510cbab5ada8ec60334acd555619585e98ea  gradle/verification-metadata.xml" | sha256sum --check
+          echo "4ba691570c15fe13132dc246ef7ace577de500ac21f69a70093e12008b9bfeaf  app/gradle.lockfile" | sha256sum --check
+          echo "6816b84768abdfe3aa7d5d11a2c07e5e5a7803e91100b36c0819bcbf2045cc60  core/gradle.lockfile" | sha256sum --check
+          curl --fail --silent --show-error --location --retry 2 --proto '=https' --proto-redir '=https' https://services.gradle.org/distributions/gradle-9.9.4-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          echo "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b  $RUNNER_TEMP/gradle.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          cp app/gradle.lockfile "$RUNNER_TEMP/app.before"
+      - name: Refresh only the three actual stale configurations
+        run: |
+          set -euo pipefail
+          export GRADLE_USER_HOME="$RUNNER_TEMP/graph-gradle-home"
+          export UPTIVUE_EVIDENCE_DIR="$RUNNER_TEMP/graph"
+          "$RUNNER_TEMP/gradle-9.9.4/bin/gradle" --no-daemon --no-build-cache --no-configuration-cache --dependency-verification=strict --max-workers=2 --console=plain --info --write-locks -I scripts/complete_candidate_locks.init.gradle completeCandidateLocks
+          python3 scripts/complete_candidate_locks.py validate "$RUNNER_TEMP/app.before" app/gradle.lockfile "$UPTIVUE_EVIDENCE_DIR"
+          cp app/gradle.lockfile "$UPTIVUE_EVIDENCE_DIR/app.gradle.lockfile"
+          test -z "$(git status --porcelain -- core gradle tools/static-analysis app/schemas)"
+      - name: Recheck all applicable locked graph scopes without writing locks
+        run: |
+          set -euo pipefail
+          export GRADLE_USER_HOME="$RUNNER_TEMP/graph-gradle-home"
+          export UPTIVUE_EVIDENCE_DIR="$RUNNER_TEMP/graph"
+          "$RUNNER_TEMP/gradle-9.9.4/bin/gradle" --no-daemon --no-build-cache --no-configuration-cache --dependency-verification=strict --max-workers=2 --console=plain -I scripts/collect_candidate_graph.init.gradle collectCandidateGraph
+          cmp "$UPTIVUE_EVIDENCE_DIR/app.gradle.lockfile" app/gradle.lockfile
+      - name: Reuse OSV evidence and query only genuinely new coordinates
+        run: python3 scripts/complete_candidate_locks.py scan "$RUNNER_TEMP/graph"
+      - name: Preserve lock results and restore original tracked inputs
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/graph"
+          cp app/gradle.lockfile "$RUNNER_TEMP/graph/app.attempt.lockfile"
+          git diff --stat
+          git restore -- app/gradle.lockfile
+          test -z "$(git status --porcelain -- app core gradle tools/static-analysis)"
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: scoped-lock-completion
+          path: |
+            ${{ runner.temp }}/graph/
+            build/reports/dependency-verification/
+          if-no-files-found: warn
+          retention-days: 7

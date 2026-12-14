@@ -1,0 +1,48 @@
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    def output = new File(System.getenv('UPTIVUE_EVIDENCE_DIR') ?: '')
+    if (!output.isDirectory()) throw new GradleException('Missing evidence directory')
+    root.tasks.register('completeCandidateLocks') {
+        doLast {
+            def report = []
+            def failed = false
+            def app = root.project(':app')
+            ['hiltAnnotationProcessorReleaseAndroidTest', 'hiltAnnotationProcessorReleaseUnitTest',
+             'kotlinAbiValidationCompatClasspath'].each { name ->
+                def row = [configuration: name, artifacts: 0, failures: []]
+                try {
+                    def cfg = app.configurations.getByName(name)
+                    if (!cfg.canBeResolved) throw new GradleException('Configuration is not resolvable')
+                    def graph = cfg.incoming.resolutionResult
+                    graph.allDependencies.findAll { !(it instanceof ResolvedDependencyResult) }.each {
+                        row.failures.add(it.failure.message)
+                    }
+                    def view = cfg.incoming.artifactView {
+                        lenient(true)
+                        componentFilter { id -> id instanceof ModuleComponentIdentifier }
+                    }.artifacts
+                    row.artifacts = view.artifacts.size()
+                    view.failures.each { failure ->
+                        def writer = new StringWriter()
+                        failure.printStackTrace(new PrintWriter(writer))
+                        row.failures.add(writer.toString().take(24000))
+                    }
+                    if (row.artifacts == 0) row.failures.add('No selected external artifacts')
+                } catch (Exception failure) {
+                    def writer = new StringWriter()
+                    failure.printStackTrace(new PrintWriter(writer))
+                    row.failures.add(writer.toString().take(24000))
+                }
+                report.add(row)
+                failed |= !row.failures.isEmpty()
+                new File(output, 'lock-completion.json').text = JsonOutput.prettyPrint(JsonOutput.toJson(report)) + '\n'
+                println("LOCK " + name + " artifacts=" + row.artifacts + " failures=" + row.failures.size())
+            }
+            if (failed) throw new GradleException('Incomplete scoped lock completion')
+        }
+    }
+}
