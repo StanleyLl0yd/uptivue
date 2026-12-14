@@ -60,7 +60,13 @@ internal fun LazyListScope.resourceSessionItems(
                     Text(stringResource(R.string.resource_session_start))
                 }
             }
-            progress?.let { SessionResult(it) }
+        }
+    }
+    if (progress != null) {
+        item("resource-session-result") {
+            NetworkCard {
+                SessionResult(progress)
+            }
         }
     }
 }

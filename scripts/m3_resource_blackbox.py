@@ -51,6 +51,7 @@ def exercise(emulator, apk, fixture):
     emulator.reveal("Eco")
     emulator.expect_selected("Eco")
     emulator.tap("Back")
+    print("PASS: default Balanced and retained Eco mode", flush=True)
     emulator.tap("Contracts")
     emulator.scroll_to("Add an availability contract")
     emulator.input_address()
@@ -64,16 +65,22 @@ def exercise(emulator, apk, fixture):
         emulator.reveal("Eco: up to 2 admitted attempts, at least 60 seconds apart, within a 3-minute admission window.",
                         steps=20)
         emulator.tap_revealed("Start repeated checks", steps=20)
-        emulator.reveal(DEFERRED, steps=20)
-        emulator.reveal(LOW_BATTERY, steps=20)
-        emulator.reveal(ZERO, steps=20)
+        # Reacquire the small result card, rather than scrolling a large dynamic control card.
+        try:
+            emulator.reveal(ZERO, steps=20)
+            emulator.reveal(DEFERRED, steps=20)
+            emulator.reveal(LOW_BATTERY, steps=20)
+        except ValueError:
+            print(f"Controlled fixture counts after attempted session: {fixture.counts()}", flush=True)
+            print(emulator.adb("shell", "dumpsys", "battery"), flush=True)
+            raise
         if fixture.counts() != (0, 0, 0):
             raise ValueError("Repeated probe transmitted despite low-battery deferral")
         emulator.tap("Contracts")
         emulator.check_rejected(fixture, 1)
     if fixture.counts() != (1, 0, 0):
         raise ValueError("Unexpected traffic outside the single explicit manual check")
-    print("PASS: default Balanced, persisted Eco, actual low-battery deferral with zero traffic; manual check retained")
+    print("PASS: default Balanced, persisted Eco, actual low-battery deferral with zero traffic; manual check retained", flush=True)
 
 
 def main():

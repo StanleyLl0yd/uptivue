@@ -2,6 +2,8 @@ package com.sl.uptivue.data.system
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
@@ -34,13 +36,16 @@ class ResourceContextReader
         }
 
         private fun lowBattery(): Boolean? {
-            val battery = context.getSystemService(BatteryManager::class.java) ?: return null
-            val capacity = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-            return if (capacity in 0..MAX_BATTERY_PERCENT) {
-                capacity <= LOW_BATTERY_PERCENT && !battery.isCharging
-            } else {
-                null
-            }
+            val battery =
+                context.registerReceiver(
+                    null,
+                    IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+                ) ?: return null
+            return lowBatterySnapshot(
+                battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1),
+                battery.getIntExtra(BatteryManager.EXTRA_SCALE, -1),
+                battery.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN),
+            )
         }
 
         private fun thermalLimit(power: PowerManager): Boolean? =
@@ -73,8 +78,20 @@ class ResourceContextReader
                 null
             }
 
-        private companion object {
-            const val LOW_BATTERY_PERCENT = 15
-            const val MAX_BATTERY_PERCENT = 100
-        }
+    }
+
+private const val LOW_BATTERY_PERCENT = 15L
+private const val MAX_BATTERY_PERCENT = 100L
+
+internal fun lowBatterySnapshot(
+    level: Int,
+    scale: Int,
+    status: Int,
+): Boolean? =
+    when {
+        scale <= 0 || level !in 0..scale -> null
+        status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL -> false
+        status == BatteryManager.BATTERY_STATUS_DISCHARGING || status == BatteryManager.BATTERY_STATUS_NOT_CHARGING ->
+            level.toLong() * MAX_BATTERY_PERCENT <= scale.toLong() * LOW_BATTERY_PERCENT
+        else -> null
     }
