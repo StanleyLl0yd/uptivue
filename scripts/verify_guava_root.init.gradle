@@ -11,8 +11,18 @@ gradle.projectsEvaluated {
             def report = [:]
             def collect = { configuration ->
                 def result = configuration.incoming.resolutionResult
-                if (result.allDependencies.any { !(it instanceof ResolvedDependencyResult) })
+                def unresolved = result.allDependencies.findAll { !(it instanceof ResolvedDependencyResult) }
+                if (!unresolved.isEmpty()) {
+                    unresolved.each { dependency ->
+                        println('Unresolved ' + dependency.requested.displayName + ': ' + dependency.failure.message)
+                        def cause = dependency.failure.cause
+                        while (cause != null) {
+                            println('  ' + cause.message)
+                            cause = cause.cause
+                        }
+                    }
                     throw new GradleException('Unresolved configuration ' + configuration.name)
+                }
                 result.allComponents.collect { it.id }.findAll { it instanceof ModuleComponentIdentifier }
                     .collect { [it.group, it.module, it.version] }.unique().sort { it.join(':') }
             }
