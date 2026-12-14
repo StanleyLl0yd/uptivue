@@ -27,3 +27,11 @@
 -keep class com.sl.uptivue.data.system.PowerSnapshotStoreKt {
     public static androidx.room.migration.Migration getPOWER_SNAPSHOT_MIGRATION();
 }
+
+# Exact white-box receipt types and migration entry point, CI instrumentation only.
+-keep class com.sl.uptivue.data.CallbackReceiptDao { *; }
+-keep class com.sl.uptivue.data.CallbackReceiptRow { *; }
+-keep class com.sl.uptivue.data.ReceiptSave { *; }
+-keep class com.sl.uptivue.data.CallbackReceiptStoreKt {
+    public static androidx.room.migration.Migration getCALLBACK_RECEIPT_MIGRATION();
+}

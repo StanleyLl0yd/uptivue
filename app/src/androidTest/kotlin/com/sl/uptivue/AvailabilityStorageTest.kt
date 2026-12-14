@@ -11,6 +11,7 @@ import com.sl.uptivue.core.availability.ProbeEvidence
 import com.sl.uptivue.core.availability.ProbeOutcome
 import com.sl.uptivue.core.availability.ProbeStages
 import com.sl.uptivue.core.availability.StageObservation
+import com.sl.uptivue.data.CALLBACK_RECEIPT_MIGRATION
 import com.sl.uptivue.data.EvidenceDatabase
 import com.sl.uptivue.data.network.AVAILABILITY_MIGRATION
 import com.sl.uptivue.data.network.AppendResult
@@ -424,7 +425,12 @@ class AvailabilityStorageTest {
         val database =
             Room
                 .databaseBuilder(context, EvidenceDatabase::class.java, name)
-                .addMigrations(AVAILABILITY_MIGRATION, STAGE_TRACE_MIGRATION, POWER_SNAPSHOT_MIGRATION)
+                .addMigrations(
+                    AVAILABILITY_MIGRATION,
+                    STAGE_TRACE_MIGRATION,
+                    POWER_SNAPSHOT_MIGRATION,
+                    CALLBACK_RECEIPT_MIGRATION,
+                )
                 .build()
         try {
             action(database)

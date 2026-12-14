@@ -28,6 +28,7 @@ internal fun SaveCallbackReceipt(
 ) {
     if (receipt == null) return
     val retained = state.historyKnown && state.rows.any { it.evidenceId == receipt.evidenceId }
+    Text(stringResource(R.string.callback_save_scope))
     OutlinedButton(
         enabled = state.notice != ReceiptNotice.BUSY && !retained,
         onClick = { model.save(receipt) },
