@@ -18,7 +18,7 @@ ORIGINS = {
     "git@github.com:StanleyLl0yd/uptivue.git",
     "ssh://git@github.com/StanleyLl0yd/uptivue.git",
 }
-WRAPPER_SHA = "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13"
+WRAPPER_SHA = "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8"
 
 
 def require(condition, message):
