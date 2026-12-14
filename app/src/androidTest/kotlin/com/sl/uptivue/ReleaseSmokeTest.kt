@@ -1,8 +1,10 @@
 package com.sl.uptivue
 
 import android.app.ActivityManager
+import android.app.job.JobScheduler
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.database.sqlite.SQLiteDatabase
 import android.os.PowerManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -62,14 +64,43 @@ class ReleaseSmokeTest {
 
     private fun tap(name: String) {
         expect(name)
-        device.findObject(By.text(label(name))).click()
+        val node = device.findObject(By.text(label(name)))
+        val control =
+            requireNotNull(
+                generateSequence(node) { it.parent }.firstOrNull {
+                    it.isEnabled && (it.isClickable || it.isCheckable)
+                },
+            ) { "No enabled actionable control for $name" }
+        val bounds = control.visibleBounds
+        assertTrue("No visible bounds for $name", bounds.width() > 0 && bounds.height() > 0)
+        assertTrue("Input injection failed for $name", device.click(bounds.centerX(), bounds.centerY()))
+        device.waitForIdle(1_000)
     }
+
+    private fun persistedSyntheticCount(): String =
+        runCatching {
+            SQLiteDatabase
+                .openDatabase(context.getDatabasePath("evidence.db").path, null, SQLiteDatabase.OPEN_READONLY)
+                .use { db ->
+                    db.rawQuery("SELECT COUNT(*) FROM test_evidence", null).use { cursor ->
+                        check(cursor.moveToFirst())
+                        cursor.getInt(0).toString()
+                    }
+                }
+        }.getOrDefault("unavailable")
 
     @Test fun recordAndInspect() {
         tap("diagnostics")
         expect("test_explanation")
         tap("record_test")
-        expect("test_recorded")
+        try {
+            expect("test_recorded")
+        } catch (failure: AssertionError) {
+            throw AssertionError(
+                "Synthetic record UI assertion failed; persisted count: ${persistedSyntheticCount()}",
+                failure,
+            )
+        }
         tap("history")
         expect("point_coverage")
         tap("settings")
@@ -127,8 +158,10 @@ class ReleaseSmokeTest {
         tap("diagnostics")
         expect("notification_access_denied")
         expect("notification_idle")
-        tap("notification_source")
-        device.findObject(By.clazz("android.widget.EditText")).text = "com.android.shell"
+        expect("notification_source")
+        val field = requireNotNull(device.findObject(By.clazz("android.widget.EditText")))
+        field.click()
+        field.text = "com.android.shell"
         device.pressBack()
         expect("notification_start")
         val start = device.findObject(By.text(label("notification_start")))
@@ -137,6 +170,40 @@ class ReleaseSmokeTest {
         start.click()
         expect("notification_idle")
         expect("notification_access_denied")
+    }
+
+    @Test
+    fun cancelScheduledWork() {
+        openScheduleProbe()
+        expectSchedulePending()
+        tap("schedule_cancel")
+        expect("schedule_cancelled")
+        assertTrue("Cancelled job still pending", scheduler().getPendingJob(87013) == null)
+    }
+
+    @Test
+    fun inspectScheduledWork() {
+        openScheduleProbe()
+        expectSchedulePending()
+        val observed = By.text(label("schedule_observed"))
+        assertTrue("No natural scheduled callback in fixture", device.wait(Until.hasObject(observed), 90_000))
+    }
+
+    private fun openScheduleProbe() {
+        tap("diagnostics")
+        expect("schedule_unknown")
+        tap("schedule_start")
+    }
+
+    private fun scheduler(): JobScheduler = requireNotNull(context.getSystemService(JobScheduler::class.java))
+
+    private fun expectSchedulePending() {
+        val pending = By.text(label("schedule_pending"))
+        assertTrue(
+            "Pending state not visible; scheduler job present: ${scheduler().getPendingJob(87013) != null}",
+            device.wait(Until.hasObject(pending), 5_000),
+        )
+        assertTrue("Accepted job missing from Android scheduler", scheduler().getPendingJob(87013) != null)
     }
 
     private fun expectFlag(

@@ -169,4 +169,14 @@
     <string name="notification_elapsed">С начала проверки прошло: %1$d мс</string>
     <string name="notification_expired">За время проверки совпадающее событие не наблюдалось. Доставка неизвестна.</string>
     <string name="notification_interrupted">Наблюдение прервано или остановлено. Доставка неизвестна.</string>
+    <string name="schedule_title">Проверка собственной отложенной задачи</string>
+    <string name="schedule_limit">Одна обычная задача Android, не ранее чем через 15 секунд после запроса. Система может отложить её. Измеряется только соответствующий вызов в текущем процессе Uptivue. Без истории, точных будильников и выводов о других приложениях или непрерывной фоновой работе.</string>
+    <string name="schedule_start">Запланировать тестовую задачу</string>
+    <string name="schedule_cancel">Отменить тестовую задачу</string>
+    <string name="schedule_unknown">В этом процессе нет наблюдения за отложенной задачей.</string>
+    <string name="schedule_pending">Задача принята; выполнение пока не наблюдалось.</string>
+    <string name="schedule_unavailable">Не удалось подтвердить операцию планирования. Выполнение неизвестно.</string>
+    <string name="schedule_cancelled">Запрошена отмена; соответствующее выполнение не зарегистрировано.</string>
+    <string name="schedule_observed">Вызов отложенной задачи наблюдался.</string>
+    <string name="schedule_offset">Отклонение от запрошенного самого раннего времени: %1$d мс</string>
 </resources>

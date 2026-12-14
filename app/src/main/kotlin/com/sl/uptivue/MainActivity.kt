@@ -54,6 +54,7 @@ import com.sl.uptivue.ui.networkIncidents
 import com.sl.uptivue.ui.networkOverview
 import com.sl.uptivue.ui.notificationDiagnostics
 import com.sl.uptivue.ui.powerDiagnostics
+import com.sl.uptivue.ui.scheduleDiagnostics
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -176,6 +177,7 @@ private fun Uptivue(
                     if (destination == Destination.DIAGNOSTICS) {
                         powerDiagnostics(powerState, power)
                         notificationDiagnostics()
+                        scheduleDiagnostics()
                     }
                 }
             }

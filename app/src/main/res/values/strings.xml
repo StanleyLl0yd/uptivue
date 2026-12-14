@@ -169,4 +169,14 @@
     <string name="notification_elapsed">Elapsed since check started: %1$d ms</string>
     <string name="notification_expired">No matching callback observed before the window ended. Delivery is unknown.</string>
     <string name="notification_interrupted">Observation interrupted or stopped. Delivery is unknown.</string>
+    <string name="schedule_title">Own scheduled-work check</string>
+    <string name="schedule_limit">Schedules one ordinary Android job, no earlier than 15 seconds from the request. Android may defer it. Only a matching callback in this app process is measured; no history, no exact alarm and no proof of other apps or continuous background coverage.</string>
+    <string name="schedule_start">Schedule a test job</string>
+    <string name="schedule_cancel">Cancel test job</string>
+    <string name="schedule_unknown">No scheduled-work observation in this process.</string>
+    <string name="schedule_pending">Job accepted; execution not observed yet.</string>
+    <string name="schedule_unavailable">Scheduling operation could not be confirmed. Execution unknown.</string>
+    <string name="schedule_cancelled">Cancellation requested; no matching execution recorded.</string>
+    <string name="schedule_observed">Scheduled-work callback observed.</string>
+    <string name="schedule_offset">Offset from requested earliest time: %1$d ms</string>
 </resources>
