@@ -1,7 +1,6 @@
 name: Callback receipt schema candidate
 on:
-  push:
-    branches: [m3/callback-receipts]
+  workflow_dispatch:
 permissions: {}
 jobs:
   generate-schema:
@@ -34,7 +33,8 @@ jobs:
           set -euo pipefail
           path=app/schemas/com.sl.uptivue.data.EvidenceDatabase/5.json
           test -s "$path"
-          test "$(git status --porcelain --untracked-files=all -- app/schemas)" = "?? $path"
+          test -z "$(git status --porcelain --untracked-files=all -- app/schemas)"
+          echo "28a2bd9233ba08eb385742246178f1ae10f8745bf3d1f9badd9edf43938c9c8d  $path" | sha256sum --check
           test -z "$(git status --porcelain -- app/gradle.lockfile core/gradle.lockfile gradle/verification-metadata.xml)"
           sha256sum "$path"
           python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))["database"]; assert p["version"]==5; assert len(p["entities"])==5; assert sum(e["tableName"]=="callback_receipt" for e in p["entities"])==1' "$path"

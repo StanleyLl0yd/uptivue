@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, m3/notification-power-host-integration]
+    branches: [main, m3/notification-power-host-integration, m3/callback-receipts]
   workflow_dispatch:
 
 permissions: {}
