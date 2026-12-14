@@ -1,5 +1,17 @@
 import org.gradle.api.artifacts.dsl.LockMode
 
+// Bounded host buildscript experiment; no application or test dependency constraints.
+buildscript {
+    dependencies {
+        constraints {
+            add("classpath", "com.google.guava:guava:33.8.0-jre") {
+                version { strictly("33.8.0-jre") }
+                because("Evaluate verified upstream deserialization remediation in root build tools")
+            }
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.jvm) apply false
