@@ -1,0 +1,99 @@
+name: Retain and examine verified modernized M1
+on:
+  push:
+    branches: [maintenance/modernized-m1-evidence]
+permissions: {}
+jobs:
+  retain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch only exact reviewed evidence archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/archives"
+          for id in 16683771116 16683433158 16686002015 16686426423 16688055726 16690708783 16689969959 16692633315 16693622118; do
+            gh api "repos/StanleyLl0yd/uptivue/actions/artifacts/$id/zip" > "$RUNNER_TEMP/archives/$id.zip"
+          done
+      - name: Verify and export pinned dependency inputs and source proof
+        run: |
+          set -euo pipefail
+          test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}"
+          python3 scripts/retain_verified_candidate.py "$RUNNER_TEMP/archives" "$RUNNER_TEMP/frozen" --retain
+      - name: Preserve exact inputs and proof
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: frozen-modernized-inputs
+          path: ${{ runner.temp }}/frozen/
+          retention-days: 7
+  graph-advisories:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Install stable platform
+        run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Verify exact candidate inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/archives"
+          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16693622118/zip > "$RUNNER_TEMP/archives/16693622118.zip"
+          python3 scripts/retain_verified_candidate.py "$RUNNER_TEMP/archives" "$RUNNER_TEMP/frozen"
+      - name: Resolve actual frozen candidate graph without writing locks
+        run: |
+          set -euo pipefail
+          test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
+          curl --fail --silent --show-error --location --retry 2 --proto '=https' --proto-redir '=https' https://services.gradle.org/distributions/gradle-9.9.4-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          echo "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b  $RUNNER_TEMP/gradle.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          export GRADLE_USER_HOME="$RUNNER_TEMP/graph-gradle-home"
+          export UPTIVUE_EVIDENCE_DIR="$RUNNER_TEMP/graph"
+          mkdir -p "$UPTIVUE_EVIDENCE_DIR"
+          cp "$RUNNER_TEMP/frozen/release-inputs.json" "$UPTIVUE_EVIDENCE_DIR/"
+          cp "$RUNNER_TEMP/frozen/verification-metadata.xml" gradle/verification-metadata.xml
+          cp "$RUNNER_TEMP/frozen/app.gradle.lockfile" app/gradle.lockfile
+          cp "$RUNNER_TEMP/frozen/core.gradle.lockfile" core/gradle.lockfile
+          "$RUNNER_TEMP/gradle-9.9.4/bin/gradle" --no-daemon --no-build-cache --no-configuration-cache --dependency-verification=strict --max-workers=2 --console=plain -I scripts/collect_candidate_graph.init.gradle collectCandidateGraph
+      - name: Scan actual candidate inventory once
+        if: always()
+        run: python3 scripts/scan_candidate_graph.py "$RUNNER_TEMP/graph"
+      - name: Confirm exact frozen inputs were not modified and restore tracked baseline
+        if: always()
+        run: |
+          set -euo pipefail
+          cmp "$RUNNER_TEMP/frozen/verification-metadata.xml" gradle/verification-metadata.xml
+          cmp "$RUNNER_TEMP/frozen/app.gradle.lockfile" app/gradle.lockfile
+          cmp "$RUNNER_TEMP/frozen/core.gradle.lockfile" core/gradle.lockfile
+          git restore -- gradle/verification-metadata.xml app/gradle.lockfile core/gradle.lockfile
+          test -z "$(git status --porcelain -- app core gradle tools/static-analysis)"
+      - name: Retain graph and advisory evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: modernized-graph-advisories
+          path: ${{ runner.temp }}/graph/
+          if-no-files-found: warn
+          retention-days: 7
