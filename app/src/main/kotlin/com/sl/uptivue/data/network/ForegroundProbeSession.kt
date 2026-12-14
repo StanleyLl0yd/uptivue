@@ -10,9 +10,11 @@ import com.sl.uptivue.data.system.ResourceContextReader
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 import javax.inject.Inject
+import javax.inject.Singleton
 
 enum class SessionEnd { LIMIT, DEFERRED, FULL, UNAVAILABLE, CANCELLED, FAILED }
 
@@ -94,18 +96,22 @@ internal class SessionRunner(
     }
 }
 
+@Singleton
 class ForegroundProbeSession
     @Inject
     constructor(
         private val checks: ManualAvailabilityCheck,
         private val contextReader: ResourceContextReader,
     ) {
+        private val gate = Mutex()
+
         suspend fun run(
             id: UUID,
             mode: MonitoringIntensity,
             update: (ProbeSessionProgress) -> Unit,
-        ): ProbeSessionProgress =
-            try {
+        ): ProbeSessionProgress {
+            if (!gate.tryLock()) return ProbeSessionProgress(mode, end = SessionEnd.UNAVAILABLE)
+            return try {
                 SessionRunner(
                     clock = SystemClock::elapsedRealtime,
                     sample = contextReader::read,
@@ -113,6 +119,11 @@ class ForegroundProbeSession
                     probe = { checks.run(id) },
                 ).run(mode, update)
             } finally {
-                checks.stopObservation()
+                try {
+                    checks.stopObservation()
+                } finally {
+                    gate.unlock()
+                }
             }
+        }
     }

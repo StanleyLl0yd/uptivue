@@ -35,10 +35,12 @@ data class ResourceSnapshot(
             deviceIdle == true -> ResourceLimit.DEVICE_IDLE
             backgroundRestricted == true -> ResourceLimit.BACKGROUND_RESTRICTED
             metered == true -> ResourceLimit.METERED
-            listOf(lowBattery, powerSave, deviceIdle, thermal, backgroundRestricted, metered).any { it == null } ->
-                ResourceLimit.UNKNOWN
+            hasUnknown() -> ResourceLimit.UNKNOWN
             else -> null
         }
+
+    private fun hasUnknown(): Boolean =
+        listOf(lowBattery, powerSave, deviceIdle, thermal, backgroundRestricted, metered).any { it == null }
 }
 
 internal const val SESSION_MAX_MILLIS = 180_000L

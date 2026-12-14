@@ -24,12 +24,13 @@ class ResourceContextReader
                     powerSave = powerCondition { it.isPowerSaveMode },
                     deviceIdle = powerCondition { it.isDeviceIdleMode },
                     thermal = powerCondition(::thermalLimit),
-                    backgroundRestricted = readCondition {
-                        context.getSystemService(ActivityManager::class.java)?.isBackgroundRestricted
-                    },
+                    backgroundRestricted = readCondition(::backgroundRestricted),
                     metered = readCondition(::metered),
                 )
             }
+
+        private fun backgroundRestricted(): Boolean? =
+            context.getSystemService(ActivityManager::class.java)?.isBackgroundRestricted
 
         private fun lowBattery(): Boolean? {
             val battery = context.getSystemService(BatteryManager::class.java) ?: return null
