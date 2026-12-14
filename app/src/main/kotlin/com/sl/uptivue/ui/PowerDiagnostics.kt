@@ -24,6 +24,12 @@ internal fun LazyListScope.powerDiagnostics(
     state: PowerUiState,
     model: PowerDiagnosticsViewModel,
 ) {
+    item("power-diagnostics-description") {
+        NetworkCard {
+            Text(stringResource(R.string.power_diagnostics_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.power_diagnostics_limit))
+        }
+    }
     item("power-diagnostics") { PowerControls(state, model) }
     if (state.notice == PowerNotice.FAILED || state.notice == PowerNotice.BUSY) return
     if (state.snapshots.isEmpty() && !state.showHistory) return
@@ -42,8 +48,6 @@ private fun PowerControls(
 ) {
     val enabled = state.notice != PowerNotice.BUSY
     NetworkCard {
-        Text(stringResource(R.string.power_diagnostics_title), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.power_diagnostics_limit))
         Text(stringResource(state.notice.label()))
         OutlinedButton(enabled = enabled, onClick = model::refresh) {
             Text(stringResource(R.string.power_read))
@@ -90,7 +94,11 @@ private fun PowerHistorySummary(state: PowerUiState) {
         Text(stringResource(R.string.power_history_count, state.snapshots.size))
         if (state.snapshots.size >= 2) {
             val comparison = comparePowerSnapshots(state.snapshots[1].observation, state.snapshots[0].observation)
-            Text(stringResource(R.string.power_comparison, comparison.changed, comparison.comparable))
+            if (comparison.comparable == 0) {
+                Text(stringResource(R.string.power_comparison_unknown))
+            } else {
+                Text(stringResource(R.string.power_comparison, comparison.changed, comparison.comparable))
+            }
         }
     }
 }
@@ -131,7 +139,10 @@ internal fun comparePowerSnapshots(
 private fun PowerDetails(snapshot: PowerSnapshot) {
     val observation = snapshot.observation
     val captured = DateFormat.getDateTimeInstance().format(Date(observation.capturedWallMillis))
-    Text(stringResource(R.string.power_snapshot_number, snapshot.sequence), style = MaterialTheme.typography.titleMedium)
+    Text(
+        stringResource(R.string.power_snapshot_number, snapshot.sequence),
+        style = MaterialTheme.typography.titleMedium,
+    )
     Text(stringResource(R.string.power_read_time, captured))
     for ((label, flag) in listOf(
         R.string.power_saver to observation.powerSave,

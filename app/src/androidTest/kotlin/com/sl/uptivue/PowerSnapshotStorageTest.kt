@@ -62,6 +62,8 @@ class PowerSnapshotStorageTest {
                 assertTrue(dao.record(original))
                 val retained = dao.history()
                 assertTrue(runCatching { dao.record(original.copy(powerSave = "YES")) }.isFailure)
+                assertTrue(runCatching { dao.record(row().copy(deviceIdle = "INVALID")) }.isFailure)
+                assertTrue(runCatching { dao.record(row().copy(sessionId = "invalid")) }.isFailure)
                 assertEquals(retained, dao.history())
             } finally {
                 database.close()

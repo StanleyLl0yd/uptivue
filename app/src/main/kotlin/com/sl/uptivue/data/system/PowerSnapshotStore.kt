@@ -32,10 +32,17 @@ data class PowerSnapshotRow(
     val backgroundRestricted: String,
     val powerAllowlisted: String,
 ) {
+    fun validate() {
+        require(elapsedRealtimeMillis >= 0)
+        require(UUID.fromString(evidenceId).toString() == evidenceId)
+        require(UUID.fromString(sessionId).toString() == sessionId)
+        val flags = listOf(powerSave, deviceIdle, backgroundRestricted, powerAllowlisted)
+        require(flags.all { flag -> ObservedFlag.entries.any { it.name == flag } })
+    }
+
     fun snapshot(): PowerSnapshot {
-        require(sequence > 0 && elapsedRealtimeMillis >= 0)
-        UUID.fromString(evidenceId)
-        UUID.fromString(sessionId)
+        require(sequence > 0)
+        validate()
         return PowerSnapshot(
             sequence,
             PowerObservation(
@@ -69,7 +76,7 @@ abstract class PowerSnapshotDao {
     @Transaction
     open suspend fun record(row: PowerSnapshotRow): Boolean {
         require(row.sequence == 0L)
-        require(row.elapsedRealtimeMillis >= 0)
+        row.validate()
         if (count() >= POWER_SNAPSHOT_LIMIT) return false
         insert(row)
         return true
@@ -83,7 +90,8 @@ val POWER_SNAPSHOT_MIGRATION: Migration =
     object : Migration(PREVIOUS_SCHEMA_VERSION, POWER_SCHEMA_VERSION) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL(
-                "CREATE TABLE IF NOT EXISTS `power_snapshot` (`sequence` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "CREATE TABLE IF NOT EXISTS `power_snapshot` " +
+                    "(`sequence` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
                     "`evidenceId` TEXT NOT NULL, `sessionId` TEXT NOT NULL, `wallTimeMillis` INTEGER NOT NULL, " +
                     "`elapsedRealtimeMillis` INTEGER NOT NULL, `powerSave` TEXT NOT NULL, `deviceIdle` TEXT NOT NULL, " +
                     "`backgroundRestricted` TEXT NOT NULL, `powerAllowlisted` TEXT NOT NULL)",

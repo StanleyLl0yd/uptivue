@@ -147,4 +147,5 @@
     <string name="power_history_count">Сохранённых снимков: %1$d</string>
     <string name="power_comparison">Два последних снимка: отличаются %1$d из %2$d сопоставимых признаков. Интервал между снимками не наблюдался.</string>
     <string name="power_snapshot_number">Снимок энергосбережения №%1$d</string>
+    <string name="power_comparison_unknown">В двух последних снимках нет сопоставимых признаков. Интервал между снимками не наблюдался.</string>
 </resources>

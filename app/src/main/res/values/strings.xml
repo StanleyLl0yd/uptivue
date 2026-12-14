@@ -147,4 +147,5 @@
     <string name="power_history_count">Stored power snapshots: %1$d</string>
     <string name="power_comparison">Latest two snapshots: %1$d different of %2$d comparable flags. The interval was not observed.</string>
     <string name="power_snapshot_number">Power snapshot %1$d</string>
+    <string name="power_comparison_unknown">No comparable flags in the latest two snapshots. The interval was not observed.</string>
 </resources>

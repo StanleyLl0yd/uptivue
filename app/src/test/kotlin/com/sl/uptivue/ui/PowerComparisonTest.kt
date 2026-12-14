@@ -6,14 +6,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PowerComparisonTest {
-    private val before = PowerObservation(
-        100,
-        20,
-        ObservedFlag.NO,
-        ObservedFlag.YES,
-        ObservedFlag.UNKNOWN,
-        ObservedFlag.NO,
-    )
+    private val before =
+        PowerObservation(
+            100,
+            20,
+            ObservedFlag.NO,
+            ObservedFlag.YES,
+            ObservedFlag.UNKNOWN,
+            ObservedFlag.NO,
+        )
 
     @Test
     fun onlyKnownDifferencesAreCounted() {
