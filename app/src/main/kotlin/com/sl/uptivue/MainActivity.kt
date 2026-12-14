@@ -28,6 +28,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sl.uptivue.core.resource.MonitoringIntensity
 import com.sl.uptivue.data.ThemePreference
 import com.sl.uptivue.data.notification.NotificationObservation
 import com.sl.uptivue.ui.AvailabilityViewModel
@@ -47,6 +49,7 @@ import com.sl.uptivue.ui.NetworkUiState
 import com.sl.uptivue.ui.PowerDiagnosticsViewModel
 import com.sl.uptivue.ui.SettingsState
 import com.sl.uptivue.ui.WriteState
+import com.sl.uptivue.ui.intensityTitle
 import com.sl.uptivue.ui.networkContracts
 import com.sl.uptivue.ui.networkDiagnostics
 import com.sl.uptivue.ui.networkHistory
@@ -54,6 +57,7 @@ import com.sl.uptivue.ui.networkIncidents
 import com.sl.uptivue.ui.networkOverview
 import com.sl.uptivue.ui.notificationDiagnostics
 import com.sl.uptivue.ui.powerDiagnostics
+import com.sl.uptivue.ui.resourceSessionItems
 import com.sl.uptivue.ui.scheduleDiagnostics
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -151,9 +155,13 @@ private fun Uptivue(
     val theme = (settingsState as? SettingsState.Ready)?.theme ?: ThemePreference.SYSTEM
     val history by model.history.collectAsStateWithLifecycle()
     val networkState by network.state.collectAsStateWithLifecycle()
+    val session by network.session.collectAsStateWithLifecycle()
     val powerState by power.state.collectAsStateWithLifecycle()
     val write by model.writeState.collectAsStateWithLifecycle()
     val listState = key(destination, settings) { rememberLazyListState() }
+    LaunchedEffect(destination, settings) {
+        if (settings || destination != Destination.DIAGNOSTICS) network.cancelSession()
+    }
     val darkTheme = theme == ThemePreference.DARK || (theme == ThemePreference.SYSTEM && isSystemInDarkTheme())
     MaterialTheme(colorScheme = if (darkTheme) dark else light) {
         Scaffold(
@@ -178,6 +186,12 @@ private fun Uptivue(
                         powerDiagnostics(powerState, power)
                         notificationDiagnostics()
                         scheduleDiagnostics()
+                        resourceSessionItems(
+                            networkState,
+                            (settingsState as? SettingsState.Ready)?.intensity,
+                            session,
+                            network,
+                        )
                     }
                 }
             }
@@ -250,6 +264,16 @@ private fun LazyListScope.settingsItems(
                     enabled = !saving,
                     onClick = { model.setTheme(mode) },
                     label = { Text(stringResource(mode.title())) },
+                )
+            }
+            item { Text(stringResource(R.string.monitoring_intensity), style = MaterialTheme.typography.titleLarge) }
+            item { Text(stringResource(R.string.monitoring_intensity_explanation)) }
+            items(MonitoringIntensity.entries) { intensity ->
+                FilterChip(
+                    selected = state.intensity == intensity,
+                    enabled = !saving,
+                    onClick = { model.setIntensity(intensity) },
+                    label = { Text(stringResource(intensity.intensityTitle())) },
                 )
             }
         }

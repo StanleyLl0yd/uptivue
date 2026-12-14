@@ -62,7 +62,10 @@ class AvailabilityViewModel
 
         fun refresh() = execute { load(_state.value.selected, NetworkNotice.IDLE) }
 
-        fun select(id: UUID) = execute { load(id, NetworkNotice.IDLE) }
+        fun select(id: UUID) = execute {
+            _session.value = null
+            load(id, NetworkNotice.IDLE)
+        }
 
         fun create(
             address: String,
@@ -77,6 +80,7 @@ class AvailabilityViewModel
             }
             execute {
                 val id = store.create(endpoint, seconds * MILLIS_PER_SECOND)
+                if (id != null) _session.value = null
                 load(id ?: _state.value.selected, if (id == null) NetworkNotice.FULL else NetworkNotice.SAVED)
             }
         }
@@ -138,6 +142,7 @@ class AvailabilityViewModel
         fun delete(target: NetworkDeleteTarget) {
             val id = _state.value.selected ?: return
             execute {
+                _session.value = null
                 val selection =
                     when (target) {
                         NetworkDeleteTarget.CONTRACT -> {
