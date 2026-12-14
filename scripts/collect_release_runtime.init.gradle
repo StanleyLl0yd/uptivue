@@ -1,0 +1,24 @@
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    def app = root.project(':app')
+    root.tasks.register('collectReleaseRuntimeArtifacts') {
+        mustRunAfter(app.tasks.named('assembleRelease'))
+        mustRunAfter(app.tasks.named('bundleRelease'))
+        doLast {
+            def indexPath = System.getenv('UPTIVUE_RUNTIME_INDEX')
+            if (!indexPath) throw new GradleException('Missing private runtime artifact index path')
+            def configuration = app.configurations.getByName('releaseRuntimeClasspath')
+            def selected = configuration.incoming.artifacts.artifacts.collect { artifact ->
+                def id = artifact.id.componentIdentifier
+                if (!(id instanceof ModuleComponentIdentifier)) return null
+                [coordinate: [id.group, id.module, id.version], file: artifact.file.absolutePath]
+            }.findAll { it != null }.sort { it.coordinate.join(':') + ':' + it.file }
+            if (selected.isEmpty()) throw new GradleException('No external runtime artifacts selected')
+            new File(indexPath).text = JsonOutput.prettyPrint(JsonOutput.toJson(selected)) + '\n'
+            println("Selected external runtime artifacts: " + selected.size())
+        }
+    }
+}
