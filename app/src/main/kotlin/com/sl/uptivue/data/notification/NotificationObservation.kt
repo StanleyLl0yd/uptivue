@@ -7,6 +7,9 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import androidx.annotation.MainThread
+import com.sl.uptivue.data.CallbackReceipt
+import com.sl.uptivue.data.CallbackReceiptFactory
+import com.sl.uptivue.data.CallbackSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -28,6 +31,7 @@ internal sealed interface NotificationCheck {
     data class Observed(
         val source: String,
         val elapsedMillis: Long,
+        val receipt: CallbackReceipt? = null,
     ) : NotificationCheck
 }
 
@@ -138,7 +142,23 @@ internal object NotificationObservation {
         if (pending.source != source) return
         refresh(context)
         if (access.value == ListenerAccess.CONNECTED) {
-            mutableCheck.value = observeNotificationPost(check.value, source, SystemClock.elapsedRealtime())
+            val now = SystemClock.elapsedRealtime()
+            val observed = observeNotificationPost(check.value, source, now)
+            mutableCheck.value =
+                if (observed is NotificationCheck.Observed) {
+                    observed.copy(
+                        receipt =
+                            CallbackReceiptFactory.capture(
+                                CallbackSource.SELECTED_NOTIFICATION_POST,
+                                System.currentTimeMillis(),
+                                pending.startedAt,
+                                pending.startedAt,
+                                now,
+                            ),
+                    )
+                } else {
+                    observed
+                }
             if (check.value !is NotificationCheck.Waiting) handler.removeCallbacks(expiry)
         }
     }

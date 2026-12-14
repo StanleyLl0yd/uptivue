@@ -75,8 +75,9 @@ abstract class TestEvidenceDao {
         AvailabilityContractRow::class,
         AvailabilityObservationRow::class,
         PowerSnapshotRow::class,
+        CallbackReceiptRow::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class EvidenceDatabase : RoomDatabase() {
@@ -85,6 +86,8 @@ abstract class EvidenceDatabase : RoomDatabase() {
     abstract fun availability(): AvailabilityDao
 
     abstract fun powerSnapshots(): PowerSnapshotDao
+
+    abstract fun callbackReceipts(): CallbackReceiptDao
 }
 
 @Module
@@ -97,7 +100,12 @@ object EvidenceModule {
     ): EvidenceDatabase =
         Room
             .databaseBuilder(context, EvidenceDatabase::class.java, "evidence.db")
-            .addMigrations(AVAILABILITY_MIGRATION, STAGE_TRACE_MIGRATION, POWER_SNAPSHOT_MIGRATION)
+            .addMigrations(
+                AVAILABILITY_MIGRATION,
+                STAGE_TRACE_MIGRATION,
+                POWER_SNAPSHOT_MIGRATION,
+                CALLBACK_RECEIPT_MIGRATION,
+            )
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .build()
 
@@ -109,6 +117,9 @@ object EvidenceModule {
 
     @Provides
     fun powerSnapshots(database: EvidenceDatabase): PowerSnapshotDao = database.powerSnapshots()
+
+    @Provides
+    fun callbackReceipts(database: EvidenceDatabase): CallbackReceiptDao = database.callbackReceipts()
 }
 
 @Singleton

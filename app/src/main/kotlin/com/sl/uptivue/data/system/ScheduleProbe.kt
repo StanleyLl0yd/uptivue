@@ -7,6 +7,9 @@ import android.content.Context
 import android.os.PersistableBundle
 import android.os.SystemClock
 import androidx.annotation.MainThread
+import com.sl.uptivue.data.CallbackReceipt
+import com.sl.uptivue.data.CallbackReceiptFactory
+import com.sl.uptivue.data.CallbackSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.UUID
@@ -26,6 +29,7 @@ internal sealed interface ScheduleProbeState {
 
     data class Observed(
         val offsetMillis: Long,
+        val receipt: CallbackReceipt? = null,
     ) : ScheduleProbeState
 }
 
@@ -85,6 +89,23 @@ internal object ScheduleProbe {
 
     @MainThread
     fun observe(token: String?) {
-        mutableState.value = observeScheduleCallback(state.value, token, SystemClock.elapsedRealtime())
+        val before = state.value
+        val now = SystemClock.elapsedRealtime()
+        val observed = observeScheduleCallback(before, token, now)
+        mutableState.value =
+            if (before is ScheduleProbeState.Pending && observed is ScheduleProbeState.Observed) {
+                observed.copy(
+                    receipt =
+                        CallbackReceiptFactory.capture(
+                            CallbackSource.OWN_SCHEDULED_WORK,
+                            System.currentTimeMillis(),
+                            before.requestedAt,
+                            before.earliestAt,
+                            now,
+                        ),
+                )
+            } else {
+                observed
+            }
     }
 }
