@@ -18,3 +18,9 @@ after = as_set(current["root"])
 report = {"removed": sorted(before - after), "added": sorted(after - before), "runtime_unchanged": True}
 (output / "guava-root-delta.json").write_text(json.dumps(report, indent=2) + "\n")
 print(json.dumps(report))
+
+lint_before = as_set(prior[":app:androidLintTool"]["coordinates"])
+lint_after = as_set(current["lint"])
+lint_report = {"removed": sorted(lint_before - lint_after), "added": sorted(lint_after - lint_before)}
+(output / "guava-lint-delta.json").write_text(json.dumps(lint_report, indent=2) + "\n")
+print(json.dumps(lint_report))

@@ -18,11 +18,15 @@ gradle.projectsEvaluated {
             }
             report.root = collect(root.buildscript.configurations.getByName('classpath'))
             report.runtime = collect(root.project(':app').configurations.getByName('releaseRuntimeClasspath'))
+            report.lint = collect(root.project(':app').configurations.getByName('androidLintTool'))
             new File(output, 'guava-root-graph.json').text = JsonOutput.prettyPrint(JsonOutput.toJson(report)) + '\n'
             def guava = report.root.findAll { it[0] == 'com.google.guava' && it[1] == 'guava' }
             if (guava != [['com.google.guava', 'guava', '33.8.0-jre']])
                 throw new GradleException('Expected exact root Guava selection, got ' + guava)
-            println('Root Guava: ' + guava)
+            def lintGuava = report.lint.findAll { it[0] == 'com.google.guava' && it[1] == 'guava' }
+            if (lintGuava != [['com.google.guava', 'guava', '33.8.0-jre']])
+                throw new GradleException('Expected exact Lint Guava selection, got ' + lintGuava)
+            println('Root and Lint Guava: ' + guava + ' / ' + lintGuava)
         }
     }
 }
