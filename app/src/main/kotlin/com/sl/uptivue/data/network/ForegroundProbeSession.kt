@@ -72,7 +72,11 @@ internal class SessionRunner(
 
             !budget.admit(now) -> {
                 val end =
-                    if (budget.decision(now) == BudgetDecision.CLOCK_UNKNOWN) SessionEnd.UNAVAILABLE else SessionEnd.LIMIT
+                    if (budget.decision(now) == BudgetDecision.CLOCK_UNKNOWN) {
+                        SessionEnd.UNAVAILABLE
+                    } else {
+                        SessionEnd.LIMIT
+                    }
                 progress.copy(end = end)
             }
 

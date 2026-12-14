@@ -99,9 +99,9 @@ class Emulator:
         x, y = self.wait(lambda root: tap_bounds(root, label), f"enabled control {label}")
         self.adb("shell", "input", "tap", str(x), str(y))
 
-    def reveal(self, label, clickable=False):
+    def reveal(self, label, clickable=False, steps=7):
         for direction in (1, -1):
-            for _ in range(7):
+            for _ in range(steps):
                 root = self.snapshot()
                 result = tap_bounds(root, label) if clickable else bool(find_nodes(root, label))
                 if result:
@@ -119,8 +119,8 @@ class Emulator:
         return self.wait(lambda root: tap_bounds(root, label) if clickable else bool(find_nodes(root, label)),
                          f"visible {label}")
 
-    def tap_revealed(self, label):
-        x, y = self.reveal(label, clickable=True)
+    def tap_revealed(self, label, steps=7):
+        x, y = self.reveal(label, clickable=True, steps=steps)
         self.adb("shell", "input", "tap", str(x), str(y))
 
     def expect_selected(self, label):

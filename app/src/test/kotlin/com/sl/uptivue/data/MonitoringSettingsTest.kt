@@ -29,7 +29,10 @@ class MonitoringSettingsTest {
             val legacy = AppSettings.parseFrom(byteArrayOf(8, 2))
             val store = MemoryStore(legacy)
             val repository = SettingsRepository(store)
-            assertEquals(UserSettings(ThemePreference.DARK, MonitoringIntensity.BALANCED), repository.preferences.first())
+            assertEquals(
+                UserSettings(ThemePreference.DARK, MonitoringIntensity.BALANCED),
+                repository.preferences.first(),
+            )
             repository.setIntensity(MonitoringIntensity.ECO)
             repository.setTheme(ThemePreference.LIGHT)
             val encoded = AppSettings.parseFrom(store.data.first().toByteArray())
