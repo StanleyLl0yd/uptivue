@@ -19,12 +19,15 @@ jobs:
       - name: Acquire exact prior graph archive
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16729094606/zip > "$RUNNER_TEMP/graph.zip"
+        run: |
+          set -euo pipefail
+          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16729094606/zip > "$RUNNER_TEMP/graph.zip"
+          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16732635798/zip > "$RUNNER_TEMP/prior-license.zip"
       - name: Collect exact frozen POM declarations with bounded acquisition
         run: |
           set -euo pipefail
           test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
-          python3 scripts/collect_candidate_licenses.py "$RUNNER_TEMP/graph.zip" "$RUNNER_TEMP/licenses"
+          python3 scripts/collect_candidate_licenses.py "$RUNNER_TEMP/graph.zip" "$RUNNER_TEMP/licenses" --prior "$RUNNER_TEMP/prior-license.zip" --license-only
       - name: Confirm baseline unchanged
         if: always()
         run: test -z "$(git status --porcelain -- app core gradle tools/static-analysis)"

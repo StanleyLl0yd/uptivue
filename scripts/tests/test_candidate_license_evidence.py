@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch, MagicMock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from collect_candidate_licenses import Collector, parse_pom
@@ -61,6 +62,31 @@ class LicenseEvidenceTest(unittest.TestCase):
         parent = '<parent><groupId>example</groupId><artifactId>cycle</artifactId><version>1</version></parent>'
         reader = self.collector({"cycle": pom("cycle", parent)})
         self.assertEqual("unresolved_parent_chain", reader.declaration(("example", "cycle", "1"))["status"])
+
+
+    def test_supplemental_pom_requires_matching_independent_checksum(self):
+        raw = pom("extra", '<licenses><license><name>Apache License 2.0</name></license></licenses>')
+        digest = hashlib.sha256(raw).hexdigest()
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.read.return_value = raw
+        response.geturl.return_value = "https://repo.maven.apache.org/example.pom"
+        coordinate = ("example", "extra", "1")
+        with patch("collect_candidate_licenses.open_source", return_value=response):
+            with patch("collect_candidate_licenses.published_checksum", return_value=(digest, "checksum")):
+                reader = Collector({}, self.directory, 10, True)
+                evidence = reader.fetch(coordinate)
+                self.assertEqual("verified", evidence["status"])
+                self.assertEqual("license_only_published_checksum", evidence["method"])
+                self.assertEqual(raw, (self.directory / (digest + ".pom")).read_bytes())
+            with patch("collect_candidate_licenses.published_checksum", return_value=("0" * 64, "checksum")):
+                reader = Collector({}, self.directory, 10, True)
+                self.assertEqual("unverified", reader.fetch(coordinate)["status"])
+
+    def test_utf16_xml_rejected(self):
+        raw = pom("extra").decode().encode("utf-16")
+        with self.assertRaises(ValueError):
+            parse_pom(raw, ("example", "extra", "1"), hashlib.sha256(raw).hexdigest())
 
 
 if __name__ == "__main__":
