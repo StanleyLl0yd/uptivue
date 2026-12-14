@@ -1,0 +1,55 @@
+name: Guava JRE host-tool patch discovery
+
+on:
+  push:
+    branches: [maintenance/guava-jre-patch-discovery]
+
+permissions: {}
+
+jobs:
+  discover-toolchain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Acquire and verify Gradle distribution before execution
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --proto '=https' --proto-redir '=https' https://services.gradle.org/distributions/gradle-9.9.4-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          echo "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b  $RUNNER_TEMP/gradle.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+      - name: Collect metadata without loading external plugins or compiling app code
+        run: |
+          set -euo pipefail
+          export UPTIVUE_DISCOVERY_DIR="$RUNNER_TEMP/discovery"
+          export GRADLE_USER_HOME="$RUNNER_TEMP/discovery-gradle-home"
+          mkdir -p "$UPTIVUE_DISCOVERY_DIR"
+          test -z "${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}${GH_TOKEN:-}${GITHUB_TOKEN:-}"
+          "$RUNNER_TEMP/gradle-9.9.4/bin/gradle" --no-daemon --no-build-cache --no-configuration-cache --console=plain --info -p tools/guava-patch-discovery --write-verification-metadata sha256 discover
+      - name: Compare and independently verify discovered hashes
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/discovery"
+          cp tools/guava-patch-discovery/gradle/verification-metadata.xml "$RUNNER_TEMP/discovery/verification-metadata.xml"
+          python3 scripts/verify_guava_patch_discovery.py "$RUNNER_TEMP/discovery"
+      - name: Ensure frozen app and static baselines are untouched
+        if: always()
+        run: |
+          test -z "$(git status --porcelain -- gradle app/gradle.lockfile core/gradle.lockfile tools/static-analysis)"
+      - name: Retain discovery reports only
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: guava-jre-patch-discovery
+          path: ${{ runner.temp }}/discovery/
+          retention-days: 7
+          if-no-files-found: warn
