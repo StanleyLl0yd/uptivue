@@ -1,0 +1,38 @@
+name: Frozen candidate license evidence
+on:
+  push:
+    branches: [maintenance/modernized-m1-license-evidence]
+permissions: {}
+jobs:
+  license-inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test frozen POM and inheritance guard
+        run: python3 -m unittest discover -s scripts/tests -p test_candidate_license_evidence.py -v
+      - name: Acquire exact prior graph archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16729094606/zip > "$RUNNER_TEMP/graph.zip"
+      - name: Collect exact frozen POM declarations with bounded acquisition
+        run: |
+          set -euo pipefail
+          test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
+          python3 scripts/collect_candidate_licenses.py "$RUNNER_TEMP/graph.zip" "$RUNNER_TEMP/licenses"
+      - name: Confirm baseline unchanged
+        if: always()
+        run: test -z "$(git status --porcelain -- app core gradle tools/static-analysis)"
+      - name: Preserve declarations and exact verified POM bytes for reuse
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: frozen-candidate-license-evidence
+          path: ${{ runner.temp }}/licenses/
+          if-no-files-found: warn
+          retention-days: 7
