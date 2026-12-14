@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, m3/power-history-on-modernized]
+    branches: [main, m3/notification-power-host-integration]
   workflow_dispatch:
 
 permissions: {}
