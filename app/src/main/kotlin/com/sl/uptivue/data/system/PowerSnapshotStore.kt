@@ -93,7 +93,8 @@ val POWER_SNAPSHOT_MIGRATION: Migration =
                 "CREATE TABLE IF NOT EXISTS `power_snapshot` " +
                     "(`sequence` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
                     "`evidenceId` TEXT NOT NULL, `sessionId` TEXT NOT NULL, `wallTimeMillis` INTEGER NOT NULL, " +
-                    "`elapsedRealtimeMillis` INTEGER NOT NULL, `powerSave` TEXT NOT NULL, `deviceIdle` TEXT NOT NULL, " +
+                    "`elapsedRealtimeMillis` INTEGER NOT NULL, `powerSave` TEXT NOT NULL, " +
+                    "`deviceIdle` TEXT NOT NULL, " +
                     "`backgroundRestricted` TEXT NOT NULL, `powerAllowlisted` TEXT NOT NULL)",
             )
             db.execSQL(

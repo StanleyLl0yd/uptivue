@@ -1,7 +1,6 @@
 name: Power snapshot schema candidate
 on:
-  push:
-    branches: [m3/power-history-on-modernized]
+  workflow_dispatch:
 permissions: {}
 jobs:
   generate-schema:
@@ -34,7 +33,8 @@ jobs:
           set -euo pipefail
           path=app/schemas/com.sl.uptivue.data.EvidenceDatabase/4.json
           test -s "$path"
-          test "$(git status --porcelain --untracked-files=all -- app/schemas)" = "?? $path"
+          test -z "$(git status --porcelain --untracked-files=all -- app/schemas)"
+          echo "dd6053aba06af97b27e8546e81861734232a7d8648759f13d99ddc306e032694  $path" | sha256sum --check
           test -z "$(git status --porcelain -- app/gradle.lockfile core/gradle.lockfile gradle/verification-metadata.xml)"
           sha256sum "$path"
           python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))["database"]; assert p["version"]==4; assert len(p["entities"])==4; assert sum(e["tableName"]=="power_snapshot" for e in p["entities"])==1' "$path"
