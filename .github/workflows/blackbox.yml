@@ -96,6 +96,9 @@ jobs:
             --expected-cert "$(keytool -exportcert -keystore "$UPTIVUE_CI_KEYSTORE" -alias ci -storepass ci-only | sha256sum | cut -d' ' -f1)" &&
             python3 scripts/m2_network_blackbox.py --serial emulator-5554
             --apk app/build/outputs/apk/release/app-release.apk
+            --expected-cert "$(keytool -exportcert -keystore "$UPTIVUE_CI_KEYSTORE" -alias ci -storepass ci-only | sha256sum | cut -d' ' -f1)" &&
+            python3 scripts/m3_notification_blackbox.py --serial emulator-5554
+            --apk app/build/outputs/apk/release/app-release.apk
             --expected-cert "$(keytool -exportcert -keystore "$UPTIVUE_CI_KEYSTORE" -alias ci -storepass ci-only | sha256sum | cut -d' ' -f1)"
       - name: Upload verification reports (no installable packages)
         if: always()

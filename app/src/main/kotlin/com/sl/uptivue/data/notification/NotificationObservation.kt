@@ -73,7 +73,8 @@ internal object NotificationObservation {
         val granted =
             try {
                 val component = ComponentName(context, NotificationObservationService::class.java)
-                context.getSystemService(NotificationManager::class.java)?.isNotificationListenerAccessGranted(component)
+                val manager = context.getSystemService(NotificationManager::class.java)
+                manager?.isNotificationListenerAccessGranted(component)
             } catch (_: RuntimeException) {
                 null
             }
