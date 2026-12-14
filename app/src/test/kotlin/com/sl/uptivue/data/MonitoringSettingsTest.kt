@@ -12,7 +12,9 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class MonitoringSettingsTest {
-    private class MemoryStore(initial: AppSettings) : DataStore<AppSettings> {
+    private class MemoryStore(
+        initial: AppSettings,
+    ) : DataStore<AppSettings> {
         private val state = MutableStateFlow(initial)
         override val data: Flow<AppSettings> = state
 

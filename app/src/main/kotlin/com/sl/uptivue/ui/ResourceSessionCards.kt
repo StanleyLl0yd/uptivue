@@ -49,7 +49,7 @@ internal fun LazyListScope.resourceSessionItems(
                 )
             }
             if (progress != null && progress.end == null) {
-                OutlinedButton(onClick = model::cancelSession) {
+                OutlinedButton(onClick = { model.cancelCheck(sessionOnly = true) }) {
                     Text(stringResource(R.string.resource_session_stop))
                 }
             } else {

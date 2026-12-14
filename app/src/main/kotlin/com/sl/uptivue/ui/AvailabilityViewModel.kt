@@ -28,6 +28,7 @@ import javax.inject.Inject
 
 internal const val MAX_GRACE_SECONDS = 86_400L
 internal const val MILLIS_PER_SECOND = 1000L
+private const val SETTINGS_READ_TIMEOUT_MILLIS = 2_000L
 
 enum class NetworkDeleteTarget { CONTRACT, HISTORY }
 
@@ -62,10 +63,11 @@ class AvailabilityViewModel
 
         fun refresh() = execute { load(_state.value.selected, NetworkNotice.IDLE) }
 
-        fun select(id: UUID) = execute {
-            _session.value = null
-            load(id, NetworkNotice.IDLE)
-        }
+        fun select(id: UUID) =
+            execute {
+                _session.value = null
+                load(id, NetworkNotice.IDLE)
+            }
 
         fun create(
             address: String,
@@ -102,41 +104,17 @@ class AvailabilityViewModel
             val id = _state.value.selected ?: return
             if (task?.isActive == true) return
             _session.value = ProbeSessionProgress(mode)
-            execute(checking = true) {
-                try {
-                    val persisted = withTimeoutOrNull(2_000) { settings.preferences.first() }
+            execute(checking = true, sessionRun = true) {
+                val persisted = withTimeoutOrNull(SETTINGS_READ_TIMEOUT_MILLIS) { settings.preferences.first() }
+                val progress =
                     if (persisted?.intensity != mode) {
-                        finishSession(id, ProbeSessionProgress(mode, end = SessionEnd.UNAVAILABLE))
+                        ProbeSessionProgress(mode, end = SessionEnd.UNAVAILABLE)
                     } else {
-                        finishSession(id, sessions.run(id, mode) { _session.value = it })
+                        sessions.run(id, mode) { _session.value = it }
                     }
-                } catch (cancelled: CancellationException) {
-                    _session.value = _session.value?.copy(end = SessionEnd.CANCELLED)
-                    throw cancelled
-                } catch (failure: Exception) {
-                    _session.value = _session.value?.copy(end = SessionEnd.FAILED)
-                    throw failure
-                }
+                _session.value = progress
+                load(id, progress.notice())
             }
-        }
-
-        private suspend fun finishSession(
-            id: UUID,
-            progress: ProbeSessionProgress,
-        ) {
-            _session.value = progress
-            val notice =
-                when (progress.end) {
-                    SessionEnd.FULL -> NetworkNotice.FULL
-                    SessionEnd.UNAVAILABLE, SessionEnd.FAILED -> NetworkNotice.FAILED
-                    SessionEnd.CANCELLED -> NetworkNotice.CANCELLED
-                    else -> if (progress.recorded > 0) NetworkNotice.RECORDED else NetworkNotice.IDLE
-                }
-            load(id, notice)
-        }
-
-        fun cancelSession() {
-            if (_session.value?.let { it.end == null } == true) cancelCheck()
         }
 
         fun delete(target: NetworkDeleteTarget) {
@@ -159,8 +137,9 @@ class AvailabilityViewModel
             }
         }
 
-        fun cancelCheck() {
-            if (_state.value.checking) task?.cancel()
+        fun cancelCheck(sessionOnly: Boolean = false) {
+            val sessionActive = _session.value?.let { it.end == null } == true
+            if (_state.value.checking && (!sessionOnly || sessionActive)) task?.cancel()
         }
 
         fun pause() {
@@ -175,6 +154,7 @@ class AvailabilityViewModel
 
         private fun execute(
             checking: Boolean = false,
+            sessionRun: Boolean = false,
             action: suspend () -> Unit,
         ) {
             if (task?.isActive == true) return
@@ -184,6 +164,7 @@ class AvailabilityViewModel
                     try {
                         action()
                     } catch (cancelled: CancellationException) {
+                        if (sessionRun) _session.value = _session.value?.copy(end = SessionEnd.CANCELLED)
                         if (checking) {
                             withContext(NonCancellable) {
                                 try {
@@ -200,6 +181,7 @@ class AvailabilityViewModel
                         }
                         throw cancelled
                     } catch (_: Exception) {
+                        if (sessionRun) _session.value = _session.value?.copy(end = SessionEnd.FAILED)
                         _state.value =
                             _state.value.copy(
                                 history = null,
@@ -219,4 +201,12 @@ class AvailabilityViewModel
             val history = selected?.let { store.history(it) }
             _state.value = NetworkUiState(contracts, selected, history, notice)
         }
+    }
+
+private fun ProbeSessionProgress.notice(): NetworkNotice =
+    when (end) {
+        SessionEnd.FULL -> NetworkNotice.FULL
+        SessionEnd.UNAVAILABLE, SessionEnd.FAILED -> NetworkNotice.FAILED
+        SessionEnd.CANCELLED -> NetworkNotice.CANCELLED
+        else -> if (recorded > 0) NetworkNotice.RECORDED else NetworkNotice.IDLE
     }

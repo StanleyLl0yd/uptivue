@@ -134,7 +134,7 @@ fun LazyListScope.networkDiagnostics(
             } else {
                 Text(contract.address ?: stringResource(R.string.network_endpoint_unavailable))
                 if (state.checking) {
-                    OutlinedButton(onClick = model::cancelCheck) { Text(stringResource(R.string.network_cancel)) }
+                    OutlinedButton(onClick = { model.cancelCheck() }) { Text(stringResource(R.string.network_cancel)) }
                 } else {
                     Button(enabled = !state.busy() && contract.address != null, onClick = model::check) {
                         Text(stringResource(R.string.network_check))

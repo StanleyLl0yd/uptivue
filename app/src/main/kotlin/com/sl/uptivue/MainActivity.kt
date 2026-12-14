@@ -163,14 +163,14 @@ private fun Uptivue(
         Scaffold(
             topBar = {
                 UptivueTopBar(settings) {
-                    if (!settings) network.cancelSession()
+                    if (!settings) network.cancelCheck(sessionOnly = true)
                     settings = !settings
                 }
             },
             bottomBar = {
                 if (!settings) {
                     DestinationNavigation(destination) {
-                        if (it != Destination.DIAGNOSTICS) network.cancelSession()
+                        if (it != Destination.DIAGNOSTICS) network.cancelCheck(sessionOnly = true)
                         destination = it
                     }
                 }

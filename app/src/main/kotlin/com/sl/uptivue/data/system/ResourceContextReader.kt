@@ -29,13 +29,14 @@ class ResourceContextReader
                 )
             }
 
-        private fun backgroundRestricted(): Boolean? =
-            context.getSystemService(ActivityManager::class.java)?.isBackgroundRestricted
+        private fun backgroundRestricted(): Boolean? {
+            return context.getSystemService(ActivityManager::class.java)?.isBackgroundRestricted
+        }
 
         private fun lowBattery(): Boolean? {
             val battery = context.getSystemService(BatteryManager::class.java) ?: return null
             val capacity = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-            return if (capacity in 0..100) capacity <= LOW_BATTERY_PERCENT && !battery.isCharging else null
+            return if (capacity in 0..MAX_BATTERY_PERCENT) capacity <= LOW_BATTERY_PERCENT && !battery.isCharging else null
         }
 
         private fun thermalLimit(power: PowerManager): Boolean? =
@@ -49,9 +50,9 @@ class ResourceContextReader
 
         private fun metered(): Boolean? {
             val manager = context.getSystemService(ConnectivityManager::class.java) ?: return null
-            val network = manager.activeNetwork ?: return null
-            val capabilities = manager.getNetworkCapabilities(network) ?: return null
-            return if (manager.activeNetwork == network) {
+            val network = manager.activeNetwork
+            val capabilities = network?.let(manager::getNetworkCapabilities)
+            return if (network != null && capabilities != null && manager.activeNetwork == network) {
                 !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
             } else {
                 null
@@ -70,5 +71,6 @@ class ResourceContextReader
 
         private companion object {
             const val LOW_BATTERY_PERCENT = 15
+            const val MAX_BATTERY_PERCENT = 100
         }
     }
