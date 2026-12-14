@@ -54,7 +54,10 @@ class ReleaseSmokeTest {
         }
         val knownStates = listOf("test_idle", "working", "test_full", "storage_unavailable", "test_recorded")
         val visibleStates = knownStates.filter { device.hasObject(By.text(label(it))) }
-        assertTrue("Missing: $label; visible storage states: $visibleStates", device.wait(Until.hasObject(selector), 3_000))
+        assertTrue(
+            "Missing: $label; visible storage states: $visibleStates",
+            device.wait(Until.hasObject(selector), 3_000),
+        )
     }
 
     private fun tap(name: String) {
