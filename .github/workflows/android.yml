@@ -49,7 +49,7 @@ jobs:
           keytool -genkeypair -keystore "$RUNNER_TEMP/ci-only.p12" -storetype PKCS12 -storepass ci-only -keypass ci-only -alias ci -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Uptivue CI only"
           echo "UPTIVUE_CI_KEYSTORE=$RUNNER_TEMP/ci-only.p12" >> "$GITHUB_ENV"
       - name: Release configuration tests and packaging
-        run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' --dependency-verification=strict :core:test :app:testReleaseUnitTest :app:lintRelease :app:bundleRelease :app:assembleRelease :app:assembleReleaseAndroidTest --stacktrace
+        run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' --dependency-verification=strict --info :core:test :app:testReleaseUnitTest :app:lintRelease :app:bundleRelease :app:assembleRelease :app:assembleReleaseAndroidTest --stacktrace
       - name: Ensure tracked schema and dependency baseline remain unchanged
         run: |
           test -z "$(git status --porcelain -- app/schemas app/gradle.lockfile core/gradle.lockfile gradle/verification-metadata.xml)"

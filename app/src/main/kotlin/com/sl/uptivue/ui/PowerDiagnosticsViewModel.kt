@@ -36,10 +36,11 @@ class PowerDiagnosticsViewModel
         fun refresh() {
             if (_state.value == PowerUiState.Reading) return
             _state.value = PowerUiState.Reading
-            pending = viewModelScope.launch {
-                val observation = withContext(Dispatchers.IO) { reader.read() }
-                _state.value = PowerUiState.Observed(observation)
-            }
+            pending =
+                viewModelScope.launch {
+                    val observation = withContext(Dispatchers.IO) { reader.read() }
+                    _state.value = PowerUiState.Observed(observation)
+                }
         }
 
         fun clear() {
