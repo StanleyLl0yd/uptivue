@@ -52,6 +52,7 @@ import com.sl.uptivue.ui.networkHistory
 import com.sl.uptivue.ui.networkIncidents
 import com.sl.uptivue.ui.networkOverview
 import com.sl.uptivue.ui.powerDiagnostics
+import com.sl.uptivue.ui.scheduleDiagnostics
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -165,7 +166,10 @@ private fun Uptivue(
                     settingsItems(settingsState, settingsSaving, settingsWriteFailed, model)
                 } else {
                     destinationItems(destination, history, write, model, NetworkScreen(networkState, network))
-                    if (destination == Destination.DIAGNOSTICS) powerDiagnostics(power)
+                    if (destination == Destination.DIAGNOSTICS) {
+                        powerDiagnostics(power)
+                        scheduleDiagnostics()
+                    }
                 }
             }
         }

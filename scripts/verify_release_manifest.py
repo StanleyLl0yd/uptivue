@@ -10,6 +10,7 @@ APP = "com.sl.uptivue"
 SIGNATURE_PERMISSION = APP + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
 NETWORK_PERMISSIONS = {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"}
 PROFILE_RECEIVER = "androidx.profileinstaller.ProfileInstallReceiver"
+SCHEDULE_SERVICE = APP + ".data.system.ScheduleProbeService"
 PROFILE_ACTIONS = {
     "androidx.profileinstaller.action.INSTALL_PROFILE",
     "androidx.profileinstaller.action.SKIP_FILE",
@@ -67,6 +68,7 @@ def verify_manifest(xml):
     components = []
     launcher = 0
     profile = 0
+    schedule_service = 0
     for node in app:
         if node.tag not in COMPONENTS:
             continue
@@ -76,6 +78,15 @@ def verify_manifest(xml):
         require(exported in ("true", "false") or
                 (exported is None and node.tag != "provider" and not node.findall("intent-filter")),
                 f"Ambiguous export policy: {component}")
+        if component == SCHEDULE_SERVICE:
+            require(node.tag == "service" and exported == "false" and
+                    node.get(A + "permission") == "android.permission.BIND_JOB_SERVICE",
+                    "Schedule probe service must be private and system-bound")
+            require(not node.findall("intent-filter") and node.get(A + "process") is None and
+                    node.get(A + "isolatedProcess", "false") == "false" and
+                    node.get(A + "directBootAware", "false") == "false",
+                    "Unexpected schedule probe service configuration")
+            schedule_service += 1
         if exported == "true":
             if node.tag == "activity" and component == APP + ".MainActivity":
                 filters = node.findall("intent-filter")
@@ -99,7 +110,8 @@ def verify_manifest(xml):
                 "Unexpected URI grant capability")
         components.append({"kind": node.tag, "name": component, "exported": exported == "true",
                            "permission": node.get(A + "permission")})
-    require(launcher == 1 and profile <= 1, "Unexpected launcher/profile receiver count")
+    require(launcher == 1 and profile <= 1 and schedule_service == 1,
+            "Unexpected launcher/profile/schedule component count")
     return {"package": APP, "permissions": permissions, "components": components,
             "allowBackup": False, "fullBackupContent": False, "usesCleartextTraffic": False,
             "debuggable": False, "dataExtractionRules": extraction}

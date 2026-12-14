@@ -100,6 +100,21 @@ class ReleaseSmokeTest {
         expectFlag("power_allowlist", power.isIgnoringBatteryOptimizations(context.packageName))
     }
 
+    @Test
+    fun inspectScheduledWork() {
+        tap("diagnostics")
+        expect("schedule_unknown")
+        tap("schedule_start")
+        expect("schedule_pending")
+        expect("schedule_cancel")
+        tap("schedule_cancel")
+        expect("schedule_cancelled")
+        tap("schedule_start")
+        expect("schedule_pending")
+        val observed = By.text(label("schedule_observed"))
+        assertTrue("No natural scheduled callback in fixture", device.wait(Until.hasObject(observed), 90_000))
+    }
+
     private fun expectFlag(
         name: String,
         expected: Boolean,

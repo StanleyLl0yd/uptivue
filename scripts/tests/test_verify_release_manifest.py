@@ -20,13 +20,15 @@ android:permission="android.permission.DUMP"><intent-filter>
 <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE"/>
 </intent-filter></receiver>
 <provider android:name="androidx.startup.InitializationProvider" android:exported="false"/>
+<service android:name=".data.system.ScheduleProbeService" android:exported="false"
+android:permission="android.permission.BIND_JOB_SERVICE"/>
 </application></manifest>"""
 
 
 class ManifestPolicyTest(unittest.TestCase):
     def test_valid(self):
         report = verify_manifest(VALID)
-        self.assertEqual(len(report["components"]), 3)
+        self.assertEqual(len(report["components"]), 4)
         self.assertIn("android.permission.INTERNET", report["permissions"])
         self.assertIn("android.permission.ACCESS_NETWORK_STATE", report["permissions"])
 
@@ -62,3 +64,16 @@ class ManifestPolicyTest(unittest.TestCase):
                 verify_manifest(VALID.replace("</application>", addition + "</application>"))
         with self.assertRaises(ValueError):
             verify_manifest(VALID.replace("android.intent.action.MAIN", "android.intent.action.VIEW"))
+
+    def test_schedule_service_policy(self):
+        for modified in (VALID.replace('android:permission="android.permission.BIND_JOB_SERVICE"', ''),
+                         VALID.replace('android:permission="android.permission.BIND_JOB_SERVICE"',
+                                       'android:permission="android.permission.INTERNET"'),
+                         VALID.replace('android:name=".data.system.ScheduleProbeService" android:exported="false"',
+                                       'android:name=".data.system.ScheduleProbeService" android:exported="true"'),
+                         VALID.replace('android:name=".data.system.ScheduleProbeService"',
+                                       'android:name=".data.system.ScheduleProbeService" android:process=":other"'),
+                         VALID.replace('<service android:name=".data.system.ScheduleProbeService" android:exported="false"\n'
+                                       'android:permission="android.permission.BIND_JOB_SERVICE"/>', '')):
+            with self.assertRaises(ValueError):
+                verify_manifest(modified)
