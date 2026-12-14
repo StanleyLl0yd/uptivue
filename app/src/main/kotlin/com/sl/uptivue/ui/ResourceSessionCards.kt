@@ -68,7 +68,14 @@ internal fun LazyListScope.resourceSessionItems(
 @Suppress("FunctionNaming")
 @Composable
 private fun SessionResult(progress: ProbeSessionProgress) {
-    Text(stringResource(R.string.resource_session_progress, progress.attempted, progress.recorded))
+    Text(
+        stringResource(
+            R.string.resource_session_progress,
+            stringResource(progress.intensity.intensityTitle()),
+            progress.attempted,
+            progress.recorded,
+        ),
+    )
     Text(
         stringResource(
             when (progress.end) {

@@ -28,7 +28,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -159,16 +158,21 @@ private fun Uptivue(
     val powerState by power.state.collectAsStateWithLifecycle()
     val write by model.writeState.collectAsStateWithLifecycle()
     val listState = key(destination, settings) { rememberLazyListState() }
-    LaunchedEffect(destination, settings) {
-        if (settings || destination != Destination.DIAGNOSTICS) network.cancelSession()
-    }
     val darkTheme = theme == ThemePreference.DARK || (theme == ThemePreference.SYSTEM && isSystemInDarkTheme())
     MaterialTheme(colorScheme = if (darkTheme) dark else light) {
         Scaffold(
-            topBar = { UptivueTopBar(settings) { settings = !settings } },
+            topBar = {
+                UptivueTopBar(settings) {
+                    if (!settings) network.cancelSession()
+                    settings = !settings
+                }
+            },
             bottomBar = {
                 if (!settings) {
-                    DestinationNavigation(destination) { destination = it }
+                    DestinationNavigation(destination) {
+                        if (it != Destination.DIAGNOSTICS) network.cancelSession()
+                        destination = it
+                    }
                 }
             },
         ) { padding ->

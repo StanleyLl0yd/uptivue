@@ -37,34 +37,56 @@ internal class SessionRunner(
         val budget = SessionBudget(mode, clock())
         var progress = ProbeSessionProgress(mode)
         update(progress)
-        while (budget.decision(clock()) == BudgetDecision.READY) {
-            val limitation = sample().limit()
-            currentCoroutineContext().ensureActive()
-            if (limitation != null) {
-                return progress.copy(end = SessionEnd.DEFERRED, resourceLimit = limitation)
+        while (progress.end == null && budget.decision(clock()) == BudgetDecision.READY) {
+            progress = attempt(budget, progress, update)
+            update(progress)
+            if (progress.end == null && budget.attempts < mode.maxChecks &&
+                budget.remainingMillis(clock()) > mode.intervalMillis
+            ) {
+                wait(mode.intervalMillis)
+            } else {
+                break
             }
-            val now = clock()
-            if (!budget.admit(now)) break
-            progress = progress.copy(attempted = budget.attempts)
-            update(progress)
-            val remaining = budget.remainingMillis(now)
-            val result = withTimeoutOrNull(remaining) { probe() }
-            progress =
-                when (result) {
-                    ManualCheckResult.RECORDED -> progress.copy(recorded = progress.recorded + 1)
-                    ManualCheckResult.FULL -> return progress.copy(end = SessionEnd.FULL)
-                    ManualCheckResult.CONTRACT_UNAVAILABLE -> return progress.copy(end = SessionEnd.UNAVAILABLE)
-                    null -> return progress.copy(end = SessionEnd.LIMIT)
-                }
-            update(progress)
-            if (budget.attempts >= mode.maxChecks) break
-            val remainingAfter = budget.remainingMillis(clock())
-            if (remainingAfter <= mode.intervalMillis) break
-            wait(mode.intervalMillis)
         }
         val end =
-            if (budget.decision(clock()) == BudgetDecision.CLOCK_UNKNOWN) SessionEnd.UNAVAILABLE else SessionEnd.LIMIT
+            progress.end ?: if (budget.decision(clock()) == BudgetDecision.CLOCK_UNKNOWN) {
+                SessionEnd.UNAVAILABLE
+            } else {
+                SessionEnd.LIMIT
+            }
         return progress.copy(end = end)
+    }
+
+    private suspend fun attempt(
+        budget: SessionBudget,
+        progress: ProbeSessionProgress,
+        update: (ProbeSessionProgress) -> Unit,
+    ): ProbeSessionProgress {
+        val limitation = sample().limit()
+        currentCoroutineContext().ensureActive()
+        val now = clock()
+        return when {
+            limitation != null -> {
+                progress.copy(end = SessionEnd.DEFERRED, resourceLimit = limitation)
+            }
+
+            !budget.admit(now) -> {
+                val end =
+                    if (budget.decision(now) == BudgetDecision.CLOCK_UNKNOWN) SessionEnd.UNAVAILABLE else SessionEnd.LIMIT
+                progress.copy(end = end)
+            }
+
+            else -> {
+                val admitted = progress.copy(attempted = budget.attempts)
+                update(admitted)
+                when (withTimeoutOrNull(budget.remainingMillis(now)) { probe() }) {
+                    ManualCheckResult.RECORDED -> admitted.copy(recorded = admitted.recorded + 1)
+                    ManualCheckResult.FULL -> admitted.copy(end = SessionEnd.FULL)
+                    ManualCheckResult.CONTRACT_UNAVAILABLE -> admitted.copy(end = SessionEnd.UNAVAILABLE)
+                    null -> admitted.copy(end = SessionEnd.LIMIT)
+                }
+            }
+        }
     }
 }
 

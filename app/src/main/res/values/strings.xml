@@ -185,12 +185,12 @@
     <string name="monitoring_balanced">Balanced</string>
     <string name="monitoring_enhanced">Enhanced</string>
     <string name="resource_session_title">Repeated network diagnostics</string>
-    <string name="resource_session_consent">Starts a limited series of HTTPS HEAD checks to the selected saved endpoint. Stops when you leave Diagnostics, close the app, reach the budget or resource conditions restrict work. No unattended background traffic.</string>
+    <string name="resource_session_consent">Starts a limited series of HTTPS HEAD checks to the selected saved endpoint. Remaining work is cancelled when you leave Diagnostics, close the app, reach the budget or resource conditions restrict work. No unattended background checks.</string>
     <string name="resource_session_plan">%1$s: up to %2$d admitted attempts, at least %3$d seconds apart, within a 3-minute admission window.</string>
     <string name="resource_session_start">Start repeated checks</string>
     <string name="resource_session_stop">Stop repeated checks</string>
     <string name="resource_session_settings_unknown">Monitoring intensity unavailable. Repeated checks cannot start.</string>
-    <string name="resource_session_progress">Admitted attempts: %1$d; confirmed saved observations: %2$d.</string>
+    <string name="resource_session_progress">%1$s session: admitted attempts %2$d; confirmed saved observations %3$d.</string>
     <string name="resource_session_running">Session active. Unchecked intervals remain unobserved.</string>
     <string name="resource_session_limit">Session ended at its resource budget.</string>
     <string name="resource_session_deferred">Session stopped by resource policy. Remaining checks were not made.</string>

@@ -185,12 +185,12 @@
     <string name="monitoring_balanced">Сбалансированный</string>
     <string name="monitoring_enhanced">Расширенный</string>
     <string name="resource_session_title">Повторная диагностика сети</string>
-    <string name="resource_session_consent">Запускает ограниченную серию HTTPS HEAD-проверок выбранного сохранённого адреса. Останавливается при уходе с экрана диагностики, закрытии приложения, исчерпании бюджета или ограничениях ресурсов. Без фонового трафика в отсутствие пользователя.</string>
+    <string name="resource_session_consent">Запускает ограниченную серию HTTPS HEAD-проверок выбранного сохранённого адреса. Оставшаяся работа отменяется при уходе с экрана диагностики, закрытии приложения, исчерпании бюджета или ограничениях ресурсов. Без автоматических фоновых проверок.</string>
     <string name="resource_session_plan">%1$s: до %2$d допущенных попыток с интервалом не менее %3$d с в пределах трёхминутного окна.</string>
     <string name="resource_session_start">Начать серию проверок</string>
     <string name="resource_session_stop">Остановить серию проверок</string>
     <string name="resource_session_settings_unknown">Интенсивность мониторинга неизвестна. Запуск серии невозможен.</string>
-    <string name="resource_session_progress">Допущено попыток: %1$d; подтверждено сохранённых наблюдений: %2$d.</string>
+    <string name="resource_session_progress">Сеанс «%1$s»: допущено попыток %2$d; подтверждено сохранённых наблюдений %3$d.</string>
     <string name="resource_session_running">Сеанс активен. Интервалы между проверками не наблюдаются.</string>
     <string name="resource_session_limit">Сеанс завершён по ресурсному бюджету.</string>
     <string name="resource_session_deferred">Сеанс остановлен ресурсной политикой. Оставшиеся проверки не выполнены.</string>
