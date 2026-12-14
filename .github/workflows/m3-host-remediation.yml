@@ -27,6 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
+          python3 -m unittest discover -s scripts/tests -p test_packaged_notices.py -v
           echo "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
           export GRADLE_USER_HOME="$RUNNER_TEMP/guava-root-home"
           export UPTIVUE_EVIDENCE_DIR="$RUNNER_TEMP/guava-root"
