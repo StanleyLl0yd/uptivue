@@ -36,7 +36,8 @@ private const val WINDOW_MILLIS = 120_000L
 private val packagePattern = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
 
 internal fun validNotificationSource(value: String): Boolean =
-    value.length <= MAX_PACKAGE_LENGTH && packagePattern.matches(value)
+    value.length <= MAX_PACKAGE_LENGTH &&
+        packagePattern.matches(value)
 
 internal fun expireCheck(
     check: NotificationCheck,

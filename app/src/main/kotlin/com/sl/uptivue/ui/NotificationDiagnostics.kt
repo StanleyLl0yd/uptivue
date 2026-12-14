@@ -111,10 +111,22 @@ private fun ListenerAccess.title(): Int =
 @Composable
 private fun NotificationResult(check: NotificationCheck) {
     when (check) {
-        NotificationCheck.Idle -> Text(stringResource(R.string.notification_idle))
-        NotificationCheck.Expired -> Text(stringResource(R.string.notification_expired))
-        NotificationCheck.Interrupted -> Text(stringResource(R.string.notification_interrupted))
-        is NotificationCheck.Waiting -> Text(stringResource(R.string.notification_waiting, check.source))
+        NotificationCheck.Idle -> {
+            Text(stringResource(R.string.notification_idle))
+        }
+
+        NotificationCheck.Expired -> {
+            Text(stringResource(R.string.notification_expired))
+        }
+
+        NotificationCheck.Interrupted -> {
+            Text(stringResource(R.string.notification_interrupted))
+        }
+
+        is NotificationCheck.Waiting -> {
+            Text(stringResource(R.string.notification_waiting, check.source))
+        }
+
         is NotificationCheck.Observed -> {
             Text(stringResource(R.string.notification_observed, check.source))
             Text(stringResource(R.string.notification_elapsed, check.elapsedMillis))
