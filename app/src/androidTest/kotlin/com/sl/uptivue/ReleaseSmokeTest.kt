@@ -105,8 +105,16 @@ class ReleaseSmokeTest {
         tap("diagnostics")
         expect("notification_access_denied")
         expect("notification_idle")
+        tap("notification_source")
+        device.findObject(By.clazz("android.widget.EditText")).text = "com.android.shell"
+        device.pressBack()
         expect("notification_start")
-        assertTrue(!device.findObject(By.text(label("notification_start"))).isEnabled)
+        val start = device.findObject(By.text(label("notification_start")))
+        val control = generateSequence(start) { it.parent }.firstOrNull { it.isClickable }
+        assertTrue("Denied access exposes an enabled start action", control == null || !control.isEnabled)
+        start.click()
+        expect("notification_idle")
+        expect("notification_access_denied")
     }
 
     private fun expectFlag(

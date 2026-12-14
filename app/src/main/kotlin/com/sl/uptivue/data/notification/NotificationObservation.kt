@@ -138,9 +138,10 @@ internal object NotificationObservation {
         val pending = check.value as? NotificationCheck.Waiting ?: return
         if (pending.source != source) return
         refresh(context)
-        if (access.value != ListenerAccess.CONNECTED) return
-        mutableCheck.value = observeNotificationPost(check.value, source, SystemClock.elapsedRealtime())
-        if (check.value !is NotificationCheck.Waiting) handler.removeCallbacks(expiry)
+        if (access.value == ListenerAccess.CONNECTED) {
+            mutableCheck.value = observeNotificationPost(check.value, source, SystemClock.elapsedRealtime())
+            if (check.value !is NotificationCheck.Waiting) handler.removeCallbacks(expiry)
+        }
     }
 
     @MainThread

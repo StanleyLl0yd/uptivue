@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 from ci_device_guard import preflight
-from release_blackbox import APP, DUMP, Emulator, find_nodes
+from release_blackbox import APP, DUMP, Emulator, find_nodes, tap_bounds
 
 LISTENER = f"{APP}/.data.notification.NotificationObservationService"
 SOURCE = "com.android.shell"
@@ -33,14 +33,17 @@ def exercise(emulator, apk):
     emulator.tap("Diagnostics")
     emulator.reveal(DENIED)
     emulator.reveal(IDLE)
+    emulator.tap_revealed("Source package ID")
+    emulator.adb("shell", "input", "text", SOURCE)
+    emulator.adb("shell", "input", "keyevent", "4")
+    emulator.reveal("Observe one post")
+    if tap_bounds(emulator.snapshot(), "Observe one post") is not None:
+        raise ValueError("Denied access exposes an enabled start action")
     try:
         emulator.adb("shell", "cmd", "notification", "allow_listener", LISTENER)
         emulator.reveal(CONNECTED)
         post(emulator, "uptivue-before-consent")
         emulator.reveal(IDLE)
-        emulator.tap_revealed("Source package ID")
-        emulator.adb("shell", "input", "text", SOURCE)
-        emulator.adb("shell", "input", "keyevent", "4")
         emulator.tap_revealed("Observe one post")
         emulator.reveal(WAITING)
         post(emulator, "uptivue-matching-callback")
