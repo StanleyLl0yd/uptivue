@@ -1,0 +1,135 @@
+import groovy.json.JsonOutput
+import org.gradle.api.attributes.plugin.GradlePluginApiVersion
+import org.gradle.api.attributes.java.TargetJvmVersion
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+
+// Built-in plugin supplies Gradle's JVM and plugin-variant compatibility rules.
+// No candidate external plugin is applied, and no Java compilation task is invoked.
+plugins {
+    id 'java-gradle-plugin'
+}
+
+// No external plugin is applied or loaded. This project only resolves candidate artifact bytes.
+def candidates = [
+    plugins: [
+        'com.android.tools.build:gradle:9.4.1',
+        'org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0',
+        'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.5.0',
+        'com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.15',
+        'com.google.dagger:hilt-android-gradle-plugin:2.61',
+        'com.google.protobuf:protobuf-gradle-plugin:0.10.1'
+    ],
+    lint: ['com.android.tools.lint:lint-gradle:32.4.1']
+]
+def scopes = candidates
+def expected = [
+    plugins: [
+        'com.google.guava:guava:33.8.0-jre',
+        'org.apache.commons:commons-lang3:3.18.0',
+        'org.bouncycastle:bcpkix-jdk18on:1.85',
+        'org.bouncycastle:bcprov-jdk18on:1.85',
+        'org.bouncycastle:bcutil-jdk18on:1.85',
+        'org.bitbucket.b_c:jose4j:0.9.6',
+        'org.jdom:jdom2:2.0.6.1'
+    ],
+    lint: [
+        'com.google.guava:guava:33.8.0-jre',
+        'org.apache.commons:commons-lang3:3.18.0',
+        'org.bouncycastle:bcpkix-jdk18on:1.85',
+        'org.bouncycastle:bcprov-jdk18on:1.85',
+        'org.bouncycastle:bcutil-jdk18on:1.85',
+        'org.apache.httpcomponents:httpclient:4.5.14',
+        'org.apache.httpcomponents:httpmime:4.5.14'
+    ]
+]
+
+scopes.each { scope, coordinates ->
+    configurations.create(scope) {
+        canBeResolved = true
+        canBeConsumed = false
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+            attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling, Bundling.EXTERNAL))
+            attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, LibraryElements.JAR))
+            attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
+            if (scope.startsWith('plugins')) {
+                attribute(GradlePluginApiVersion.GRADLE_PLUGIN_API_VERSION_ATTRIBUTE,
+                    objects.named(GradlePluginApiVersion, gradle.gradleVersion))
+            }
+        }
+    }
+    coordinates.each { coordinate -> dependencies.add(scope, coordinate) }
+    // Constraints apply only to isolated host discovery; no app configuration is evaluated.
+    expected[scope].each { coordinate ->
+        def versionValue = coordinate.tokenize(':').last()
+        dependencies.constraints.add(scope, coordinate) {
+            version { strictly(versionValue) }
+            because('Evaluate retained advisory fixed ranges in a coherent host graph')
+        }
+    }
+}
+
+def describeFailure = { Throwable failure ->
+    def writer = new StringWriter()
+    failure.printStackTrace(new PrintWriter(writer))
+    // Preserve Gradle multi-cause diagnostics without unbounded stack output.
+    writer.toString().take(24000)
+}
+
+tasks.register('discover') {
+    doLast {
+        def reports = [:]
+        def output = new File(System.getenv('UPTIVUE_DISCOVERY_DIR') ?: '')
+        if (!output.isDirectory()) throw new GradleException('Missing evidence directory')
+        def failures = [] as Set
+        // Combined graphs remain the acceptance condition; direct scopes are diagnostics.
+        scopes.keySet().each { scope ->
+            try {
+                def configuration = configurations.getByName(scope)
+                def resolution = configuration.incoming.resolutionResult
+                def edges = resolution.allDependencies.collect { dependency ->
+                    def row = [from: dependency.from.id.displayName, requested: dependency.requested.displayName]
+                    if (dependency instanceof ResolvedDependencyResult) {
+                        row.selected = dependency.selected.id.displayName
+                    } else {
+                        row.failure = dependency.failure.message
+                        row.details = describeFailure(dependency.failure)
+                    }
+                    row
+                }
+                reports[scope] = [edges: edges, artifacts: []]
+                if (edges.any { it.containsKey('failure') }) failures.add(scope)
+                def artifactResults = configuration.incoming.artifactView {
+                    lenient(true)
+                }.artifacts
+                artifactResults.artifacts.each { artifact ->
+                    reports[scope].artifacts.add([
+                        coordinate: artifact.id.componentIdentifier.displayName,
+                        name: artifact.file.name
+                    ])
+                }
+                reports[scope].artifactFailures = artifactResults.failures.collect(describeFailure)
+                if (!reports[scope].artifactFailures.isEmpty()) failures.add(scope)
+                def selected = resolution.allComponents.collect { it.id.displayName }.unique()
+                def exact = expected[scope].collectEntries { coordinate ->
+                    def prefix = coordinate.substring(0, coordinate.lastIndexOf(':') + 1)
+                    [(coordinate): selected.findAll { it.startsWith(prefix) }.sort()]
+                }
+                reports[scope].selectedCandidates = exact
+                if (exact.any { coordinate, actual -> actual != [coordinate] }) {
+                    failures.add(scope)
+                    reports[scope].failure = "Unexpected candidate selection: " + exact
+                }
+            } catch (Exception failure) {
+                failures.add(scope)
+                reports[scope] = (reports[scope] ?: [:]) +
+                    [failure: failure.message, details: describeFailure(failure)]
+            }
+            println("Discovery ${scope}: ${reports[scope].artifacts?.size() ?: 0} artifacts; failed=${scope in failures}")
+            new File(output, 'candidate-graph.json').text =
+                JsonOutput.prettyPrint(JsonOutput.toJson(reports)) + '\n'
+        }
+        if (!failures.isEmpty()) throw new GradleException('Incomplete candidate discovery: ' + failures)
+    }
+}
