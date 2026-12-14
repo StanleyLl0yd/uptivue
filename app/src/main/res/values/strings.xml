@@ -151,7 +151,8 @@
     <string name="notification_start">Observe one post</string>
     <string name="notification_stop">Stop observation</string>
     <string name="notification_idle">No notification observation in this process.</string>
-    <string name="notification_waiting">Waiting for a matching post callback.</string>
+    <string name="notification_waiting">Waiting for a post callback from %1$s.</string>
+    <string name="notification_clear">Clear observation</string>
     <string name="notification_observed">Matching post callback observed: %1$s</string>
     <string name="notification_elapsed">Elapsed since check started: %1$d ms</string>
     <string name="notification_expired">No matching callback observed before the window ended. Delivery is unknown.</string>

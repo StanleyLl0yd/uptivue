@@ -31,7 +31,7 @@ internal sealed interface NotificationCheck {
     ) : NotificationCheck
 }
 
-private const val MAX_PACKAGE_LENGTH = 255
+internal const val MAX_PACKAGE_LENGTH = 255
 private const val WINDOW_MILLIS = 120_000L
 private val packagePattern = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
 
@@ -72,8 +72,8 @@ internal object NotificationObservation {
     fun refresh(context: Context) {
         val granted =
             try {
-                context.getSystemService(NotificationManager::class.java)
-                    ?.isNotificationListenerAccessGranted(ComponentName(context, NotificationObservationService::class.java))
+                val component = ComponentName(context, NotificationObservationService::class.java)
+                context.getSystemService(NotificationManager::class.java)?.isNotificationListenerAccessGranted(component)
             } catch (_: RuntimeException) {
                 null
             }
@@ -83,7 +83,7 @@ internal object NotificationObservation {
                 false -> ListenerAccess.DENIED
                 null -> ListenerAccess.UNKNOWN
             }
-        if (granted != true) connected = false
+        if (granted == false) connected = false
         if (access.value != ListenerAccess.CONNECTED) stop()
         expire()
     }
@@ -115,6 +115,18 @@ internal object NotificationObservation {
     fun stop() {
         handler.removeCallbacks(expiry)
         if (check.value is NotificationCheck.Waiting) mutableCheck.value = NotificationCheck.Interrupted
+    }
+
+    @MainThread
+    fun clear() {
+        handler.removeCallbacks(expiry)
+        mutableCheck.value = NotificationCheck.Idle
+    }
+
+    @MainThread
+    fun acceptingPosts(): Boolean {
+        expire()
+        return check.value is NotificationCheck.Waiting
     }
 
     @MainThread

@@ -12,7 +12,8 @@ class NotificationObservationTest {
     fun acceptsOnlyBoundedPackageIdentifiers() {
         assertTrue(validNotificationSource("com.example.source"))
         assertTrue(validNotificationSource("com.example_2.Source"))
-        for (invalid in listOf("", "single", "com..example", "com.2example", "com.example ", "com." + "a".repeat(252))) {
+        val invalidSources = listOf("", "single", "com..example", "com.2example", "com.example ", "com." + "a".repeat(252))
+        for (invalid in invalidSources) {
             assertFalse(validNotificationSource(invalid))
         }
     }

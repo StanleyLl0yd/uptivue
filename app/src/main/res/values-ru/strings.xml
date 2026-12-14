@@ -151,7 +151,8 @@
     <string name="notification_start">Наблюдать одно уведомление</string>
     <string name="notification_stop">Остановить наблюдение</string>
     <string name="notification_idle">В этом процессе нет наблюдения за уведомлениями.</string>
-    <string name="notification_waiting">Ожидание события выбранного источника.</string>
+    <string name="notification_waiting">Ожидание события от %1$s.</string>
+    <string name="notification_clear">Очистить результат</string>
     <string name="notification_observed">Наблюдалось событие выбранного источника: %1$s</string>
     <string name="notification_elapsed">С начала проверки прошло: %1$d мс</string>
     <string name="notification_expired">За время проверки совпадающее событие не наблюдалось. Доставка неизвестна.</string>

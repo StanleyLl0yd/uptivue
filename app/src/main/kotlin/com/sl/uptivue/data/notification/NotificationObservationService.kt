@@ -15,7 +15,7 @@ class NotificationObservationService : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        if (NotificationObservation.check.value is NotificationCheck.Waiting) {
+        if (NotificationObservation.acceptingPosts()) {
             NotificationObservation.posted(applicationContext, sbn?.packageName)
         }
     }

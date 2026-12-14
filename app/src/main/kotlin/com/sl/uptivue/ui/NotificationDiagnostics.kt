@@ -1,5 +1,6 @@
 package com.sl.uptivue.ui
 
+import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.lazy.LazyListScope
@@ -17,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sl.uptivue.R
 import com.sl.uptivue.data.notification.ListenerAccess
+import com.sl.uptivue.data.notification.MAX_PACKAGE_LENGTH
 import com.sl.uptivue.data.notification.NotificationCheck
 import com.sl.uptivue.data.notification.NotificationObservation
 import com.sl.uptivue.data.notification.validNotificationSource
@@ -41,15 +43,7 @@ private fun NotificationCard() {
         Text(stringResource(R.string.notification_title), style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.notification_limit))
         Text(stringResource(access.title()))
-        OutlinedButton(onClick = {
-            settingsUnavailable =
-                try {
-                    context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                    false
-                } catch (_: RuntimeException) {
-                    true
-                }
-        }) {
+        OutlinedButton(onClick = { settingsUnavailable = !openNotificationSettings(context) }) {
             Text(stringResource(R.string.notification_settings))
         }
         if (settingsUnavailable) Text(stringResource(R.string.notification_settings_unavailable))
@@ -69,8 +63,21 @@ private fun NotificationCard() {
             }
         }
         NotificationResult(current)
+        if (current !is NotificationCheck.Idle && current !is NotificationCheck.Waiting) {
+            OutlinedButton(onClick = NotificationObservation::clear) {
+                Text(stringResource(R.string.notification_clear))
+            }
+        }
     }
 }
+
+private fun openNotificationSettings(context: Context): Boolean =
+    try {
+        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        true
+    } catch (_: RuntimeException) {
+        false
+    }
 
 @Suppress("FunctionNaming")
 @Composable
@@ -82,7 +89,7 @@ private fun NotificationSourceField(
 ) {
     OutlinedTextField(
         value = source,
-        onValueChange = { update(it.take(255)) },
+        onValueChange = { update(it.take(MAX_PACKAGE_LENGTH)) },
         label = { Text(stringResource(R.string.notification_source)) },
         placeholder = { Text(stringResource(R.string.notification_source_hint)) },
         enabled = check !is NotificationCheck.Waiting,
@@ -107,7 +114,7 @@ private fun NotificationResult(check: NotificationCheck) {
         NotificationCheck.Idle -> Text(stringResource(R.string.notification_idle))
         NotificationCheck.Expired -> Text(stringResource(R.string.notification_expired))
         NotificationCheck.Interrupted -> Text(stringResource(R.string.notification_interrupted))
-        is NotificationCheck.Waiting -> Text(stringResource(R.string.notification_waiting))
+        is NotificationCheck.Waiting -> Text(stringResource(R.string.notification_waiting, check.source))
         is NotificationCheck.Observed -> {
             Text(stringResource(R.string.notification_observed, check.source))
             Text(stringResource(R.string.notification_elapsed, check.elapsedMillis))
