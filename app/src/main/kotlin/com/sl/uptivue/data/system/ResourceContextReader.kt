@@ -36,7 +36,11 @@ class ResourceContextReader
         private fun lowBattery(): Boolean? {
             val battery = context.getSystemService(BatteryManager::class.java) ?: return null
             val capacity = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-            return if (capacity in 0..MAX_BATTERY_PERCENT) capacity <= LOW_BATTERY_PERCENT && !battery.isCharging else null
+            return if (capacity in 0..MAX_BATTERY_PERCENT) {
+                capacity <= LOW_BATTERY_PERCENT && !battery.isCharging
+            } else {
+                null
+            }
         }
 
         private fun thermalLimit(power: PowerManager): Boolean? =
