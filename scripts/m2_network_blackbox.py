@@ -24,6 +24,7 @@ class LocalTlsFixture:
     def __init__(self, directory):
         self.lock = threading.Lock()
         self.attempts = 0
+        self.attempt_times = []
         self.completed_handshakes = 0
         self.http_bytes = 0
         self.stop_event = threading.Event()
@@ -56,6 +57,7 @@ class LocalTlsFixture:
                 connection.settimeout(5)
                 with self.lock:
                     self.attempts += 1
+                    self.attempt_times.append(time.monotonic())
                 try:
                     with self.context.wrap_socket(connection, server_side=True) as tls:
                         with self.lock:
@@ -71,6 +73,10 @@ class LocalTlsFixture:
     def counts(self):
         with self.lock:
             return self.attempts, self.completed_handshakes, self.http_bytes
+
+    def timestamps(self):
+        with self.lock:
+            return tuple(self.attempt_times)
 
     def __enter__(self):
         self.thread.start()

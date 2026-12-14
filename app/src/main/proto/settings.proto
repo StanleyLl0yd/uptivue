@@ -12,4 +12,10 @@ message AppSettings {
     DARK = 2;
   }
   Theme theme = 1;
+  enum Intensity {
+    BALANCED = 0;
+    ECO = 1;
+    ENHANCED = 2;
+  }
+  Intensity intensity = 2;
 }

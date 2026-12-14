@@ -1,0 +1,52 @@
+name: Callback receipt schema candidate
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  generate-schema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Install stable platform
+        run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Strict release compilation and unit tests without signing
+        run: |
+          set -euo pipefail
+          test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
+          echo "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+          ./gradlew --no-daemon --no-build-cache --dependency-verification=strict --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' :core:test :app:testReleaseUnitTest :app:lintRelease
+      - name: Check candidate schema and preserve existing baseline
+        run: |
+          set -euo pipefail
+          path=app/schemas/com.sl.uptivue.data.EvidenceDatabase/5.json
+          test -s "$path"
+          test -z "$(git status --porcelain --untracked-files=all -- app/schemas)"
+          echo "28a2bd9233ba08eb385742246178f1ae10f8745bf3d1f9badd9edf43938c9c8d  $path" | sha256sum --check
+          test -z "$(git status --porcelain -- app/gradle.lockfile core/gradle.lockfile gradle/verification-metadata.xml)"
+          sha256sum "$path"
+          python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))["database"]; assert p["version"]==5; assert len(p["entities"])==5; assert sum(e["tableName"]=="callback_receipt" for e in p["entities"])==1' "$path"
+      - name: Retain generated schema and verification reports
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: callback-schema-candidate
+          path: |
+            app/schemas/com.sl.uptivue.data.EvidenceDatabase/5.json
+            core/build/test-results/test/
+            app/build/test-results/testReleaseUnitTest/
+            app/build/reports/lint-results-release.*
+          if-no-files-found: warn
+          retention-days: 7

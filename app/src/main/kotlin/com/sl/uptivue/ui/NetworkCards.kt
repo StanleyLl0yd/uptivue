@@ -134,7 +134,7 @@ fun LazyListScope.networkDiagnostics(
             } else {
                 Text(contract.address ?: stringResource(R.string.network_endpoint_unavailable))
                 if (state.checking) {
-                    OutlinedButton(onClick = model::cancelCheck) { Text(stringResource(R.string.network_cancel)) }
+                    OutlinedButton(onClick = { model.cancelCheck() }) { Text(stringResource(R.string.network_cancel)) }
                 } else {
                     Button(enabled = !state.busy() && contract.address != null, onClick = model::check) {
                         Text(stringResource(R.string.network_check))
@@ -285,7 +285,7 @@ private fun LazyListScope.networkSelection(
                 }
             }
             if (state.notice == NetworkNotice.FAILED) {
-                OutlinedButton(onClick = model::refresh) { Text(stringResource(R.string.retry)) }
+                OutlinedButton(onClick = { model.select() }) { Text(stringResource(R.string.retry)) }
             }
         }
     }

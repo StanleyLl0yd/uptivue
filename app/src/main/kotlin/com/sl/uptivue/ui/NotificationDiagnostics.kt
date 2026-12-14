@@ -23,15 +23,21 @@ import com.sl.uptivue.data.notification.NotificationCheck
 import com.sl.uptivue.data.notification.NotificationObservation
 import com.sl.uptivue.data.notification.validNotificationSource
 
-internal fun LazyListScope.notificationDiagnostics() {
+internal fun LazyListScope.notificationDiagnostics(
+    state: CallbackHistoryState,
+    model: CallbackHistoryViewModel,
+) {
     item("notification-diagnostics") {
-        NotificationCard()
+        NotificationCard(state, model)
     }
 }
 
 @Suppress("FunctionNaming")
 @Composable
-private fun NotificationCard() {
+private fun NotificationCard(
+    state: CallbackHistoryState,
+    model: CallbackHistoryViewModel,
+) {
     val context = LocalContext.current
     val access by NotificationObservation.access.collectAsStateWithLifecycle()
     val check by NotificationObservation.check.collectAsStateWithLifecycle()
@@ -63,6 +69,7 @@ private fun NotificationCard() {
             }
         }
         NotificationResult(current)
+        if (current is NotificationCheck.Observed) SaveCallbackReceipt(current.receipt, state, model)
         if (current !is NotificationCheck.Idle && current !is NotificationCheck.Waiting) {
             OutlinedButton(onClick = NotificationObservation::clear) {
                 Text(stringResource(R.string.notification_clear))

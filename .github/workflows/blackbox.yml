@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, m3/notification-power-host-integration]
+    branches: [main, m3/notification-power-host-integration, m3/callback-receipts, m3/combined-receipts-governor]
   workflow_dispatch:
 
 permissions: {}
@@ -104,6 +104,9 @@ jobs:
             --apk app/build/outputs/apk/release/app-release.apk
             --expected-cert "$(keytool -exportcert -keystore "$UPTIVUE_CI_KEYSTORE" -alias ci -storepass ci-only | sha256sum | cut -d' ' -f1)" &&
             python3 scripts/m3_schedule_blackbox.py --serial emulator-5554
+            --apk app/build/outputs/apk/release/app-release.apk
+            --expected-cert "$(keytool -exportcert -keystore "$UPTIVUE_CI_KEYSTORE" -alias ci -storepass ci-only | sha256sum | cut -d' ' -f1)" &&
+            python3 scripts/m3_resource_blackbox.py --serial emulator-5554
             --apk app/build/outputs/apk/release/app-release.apk
             --expected-cert "$(keytool -exportcert -keystore "$UPTIVUE_CI_KEYSTORE" -alias ci -storepass ci-only | sha256sum | cut -d' ' -f1)"
       - name: Upload verification reports (no installable packages)

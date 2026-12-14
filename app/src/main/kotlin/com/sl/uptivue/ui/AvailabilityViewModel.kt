@@ -2,11 +2,16 @@ package com.sl.uptivue.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sl.uptivue.core.resource.MonitoringIntensity
+import com.sl.uptivue.data.SettingsRepository
 import com.sl.uptivue.data.network.AvailabilityStore
 import com.sl.uptivue.data.network.ContractHistory
+import com.sl.uptivue.data.network.ForegroundProbeSession
 import com.sl.uptivue.data.network.HttpsEndpoint
 import com.sl.uptivue.data.network.ManualAvailabilityCheck
 import com.sl.uptivue.data.network.ManualCheckResult
+import com.sl.uptivue.data.network.ProbeSessionProgress
+import com.sl.uptivue.data.network.SessionEnd
 import com.sl.uptivue.data.network.StoredContractSummary
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -14,13 +19,16 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 import javax.inject.Inject
 
 internal const val MAX_GRACE_SECONDS = 86_400L
 internal const val MILLIS_PER_SECOND = 1000L
+private const val SETTINGS_READ_TIMEOUT_MILLIS = 2_000L
 
 enum class NetworkDeleteTarget { CONTRACT, HISTORY }
 
@@ -40,18 +48,24 @@ class AvailabilityViewModel
     constructor(
         private val store: AvailabilityStore,
         private val checks: ManualAvailabilityCheck,
+        private val sessions: ForegroundProbeSession,
+        private val settings: SettingsRepository,
     ) : ViewModel() {
         private val _state = MutableStateFlow(NetworkUiState())
         val state = _state.asStateFlow()
         private var task: Job? = null
+        private val _session = MutableStateFlow<ProbeSessionProgress?>(null)
+        val session = _session.asStateFlow()
 
         init {
-            refresh()
+            select()
         }
 
-        fun refresh() = execute { load(_state.value.selected, NetworkNotice.IDLE) }
-
-        fun select(id: UUID) = execute { load(id, NetworkNotice.IDLE) }
+        fun select(id: UUID? = null) =
+            execute {
+                if (id != null) _session.value = null
+                load(id ?: _state.value.selected, NetworkNotice.IDLE)
+            }
 
         fun create(
             address: String,
@@ -66,6 +80,7 @@ class AvailabilityViewModel
             }
             execute {
                 val id = store.create(endpoint, seconds * MILLIS_PER_SECOND)
+                if (id != null) _session.value = null
                 load(id ?: _state.value.selected, if (id == null) NetworkNotice.FULL else NetworkNotice.SAVED)
             }
         }
@@ -83,9 +98,27 @@ class AvailabilityViewModel
             }
         }
 
+        fun startSession(mode: MonitoringIntensity) {
+            val id = _state.value.selected ?: return
+            if (task?.isActive == true) return
+            _session.value = ProbeSessionProgress(mode)
+            execute(checking = true, sessionRun = true) {
+                val persisted = withTimeoutOrNull(SETTINGS_READ_TIMEOUT_MILLIS) { settings.preferences.first() }
+                val progress =
+                    if (persisted?.intensity != mode) {
+                        ProbeSessionProgress(mode, end = SessionEnd.UNAVAILABLE)
+                    } else {
+                        sessions.run(id, mode) { _session.value = it }
+                    }
+                _session.value = progress
+                load(id, progress.notice())
+            }
+        }
+
         fun delete(target: NetworkDeleteTarget) {
             val id = _state.value.selected ?: return
             execute {
+                _session.value = null
                 val selection =
                     when (target) {
                         NetworkDeleteTarget.CONTRACT -> {
@@ -102,8 +135,9 @@ class AvailabilityViewModel
             }
         }
 
-        fun cancelCheck() {
-            if (_state.value.checking) task?.cancel()
+        fun cancelCheck(sessionOnly: Boolean = false) {
+            val sessionActive = _session.value?.let { it.end == null } == true
+            if (_state.value.checking && (!sessionOnly || sessionActive)) task?.cancel()
         }
 
         fun pause() {
@@ -118,6 +152,7 @@ class AvailabilityViewModel
 
         private fun execute(
             checking: Boolean = false,
+            sessionRun: Boolean = false,
             action: suspend () -> Unit,
         ) {
             if (task?.isActive == true) return
@@ -127,6 +162,7 @@ class AvailabilityViewModel
                     try {
                         action()
                     } catch (cancelled: CancellationException) {
+                        if (sessionRun) _session.value = _session.value?.copy(end = SessionEnd.CANCELLED)
                         if (checking) {
                             withContext(NonCancellable) {
                                 try {
@@ -143,6 +179,7 @@ class AvailabilityViewModel
                         }
                         throw cancelled
                     } catch (_: Exception) {
+                        if (sessionRun) _session.value = _session.value?.copy(end = SessionEnd.FAILED)
                         _state.value =
                             _state.value.copy(
                                 history = null,
@@ -162,4 +199,12 @@ class AvailabilityViewModel
             val history = selected?.let { store.history(it) }
             _state.value = NetworkUiState(contracts, selected, history, notice)
         }
+    }
+
+private fun ProbeSessionProgress.notice(): NetworkNotice =
+    when (end) {
+        SessionEnd.FULL -> NetworkNotice.FULL
+        SessionEnd.UNAVAILABLE, SessionEnd.FAILED -> NetworkNotice.FAILED
+        SessionEnd.CANCELLED -> NetworkNotice.CANCELLED
+        else -> if (recorded > 0) NetworkNotice.RECORDED else NetworkNotice.IDLE
     }

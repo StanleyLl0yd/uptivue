@@ -1,7 +1,7 @@
 name: M3 combined host and notice evidence
 on:
   push:
-    branches: [m3/notification-power-host-integration]
+    branches: [m3/notification-power-host-integration, m3/unsigned-notice-inventory]
 permissions: {}
 jobs:
   strict-m3-host:
@@ -42,7 +42,7 @@ jobs:
           export UPTIVUE_RUNTIME_INDEX="$RUNNER_TEMP/runtime-artifacts.json"
           ./gradlew --no-daemon --no-build-cache --no-configuration-cache --dependency-verification=strict --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' --info -I scripts/collect_release_runtime.init.gradle :core:test :app:testReleaseUnitTest :app:lintRelease :app:bundleRelease :app:assembleRelease :app:assembleReleaseAndroidTest collectReleaseRuntimeArtifacts
           python3 scripts/collect_packaged_notices.py "$UPTIVUE_RUNTIME_INDEX" "$UPTIVUE_EVIDENCE_DIR/guava-root-graph.json" \
-            app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab \
+            app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/bundle/release/app-release.aab \
             "$UPTIVUE_EVIDENCE_DIR/notices"
       - name: Confirm no changes to frozen inputs
         if: always()
