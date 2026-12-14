@@ -29,6 +29,16 @@ gradle.projectsEvaluated {
             report.root = collect(root.buildscript.configurations.getByName('classpath'))
             report.runtime = collect(root.project(':app').configurations.getByName('releaseRuntimeClasspath'))
             report.lint = collect(root.project(':app').configurations.getByName('androidLintTool'))
+            report.processors = [:]
+            ['_agp_internal_release_kspClasspath', 'hiltAnnotationProcessorRelease', 'hiltAnnotationProcessorReleaseAndroidTest', 'hiltAnnotationProcessorReleaseUnitTest', 'kspReleaseKotlinProcessorClasspath'].each { name ->
+                def configuration = root.project(':app').configurations.getByName(name)
+                if (!configuration.canBeResolved) throw new GradleException('Processor scope not resolvable: ' + name)
+                def selected = collect(configuration)
+                def guava = selected.findAll { it[0] == 'com.google.guava' && it[1] == 'guava' }
+                if (guava != [['com.google.guava', 'guava', '33.8.0-jre']])
+                    throw new GradleException('Expected exact processor Guava selection in ' + name + ': ' + guava)
+                report.processors[name] = selected
+            }
             new File(output, 'guava-root-graph.json').text = JsonOutput.prettyPrint(JsonOutput.toJson(report)) + '\n'
             def guava = report.root.findAll { it[0] == 'com.google.guava' && it[1] == 'guava' }
             if (guava != [['com.google.guava', 'guava', '33.8.0-jre']])

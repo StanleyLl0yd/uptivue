@@ -24,3 +24,11 @@ lint_after = as_set(current["lint"])
 lint_report = {"removed": sorted(lint_before - lint_after), "added": sorted(lint_after - lint_before)}
 (output / "guava-lint-delta.json").write_text(json.dumps(lint_report, indent=2) + "\n")
 print(json.dumps(lint_report))
+
+processor_report = {}
+for scope, coordinates in current["processors"].items():
+    previous = as_set(prior[f":app:{scope}"]["coordinates"])
+    selected = as_set(coordinates)
+    processor_report[scope] = {"removed": sorted(previous - selected), "added": sorted(selected - previous)}
+(output / "guava-processors-delta.json").write_text(json.dumps(processor_report, indent=2) + "\n")
+print(json.dumps(processor_report))
