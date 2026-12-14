@@ -132,7 +132,13 @@ class AvailabilityStorageTest {
             val evidence =
                 legacyObservation().copy(
                     stages =
-                        ProbeStages(missing, complete, complete, complete, ConnectionFamilies(complete, missing, missing)),
+                        ProbeStages(
+                            missing,
+                            complete,
+                            complete,
+                            complete,
+                            ConnectionFamilies(complete, missing, missing),
+                        ),
                 )
             try {
                 seedVersionOne(name, testId)

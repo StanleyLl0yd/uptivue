@@ -22,3 +22,8 @@
 
 -keep class com.sl.uptivue.data.system.PowerSnapshotDao { *; }
 -keep class com.sl.uptivue.data.system.PowerSnapshotRow { *; }
+
+# Preserve the exact migration getter used by the separately shrunk test APK.
+-keep class com.sl.uptivue.data.system.PowerSnapshotStoreKt {
+    public static androidx.room.migration.Migration getPOWER_SNAPSHOT_MIGRATION();
+}
