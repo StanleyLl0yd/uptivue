@@ -44,14 +44,17 @@ class ReleaseSmokeTest {
         val width = device.displayWidth
         val height = device.displayHeight
         for (down in listOf(true, false)) {
-            repeat(7) {
-                val from = if (down) height * 3 / 4 else height / 3
-                val to = if (down) height / 3 else height * 3 / 4
-                device.swipe(width / 2, from, width / 2, to, 25)
+            repeat(12) {
+                val from = if (down) height * 3 / 5 else height * 2 / 5
+                val to = if (down) height * 2 / 5 else height * 3 / 5
+                device.swipe(width / 2, from, width / 2, to, 40)
+                device.waitForIdle(1_000)
                 if (device.wait(Until.hasObject(selector), 1_000)) return
             }
         }
-        assertTrue("Missing: $label", device.wait(Until.hasObject(selector), 3_000))
+        val knownStates = listOf("test_idle", "working", "test_full", "storage_unavailable", "test_recorded")
+        val visibleStates = knownStates.filter { device.hasObject(By.text(label(it))) }
+        assertTrue("Missing: $label; visible storage states: $visibleStates", device.wait(Until.hasObject(selector), 3_000))
     }
 
     private fun tap(name: String) {
