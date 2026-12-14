@@ -11,6 +11,7 @@ SIGNATURE_PERMISSION = APP + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
 NETWORK_PERMISSIONS = {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"}
 PROFILE_RECEIVER = "androidx.profileinstaller.ProfileInstallReceiver"
 NOTIFICATION_SERVICE = APP + ".data.notification.NotificationObservationService"
+SCHEDULE_SERVICE = APP + ".data.system.ScheduleProbeService"
 PROFILE_ACTIONS = {
     "androidx.profileinstaller.action.INSTALL_PROFILE",
     "androidx.profileinstaller.action.SKIP_FILE",
@@ -69,6 +70,7 @@ def verify_manifest(xml):
     launcher = 0
     profile = 0
     notification_service = 0
+    schedule_service = 0
     for node in app:
         if node.tag not in COMPONENTS:
             continue
@@ -89,6 +91,15 @@ def verify_manifest(xml):
             require(node.get(A + "process") is None and node.get(A + "isolatedProcess", "false") == "false" and
                     node.get(A + "directBootAware", "false") == "false", "Unexpected listener process policy")
             notification_service += 1
+        if component == SCHEDULE_SERVICE:
+            require(node.tag == "service" and exported == "false" and
+                    node.get(A + "permission") == "android.permission.BIND_JOB_SERVICE",
+                    "Schedule probe service must be private and system-bound")
+            require(not node.findall("intent-filter") and node.get(A + "process") is None and
+                    node.get(A + "isolatedProcess", "false") == "false" and
+                    node.get(A + "directBootAware", "false") == "false",
+                    "Unexpected schedule probe service configuration")
+            schedule_service += 1
         if exported == "true":
             if node.tag == "activity" and component == APP + ".MainActivity":
                 filters = node.findall("intent-filter")
@@ -112,8 +123,8 @@ def verify_manifest(xml):
                 "Unexpected URI grant capability")
         components.append({"kind": node.tag, "name": component, "exported": exported == "true",
                            "permission": node.get(A + "permission")})
-    require(launcher == 1 and profile <= 1 and notification_service == 1,
-            "Unexpected launcher/profile/listener component count")
+    require(launcher == 1 and profile <= 1 and notification_service == 1 and schedule_service == 1,
+            "Unexpected launcher/profile/listener/schedule component count")
     return {"package": APP, "permissions": permissions, "components": components,
             "allowBackup": False, "fullBackupContent": False, "usesCleartextTraffic": False,
             "debuggable": False, "dataExtractionRules": extraction}
