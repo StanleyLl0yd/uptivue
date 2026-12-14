@@ -1,7 +1,9 @@
 package com.sl.uptivue
 
+import android.app.ActivityManager
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.os.PowerManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -34,8 +36,9 @@ class ReleaseSmokeTest {
         return context.getString(id)
     }
 
-    private fun expect(name: String) {
-        val label = label(name)
+    private fun expect(name: String) = expectText(label(name))
+
+    private fun expectText(label: String) {
         val selector = By.text(label)
         if (device.wait(Until.hasObject(selector), 3_000)) return
         val width = device.displayWidth
@@ -76,5 +79,27 @@ class ReleaseSmokeTest {
         expect("no_tests")
         tap("overview")
         expect("coverage_unknown")
+    }
+
+    @Test
+    fun inspectPowerSnapshot() {
+        tap("diagnostics")
+        expect("power_unobserved")
+        tap("power_read")
+        val power = requireNotNull(context.getSystemService(PowerManager::class.java))
+        val activity = requireNotNull(context.getSystemService(ActivityManager::class.java))
+        expectFlag("power_saver", power.isPowerSaveMode)
+        expectFlag("power_idle", power.isDeviceIdleMode)
+        expectFlag("power_background_restriction", activity.isBackgroundRestricted)
+        expectFlag("power_allowlist", power.isIgnoringBatteryOptimizations(context.packageName))
+    }
+
+    private fun expectFlag(
+        name: String,
+        expected: Boolean,
+    ) {
+        val id = context.resources.getIdentifier("power_flag_value", "string", context.packageName)
+        assertTrue(id != 0)
+        expectText(context.getString(id, label(name), label(if (expected) "power_yes" else "power_no")))
     }
 }

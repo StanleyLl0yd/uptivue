@@ -43,6 +43,7 @@ import com.sl.uptivue.ui.AvailabilityViewModel
 import com.sl.uptivue.ui.EvidenceViewModel
 import com.sl.uptivue.ui.HistoryState
 import com.sl.uptivue.ui.NetworkUiState
+import com.sl.uptivue.ui.PowerDiagnosticsViewModel
 import com.sl.uptivue.ui.SettingsState
 import com.sl.uptivue.ui.WriteState
 import com.sl.uptivue.ui.networkContracts
@@ -50,21 +51,24 @@ import com.sl.uptivue.ui.networkDiagnostics
 import com.sl.uptivue.ui.networkHistory
 import com.sl.uptivue.ui.networkIncidents
 import com.sl.uptivue.ui.networkOverview
+import com.sl.uptivue.ui.powerDiagnostics
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val model: EvidenceViewModel by viewModels()
     private val network: AvailabilityViewModel by viewModels()
+    private val power: PowerDiagnosticsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { Uptivue(model, network) }
+        setContent { Uptivue(model, network, power) }
     }
 
     override fun onStop() {
         network.pause()
+        power.clear()
         super.onStop()
     }
 }
@@ -129,6 +133,7 @@ private val dark =
 private fun Uptivue(
     model: EvidenceViewModel,
     network: AvailabilityViewModel,
+    power: PowerDiagnosticsViewModel,
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.OVERVIEW) }
     var settings by rememberSaveable { mutableStateOf(false) }
@@ -160,6 +165,7 @@ private fun Uptivue(
                     settingsItems(settingsState, settingsSaving, settingsWriteFailed, model)
                 } else {
                     destinationItems(destination, history, write, model, NetworkScreen(networkState, network))
+                    if (destination == Destination.DIAGNOSTICS) powerDiagnostics(power)
                 }
             }
         }
