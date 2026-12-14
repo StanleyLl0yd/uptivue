@@ -2,11 +2,16 @@ package com.sl.uptivue.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sl.uptivue.core.resource.MonitoringIntensity
+import com.sl.uptivue.data.SettingsRepository
 import com.sl.uptivue.data.network.AvailabilityStore
 import com.sl.uptivue.data.network.ContractHistory
+import com.sl.uptivue.data.network.ForegroundProbeSession
 import com.sl.uptivue.data.network.HttpsEndpoint
 import com.sl.uptivue.data.network.ManualAvailabilityCheck
 import com.sl.uptivue.data.network.ManualCheckResult
+import com.sl.uptivue.data.network.ProbeSessionProgress
+import com.sl.uptivue.data.network.SessionEnd
 import com.sl.uptivue.data.network.StoredContractSummary
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -14,8 +19,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 import javax.inject.Inject
 
@@ -40,10 +47,14 @@ class AvailabilityViewModel
     constructor(
         private val store: AvailabilityStore,
         private val checks: ManualAvailabilityCheck,
+        private val sessions: ForegroundProbeSession,
+        private val settings: SettingsRepository,
     ) : ViewModel() {
         private val _state = MutableStateFlow(NetworkUiState())
         val state = _state.asStateFlow()
         private var task: Job? = null
+        private val _session = MutableStateFlow<ProbeSessionProgress?>(null)
+        val session = _session.asStateFlow()
 
         init {
             refresh()
@@ -81,6 +92,47 @@ class AvailabilityViewModel
                     }
                 load(id, notice)
             }
+        }
+
+        fun startSession(mode: MonitoringIntensity) {
+            val id = _state.value.selected ?: return
+            if (task?.isActive == true) return
+            _session.value = ProbeSessionProgress(mode)
+            execute(checking = true) {
+                try {
+                    val persisted = withTimeoutOrNull(2_000) { settings.preferences.first() }
+                    if (persisted?.intensity != mode) {
+                        finishSession(id, ProbeSessionProgress(mode, end = SessionEnd.UNAVAILABLE))
+                    } else {
+                        finishSession(id, sessions.run(id, mode) { _session.value = it })
+                    }
+                } catch (cancelled: CancellationException) {
+                    _session.value = _session.value?.copy(end = SessionEnd.CANCELLED)
+                    throw cancelled
+                } catch (failure: Exception) {
+                    _session.value = _session.value?.copy(end = SessionEnd.FAILED)
+                    throw failure
+                }
+            }
+        }
+
+        private suspend fun finishSession(
+            id: UUID,
+            progress: ProbeSessionProgress,
+        ) {
+            _session.value = progress
+            val notice =
+                when (progress.end) {
+                    SessionEnd.FULL -> NetworkNotice.FULL
+                    SessionEnd.UNAVAILABLE, SessionEnd.FAILED -> NetworkNotice.FAILED
+                    SessionEnd.CANCELLED -> NetworkNotice.CANCELLED
+                    else -> if (progress.recorded > 0) NetworkNotice.RECORDED else NetworkNotice.IDLE
+                }
+            load(id, notice)
+        }
+
+        fun cancelSession() {
+            if (_session.value?.let { it.end == null } == true) cancelCheck()
         }
 
         fun delete(target: NetworkDeleteTarget) {

@@ -73,6 +73,7 @@ class ForegroundProbeSessionTest {
                     wait = { throw CancellationException("fixture") },
                     probe = { ManualCheckResult.RECORDED },
                 )
-            assertTrue(runCatching { cancelled.run(MonitoringIntensity.ECO) {} }.exceptionOrNull() is CancellationException)
+            val failure = runCatching { cancelled.run(MonitoringIntensity.ECO) {} }.exceptionOrNull()
+            assertTrue(failure is CancellationException)
         }
 }
