@@ -1,0 +1,38 @@
+name: M3 dependency delta evidence
+on:
+  push:
+    branches: [maintenance/m3-dependency-delta-evidence]
+permissions: {}
+jobs:
+  delta:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test existing frozen POM guards
+        run: python3 -m unittest discover -s scripts/tests -p test_candidate_license_evidence.py -v
+      - name: Acquire pinned previous license evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16733233077/zip > "$RUNNER_TEMP/prior-license.zip"
+      - name: Collect only new M3 coordinates
+        run: |
+          set -euo pipefail
+          test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
+          python3 scripts/collect_m3_dependency_delta.py "$RUNNER_TEMP/prior-license.zip" "$RUNNER_TEMP/m3-delta"
+      - name: Confirm baseline unchanged
+        if: always()
+        run: test -z "$(git status --porcelain -- app core gradle tools/static-analysis)"
+      - name: Preserve exact advisory and license evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: m3-dependency-delta
+          path: ${{ runner.temp }}/m3-delta/
+          if-no-files-found: warn
+          retention-days: 7
