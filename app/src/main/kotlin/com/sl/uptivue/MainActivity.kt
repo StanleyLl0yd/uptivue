@@ -143,6 +143,7 @@ private fun Uptivue(
     val theme = (settingsState as? SettingsState.Ready)?.theme ?: ThemePreference.SYSTEM
     val history by model.history.collectAsStateWithLifecycle()
     val networkState by network.state.collectAsStateWithLifecycle()
+    val powerState by power.state.collectAsStateWithLifecycle()
     val write by model.writeState.collectAsStateWithLifecycle()
     val listState = key(destination, settings) { rememberLazyListState() }
     val darkTheme = theme == ThemePreference.DARK || (theme == ThemePreference.SYSTEM && isSystemInDarkTheme())
@@ -165,7 +166,7 @@ private fun Uptivue(
                     settingsItems(settingsState, settingsSaving, settingsWriteFailed, model)
                 } else {
                     destinationItems(destination, history, write, model, NetworkScreen(networkState, network))
-                    if (destination == Destination.DIAGNOSTICS) powerDiagnostics(power)
+                    if (destination == Destination.DIAGNOSTICS) powerDiagnostics(powerState, power)
                 }
             }
         }

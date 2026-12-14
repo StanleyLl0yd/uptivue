@@ -19,6 +19,9 @@ import com.sl.uptivue.data.network.AvailabilityContractRow
 import com.sl.uptivue.data.network.AvailabilityDao
 import com.sl.uptivue.data.network.AvailabilityObservationRow
 import com.sl.uptivue.data.network.STAGE_TRACE_MIGRATION
+import com.sl.uptivue.data.system.POWER_SNAPSHOT_MIGRATION
+import com.sl.uptivue.data.system.PowerSnapshotDao
+import com.sl.uptivue.data.system.PowerSnapshotRow
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -67,14 +70,21 @@ abstract class TestEvidenceDao {
 }
 
 @Database(
-    entities = [TestEvidenceRow::class, AvailabilityContractRow::class, AvailabilityObservationRow::class],
-    version = 3,
+    entities = [
+        TestEvidenceRow::class,
+        AvailabilityContractRow::class,
+        AvailabilityObservationRow::class,
+        PowerSnapshotRow::class,
+    ],
+    version = 4,
     exportSchema = true,
 )
 abstract class EvidenceDatabase : RoomDatabase() {
     abstract fun tests(): TestEvidenceDao
 
     abstract fun availability(): AvailabilityDao
+
+    abstract fun powerSnapshots(): PowerSnapshotDao
 }
 
 @Module
@@ -87,7 +97,7 @@ object EvidenceModule {
     ): EvidenceDatabase =
         Room
             .databaseBuilder(context, EvidenceDatabase::class.java, "evidence.db")
-            .addMigrations(AVAILABILITY_MIGRATION, STAGE_TRACE_MIGRATION)
+            .addMigrations(AVAILABILITY_MIGRATION, STAGE_TRACE_MIGRATION, POWER_SNAPSHOT_MIGRATION)
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .build()
 
@@ -96,6 +106,9 @@ object EvidenceModule {
 
     @Provides
     fun availability(database: EvidenceDatabase): AvailabilityDao = database.availability()
+
+    @Provides
+    fun powerSnapshots(database: EvidenceDatabase): PowerSnapshotDao = database.powerSnapshots()
 }
 
 @Singleton

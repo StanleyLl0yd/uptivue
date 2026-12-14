@@ -19,3 +19,6 @@
 -keep class androidx.datastore.core.DataStoreFactory { *; }
 -keep class androidx.datastore.core.CorruptionException { *; }
 -keep class androidx.datastore.core.DataStore { *; }
+
+-keep class com.sl.uptivue.data.system.PowerSnapshotDao { *; }
+-keep class com.sl.uptivue.data.system.PowerSnapshotRow { *; }

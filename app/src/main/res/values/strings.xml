@@ -124,9 +124,9 @@
     <string name="network_family_unclassified">Unclassified connection target</string>
     <string name="network_family_limit">Only connection targets reported by this check, possibly a proxy. No independent IPv4 or IPv6 test was made. Not observed does not mean unavailable.</string>
     <string name="power_diagnostics_title">Power and background restrictions</string>
-    <string name="power_diagnostics_limit">Read-only Android status for this app. A point-in-time reading of separate settings, not proof of background execution, scheduling, future availability or other apps. No history is kept.</string>
+    <string name="power_diagnostics_limit">Read-only Android status for this app. Each requested snapshot is stored locally. Separate settings are read once, not proof of continuous observation, scheduling or other apps.</string>
     <string name="power_read">Read power status</string>
-    <string name="power_unobserved">Power status not observed in this session.</string>
+    <string name="power_unobserved">No new power snapshot in this session.</string>
     <string name="power_read_time">Reading completed: %1$s</string>
     <string name="power_saver">Battery saver enabled</string>
     <string name="power_idle">Device idle restrictions active</string>
@@ -136,4 +136,15 @@
     <string name="power_yes">Yes</string>
     <string name="power_no">No</string>
     <string name="power_unknown">Unknown</string>
+    <string name="power_snapshot_saved">Power snapshot saved.</string>
+    <string name="power_history_loaded">Stored power snapshots loaded.</string>
+    <string name="power_history_full">Power snapshot storage is full. No new snapshot saved. Delete history to make space.</string>
+    <string name="power_history_deleted">Stored power snapshots deleted.</string>
+    <string name="power_history_failed">Power snapshot storage unavailable. Retained state not confirmed.</string>
+    <string name="power_history_load">Load power snapshot history</string>
+    <string name="power_history_delete">Delete power snapshots</string>
+    <string name="power_history_delete_prompt">Delete all stored power snapshots? This cannot be undone.</string>
+    <string name="power_history_count">Stored power snapshots: %1$d</string>
+    <string name="power_comparison">Latest two snapshots: %1$d different of %2$d comparable flags. The interval was not observed.</string>
+    <string name="power_snapshot_number">Power snapshot %1$d</string>
 </resources>

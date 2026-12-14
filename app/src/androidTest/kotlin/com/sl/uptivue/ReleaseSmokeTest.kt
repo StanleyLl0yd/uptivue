@@ -92,12 +92,31 @@ class ReleaseSmokeTest {
         tap("diagnostics")
         expect("power_unobserved")
         tap("power_read")
+        expect("power_snapshot_saved")
         val power = requireNotNull(context.getSystemService(PowerManager::class.java))
         val activity = requireNotNull(context.getSystemService(ActivityManager::class.java))
         expectFlag("power_saver", power.isPowerSaveMode)
         expectFlag("power_idle", power.isDeviceIdleMode)
         expectFlag("power_background_restriction", activity.isBackgroundRestricted)
         expectFlag("power_allowlist", power.isIgnoringBatteryOptimizations(context.packageName))
+    }
+
+    @Test
+    fun retainedPowerHistoryAndDeletion() {
+        tap("diagnostics")
+        expect("power_unobserved")
+        tap("power_history_load")
+        expectText(quantityLabel("power_history_count", 1))
+        tap("power_history_delete")
+        tap("network_delete_confirm")
+        expect("power_history_deleted")
+        expectText(quantityLabel("power_history_count", 0))
+    }
+
+    private fun quantityLabel(name: String, count: Int): String {
+        val id = context.resources.getIdentifier(name, "string", context.packageName)
+        assertTrue(id != 0)
+        return context.getString(id, count)
     }
 
     private fun expectFlag(

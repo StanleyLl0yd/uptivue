@@ -3,6 +3,7 @@ package com.sl.uptivue.data.system
 import android.app.ActivityManager
 import android.content.Context
 import android.os.PowerManager
+import android.os.SystemClock
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
@@ -10,6 +11,7 @@ enum class ObservedFlag { YES, NO, UNKNOWN }
 
 data class PowerObservation(
     val capturedWallMillis: Long,
+    val capturedElapsedMillis: Long,
     val powerSave: ObservedFlag,
     val deviceIdle: ObservedFlag,
     val backgroundRestricted: ObservedFlag,
@@ -37,7 +39,14 @@ class SystemPowerReader
             val idle = powerFlag { it.isDeviceIdleMode }
             val restricted = readFlag { context.getSystemService(ActivityManager::class.java)?.isBackgroundRestricted }
             val allowlisted = powerFlag { it.isIgnoringBatteryOptimizations(context.packageName) }
-            return PowerObservation(System.currentTimeMillis(), powerSave, idle, restricted, allowlisted)
+            return PowerObservation(
+                System.currentTimeMillis(),
+                SystemClock.elapsedRealtime(),
+                powerSave,
+                idle,
+                restricted,
+                allowlisted,
+            )
         }
 
         private fun powerFlag(read: (PowerManager) -> Boolean): ObservedFlag =

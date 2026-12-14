@@ -17,6 +17,7 @@ import com.sl.uptivue.data.network.AvailabilityStore
 import com.sl.uptivue.data.network.EndpointCipher
 import com.sl.uptivue.data.network.HttpsEndpoint
 import com.sl.uptivue.data.network.STAGE_TRACE_MIGRATION
+import com.sl.uptivue.data.system.POWER_SNAPSHOT_MIGRATION
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -51,6 +52,7 @@ class AvailabilityStorageTest {
                             .single()
                             .evidenceId,
                     )
+                    assertTrue(database.powerSnapshots().history().isEmpty())
                     val store = AvailabilityStore(database.availability(), keyCipher)
                     val id = requireNotNull(store.create(requireNotNull(HttpsEndpoint.parse(endpoint)), 0))
                     savedId = id
@@ -96,6 +98,7 @@ class AvailabilityStorageTest {
                 seedVersionOne(name, testId)
                 seedVersionTwo(name, endpoint, evidence)
                 withDatabase(name) { database ->
+                    assertTrue(database.powerSnapshots().history().isEmpty())
                     val store = AvailabilityStore(database.availability(), EndpointCipher())
                     assertEquals(endpoint, store.load(evidence.contractId)?.address())
                     val history = requireNotNull(store.history(evidence.contractId))
@@ -361,7 +364,7 @@ class AvailabilityStorageTest {
         val database =
             Room
                 .databaseBuilder(context, EvidenceDatabase::class.java, name)
-                .addMigrations(AVAILABILITY_MIGRATION, STAGE_TRACE_MIGRATION)
+                .addMigrations(AVAILABILITY_MIGRATION, STAGE_TRACE_MIGRATION, POWER_SNAPSHOT_MIGRATION)
                 .build()
         try {
             action(database)
