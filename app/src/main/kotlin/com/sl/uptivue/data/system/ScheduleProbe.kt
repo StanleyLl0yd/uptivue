@@ -34,9 +34,11 @@ internal fun observeScheduleCallback(
     token: String?,
     elapsedMillis: Long,
 ): ScheduleProbeState {
-    if (state !is ScheduleProbeState.Pending || state.token != token) return state
-    if (elapsedMillis < state.requestedAt) return ScheduleProbeState.Unavailable
-    return ScheduleProbeState.Observed(elapsedMillis - state.earliestAt)
+    return when {
+        state !is ScheduleProbeState.Pending || state.token != token -> state
+        elapsedMillis < state.requestedAt -> ScheduleProbeState.Unavailable
+        else -> ScheduleProbeState.Observed(elapsedMillis - state.earliestAt)
+    }
 }
 
 internal object ScheduleProbe {
