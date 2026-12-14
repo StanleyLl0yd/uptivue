@@ -1,8 +1,10 @@
 package com.sl.uptivue
 
+import android.content.Context
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.sl.uptivue.data.CALLBACK_RECEIPT_MIGRATION
 import com.sl.uptivue.data.CallbackReceiptRow
 import com.sl.uptivue.data.EvidenceDatabase
 import com.sl.uptivue.data.ReceiptSave
@@ -65,6 +67,54 @@ class CallbackReceiptStorageTest {
                 assertEquals(retained, dao.history())
             } finally {
                 database.close()
+            }
+        }
+
+    @Test
+    fun directV4MigrationRetainsPowerEvidence() =
+        runBlocking {
+            val name = "callback-v4-fixture-${UUID.randomUUID()}.db"
+            val power =
+                PowerSnapshotRow(
+                    evidenceId = UUID.randomUUID().toString(),
+                    sessionId = UUID.randomUUID().toString(),
+                    wallTimeMillis = 2,
+                    elapsedRealtimeMillis = 2,
+                    powerSave = "YES",
+                    deviceIdle = "NO",
+                    backgroundRestricted = "UNKNOWN",
+                    powerAllowlisted = "NO",
+                )
+            try {
+                val seed = Room.databaseBuilder(context, EvidenceDatabase::class.java, name).build()
+                try {
+                    assertTrue(seed.powerSnapshots().record(power))
+                } finally {
+                    seed.close()
+                }
+                // V5 is strictly additive; restore the frozen V4 table set and identity.
+                context.openOrCreateDatabase(name, Context.MODE_PRIVATE, null).use { db ->
+                    db.execSQL("DROP TABLE callback_receipt")
+                    db.execSQL(
+                        "UPDATE room_master_table SET identity_hash = ? WHERE id = 42",
+                        arrayOf("aa1126efaa78d4c3a291fbd7d7960227"),
+                    )
+                    db.version = 4
+                }
+                val migrated =
+                    Room
+                        .databaseBuilder(context, EvidenceDatabase::class.java, name)
+                        .addMigrations(CALLBACK_RECEIPT_MIGRATION)
+                        .build()
+                try {
+                    assertEquals(power, migrated.powerSnapshots().history().single().copy(sequence = 0))
+                    assertTrue(migrated.callbackReceipts().history().isEmpty())
+                    assertEquals(ReceiptSave.SAVED, migrated.callbackReceipts().record(row()))
+                } finally {
+                    migrated.close()
+                }
+            } finally {
+                context.deleteDatabase(name)
             }
         }
 

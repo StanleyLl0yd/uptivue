@@ -48,6 +48,10 @@ def exercise(emulator, apk):
         emulator.reveal(WAITING)
         post(emulator, "uptivue-matching-callback")
         emulator.reveal(OBSERVED)
+        emulator.tap_revealed("Save callback evidence")
+        emulator.reveal("Callback evidence saved.")
+        if tap_bounds(emulator.snapshot(), "Callback evidence saved.") is not None:
+            raise ValueError("Already retained callback exposes another save action")
         emulator.tap_revealed("Clear observation")
         emulator.reveal(IDLE)
         emulator.tap_revealed("Observe one post")
@@ -61,6 +65,24 @@ def exercise(emulator, apk):
         if find_nodes(emulator.snapshot(), OBSERVED):
             raise ValueError("Unexpected observation after revocation")
         print("PASS: denied access, idle before explicit start, matching callback, clear and revoked access")
+        emulator.stop()
+        emulator.launch()
+        emulator.tap("History")
+        emulator.tap_revealed("Load saved callbacks")
+        emulator.reveal("Saved callbacks: 1")
+        emulator.reveal("Matching notification callback (package not retained)")
+        if find_nodes(emulator.snapshot(), SOURCE):
+            raise ValueError("Selected notification package unexpectedly present in retained history")
+        emulator.tap_revealed("Delete saved callbacks")
+        emulator.expect("Delete all saved callback evidence? This does not delete network or power history.")
+        emulator.tap("Delete")
+        emulator.reveal("Saved callbacks: 0")
+        emulator.stop()
+        emulator.launch()
+        emulator.tap("History")
+        emulator.tap_revealed("Load saved callbacks")
+        emulator.reveal("Saved callbacks: 0")
+        print("PASS: explicitly saved redacted notification callback retained after restart and deleted")
     finally:
         emulator.adb("shell", "cmd", "notification", "disallow_listener", LISTENER)
 
