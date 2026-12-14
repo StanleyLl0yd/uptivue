@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.app.job.JobScheduler
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.database.sqlite.SQLiteDatabase
 import android.os.PowerManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -63,14 +64,41 @@ class ReleaseSmokeTest {
 
     private fun tap(name: String) {
         expect(name)
-        device.findObject(By.text(label(name))).click()
+        val node = device.findObject(By.text(label(name)))
+        val control =
+            requireNotNull(generateSequence(node) { it.parent }.firstOrNull {
+                it.isEnabled && (it.isClickable || it.isCheckable)
+            }) { "No enabled actionable control for $name" }
+        val bounds = control.visibleBounds
+        assertTrue("No visible bounds for $name", bounds.width() > 0 && bounds.height() > 0)
+        assertTrue("Input injection failed for $name", device.click(bounds.centerX(), bounds.centerY()))
+        device.waitForIdle(1_000)
     }
+
+    private fun persistedSyntheticCount(): String =
+        runCatching {
+            SQLiteDatabase
+                .openDatabase(context.getDatabasePath("evidence.db").path, null, SQLiteDatabase.OPEN_READONLY)
+                .use { db ->
+                    db.rawQuery("SELECT COUNT(*) FROM test_evidence", null).use { cursor ->
+                        check(cursor.moveToFirst())
+                        cursor.getInt(0).toString()
+                    }
+                }
+        }.getOrDefault("unavailable")
 
     @Test fun recordAndInspect() {
         tap("diagnostics")
         expect("test_explanation")
         tap("record_test")
-        expect("test_recorded")
+        try {
+            expect("test_recorded")
+        } catch (failure: AssertionError) {
+            throw AssertionError(
+                "Synthetic record UI assertion failed; persisted count: ${persistedSyntheticCount()}",
+                failure,
+            )
+        }
         tap("history")
         expect("point_coverage")
         tap("settings")

@@ -33,13 +33,12 @@ internal fun observeScheduleCallback(
     state: ScheduleProbeState,
     token: String?,
     elapsedMillis: Long,
-): ScheduleProbeState {
-    return when {
+): ScheduleProbeState =
+    when {
         state !is ScheduleProbeState.Pending || state.token != token -> state
         elapsedMillis < state.requestedAt -> ScheduleProbeState.Unavailable
         else -> ScheduleProbeState.Observed(elapsedMillis - state.earliestAt)
     }
-}
 
 internal object ScheduleProbe {
     const val JOB_ID = 87013
