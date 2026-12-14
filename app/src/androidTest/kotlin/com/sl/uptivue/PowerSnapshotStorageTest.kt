@@ -1,5 +1,6 @@
 package com.sl.uptivue
 
+import android.database.sqlite.SQLiteException
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -47,6 +48,25 @@ class PowerSnapshotStorageTest {
                 dao.deleteHistory()
                 assertTrue(dao.history().isEmpty())
                 assertTrue(dao.record(row()))
+            } finally {
+                database.close()
+            }
+        }
+
+    @Test
+    fun writeFailurePreservesExistingSnapshots() =
+        runBlocking {
+            val database = Room.inMemoryDatabaseBuilder(context, EvidenceDatabase::class.java).build()
+            try {
+                val dao = database.powerSnapshots()
+                assertTrue(dao.record(row()))
+                val retained = dao.history()
+                database.openHelper.writableDatabase.execSQL(
+                    "CREATE TRIGGER reject_power_insert BEFORE INSERT ON power_snapshot " +
+                        "BEGIN SELECT RAISE(ABORT, 'fixture'); END",
+                )
+                assertTrue(runCatching { dao.record(row()) }.exceptionOrNull() is SQLiteException)
+                assertEquals(retained, dao.history())
             } finally {
                 database.close()
             }

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.sl.uptivue.core.availability.ConnectionFamilies
 import com.sl.uptivue.core.availability.ContractOutcome
 import com.sl.uptivue.core.availability.ProbeContext
 import com.sl.uptivue.core.availability.ProbeEvidence
@@ -113,6 +114,53 @@ class AvailabilityStorageTest {
                             .first()
                             .single()
                     assertEquals(testId, retainedTest.evidenceId)
+                }
+            } finally {
+                context.deleteDatabase(name)
+            }
+            Unit
+        }
+
+    @Test
+    fun migratedV3PreservesAddressFamilyEvidence() =
+        runBlocking {
+            val name = "power-migration-${UUID.randomUUID()}.db"
+            val testId = UUID.randomUUID().toString()
+            val endpoint = "https://example.test/power-migration"
+            val complete = StageObservation.COMPLETION_OBSERVED
+            val missing = StageObservation.NOT_OBSERVED
+            val evidence =
+                legacyObservation().copy(
+                    stages =
+                        ProbeStages(missing, complete, complete, complete, ConnectionFamilies(complete, missing, missing)),
+                )
+            try {
+                seedVersionOne(name, testId)
+                seedVersionTwo(name, endpoint, evidence)
+                context.openOrCreateDatabase(name, Context.MODE_PRIVATE, null).use { db ->
+                    db.execSQL("ALTER TABLE availability_observation ADD COLUMN stageTrace TEXT")
+                    val encoded = "2,$missing,$complete,$complete,$complete,$complete,$missing,$missing"
+                    db.execSQL("UPDATE availability_observation SET stageTrace = ?", arrayOf(encoded))
+                    db.execSQL(
+                        "UPDATE room_master_table SET identity_hash = ? WHERE id = 42",
+                        arrayOf("31fca7e69a31f7338a4ec30c2e187895"),
+                    )
+                    db.version = 3
+                }
+                withDatabase(name) { database ->
+                    val store = AvailabilityStore(database.availability(), EndpointCipher())
+                    assertEquals(endpoint, store.load(evidence.contractId)?.address())
+                    assertEquals(
+                        evidence,
+                        requireNotNull(store.history(evidence.contractId)).records.single().evidence(),
+                    )
+                    assertTrue(database.powerSnapshots().history().isEmpty())
+                    database.powerSnapshots().deleteHistory()
+                    assertEquals(
+                        evidence,
+                        requireNotNull(store.history(evidence.contractId)).records.single().evidence(),
+                    )
+                    assertEquals(testId, database.tests().history().first().single().evidenceId)
                 }
             } finally {
                 context.deleteDatabase(name)
