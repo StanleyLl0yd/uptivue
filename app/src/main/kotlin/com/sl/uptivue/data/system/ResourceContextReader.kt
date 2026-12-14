@@ -31,9 +31,8 @@ class ResourceContextReader
                 )
             }
 
-        private fun backgroundRestricted(): Boolean? {
-            return context.getSystemService(ActivityManager::class.java)?.isBackgroundRestricted
-        }
+        private fun backgroundRestricted(): Boolean? =
+            context.getSystemService(ActivityManager::class.java)?.isBackgroundRestricted
 
         private fun lowBattery(): Boolean? {
             val battery =
@@ -77,7 +76,6 @@ class ResourceContextReader
             } catch (_: RuntimeException) {
                 null
             }
-
     }
 
 private const val LOW_BATTERY_PERCENT = 15L
@@ -89,9 +87,19 @@ internal fun lowBatterySnapshot(
     status: Int,
 ): Boolean? =
     when {
-        scale <= 0 || level !in 0..scale -> null
-        status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL -> false
-        status == BatteryManager.BATTERY_STATUS_DISCHARGING || status == BatteryManager.BATTERY_STATUS_NOT_CHARGING ->
+        scale <= 0 || level !in 0..scale -> {
+            null
+        }
+
+        status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL -> {
+            false
+        }
+
+        status == BatteryManager.BATTERY_STATUS_DISCHARGING || status == BatteryManager.BATTERY_STATUS_NOT_CHARGING -> {
             level.toLong() * MAX_BATTERY_PERCENT <= scale.toLong() * LOW_BATTERY_PERCENT
-        else -> null
+        }
+
+        else -> {
+            null
+        }
     }

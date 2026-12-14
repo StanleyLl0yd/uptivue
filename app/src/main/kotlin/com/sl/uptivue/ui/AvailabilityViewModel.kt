@@ -58,15 +58,13 @@ class AvailabilityViewModel
         val session = _session.asStateFlow()
 
         init {
-            refresh()
+            select()
         }
 
-        fun refresh() = execute { load(_state.value.selected, NetworkNotice.IDLE) }
-
-        fun select(id: UUID) =
+        fun select(id: UUID? = null) =
             execute {
-                _session.value = null
-                load(id, NetworkNotice.IDLE)
+                if (id != null) _session.value = null
+                load(id ?: _state.value.selected, NetworkNotice.IDLE)
             }
 
         fun create(

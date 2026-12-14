@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 
 from ci_device_guard import preflight
 from m2_network_blackbox import ADDRESS, LocalTlsFixture, NetworkEmulator, reverse_fixture
@@ -33,6 +34,51 @@ def low_battery_fixture(emulator):
         yield
     finally:
         emulator.adb("shell", "cmd", "battery", "reset")
+
+
+def wait_attempts(fixture, expected, timeout):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        actual = fixture.counts()
+        if actual[0] > expected or actual[1:] != (0, 0):
+            raise ValueError(f"Unexpected TLS fixture counts: {actual}")
+        if actual[0] == expected:
+            return
+        time.sleep(0.25)
+    raise ValueError(f"Expected {expected} connections, observed {fixture.counts()}")
+
+
+def assert_no_more_attempts(fixture, expected, seconds):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        if fixture.counts() != (expected, 0, 0):
+            raise ValueError(f"Unexpected extra traffic: {fixture.counts()}")
+        time.sleep(0.5)
+
+
+def exercise_admitted_session(emulator, fixture):
+    # No power or network-policy override: ordinary emulator conditions must admit work.
+    emulator.tap("Diagnostics")
+    emulator.tap_revealed("Start repeated checks", steps=20)
+    wait_attempts(fixture, 2, 25)
+    wait_attempts(fixture, 3, 100)
+    times = fixture.timestamps()
+    spacing = times[2] - times[1]
+    # Host accepts are not guest monotonic admission timestamps; allow 1 s observation tolerance.
+    if spacing < 59:
+        raise ValueError(f"Eco fixture connection spacing too short: {spacing:.3f}s")
+    emulator.reveal("Eco session: admitted attempts 2; confirmed saved observations 2.", steps=20)
+    emulator.reveal("Session ended at its resource budget.", steps=20)
+    print(f"PASS: two real Eco connections, host-observed spacing {spacing:.3f}s, two saved observations", flush=True)
+
+    emulator.tap_revealed("Start repeated checks", steps=20)
+    wait_attempts(fixture, 4, 25)
+    emulator.tap("Overview")
+    emulator.tap("Diagnostics")
+    emulator.reveal("Session stopped. Unchecked intervals remain unobserved.", steps=20)
+    # Observe a full interval after cancellation, not merely an instantaneous count.
+    assert_no_more_attempts(fixture, 4, 65)
+    print("PASS: leaving Diagnostics cancels remaining Eco checks, no later fixture traffic", flush=True)
 
 
 def exercise(emulator, apk, fixture):
@@ -81,6 +127,7 @@ def exercise(emulator, apk, fixture):
     if fixture.counts() != (1, 0, 0):
         raise ValueError("Unexpected traffic outside the single explicit manual check")
     print("PASS: default Balanced, persisted Eco, actual low-battery deferral with zero traffic; manual check retained", flush=True)
+    exercise_admitted_session(emulator, fixture)
 
 
 def main():

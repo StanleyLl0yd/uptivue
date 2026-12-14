@@ -285,7 +285,7 @@ private fun LazyListScope.networkSelection(
                 }
             }
             if (state.notice == NetworkNotice.FAILED) {
-                OutlinedButton(onClick = model::refresh) { Text(stringResource(R.string.retry)) }
+                OutlinedButton(onClick = { model.select() }) { Text(stringResource(R.string.retry)) }
             }
         }
     }
