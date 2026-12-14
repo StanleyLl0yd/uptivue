@@ -55,7 +55,8 @@ internal object ScheduleProbe {
                 val scheduler = context.getSystemService(JobScheduler::class.java)
                 val extras = PersistableBundle().apply { putString(TOKEN, token) }
                 val job =
-                    JobInfo.Builder(JOB_ID, ComponentName(context, ScheduleProbeService::class.java))
+                    JobInfo
+                        .Builder(JOB_ID, ComponentName(context, ScheduleProbeService::class.java))
                         .setMinimumLatency(MINIMUM_DELAY_MILLIS)
                         .setExtras(extras)
                         .build()

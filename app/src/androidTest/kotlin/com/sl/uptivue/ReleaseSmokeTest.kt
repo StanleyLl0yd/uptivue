@@ -1,6 +1,7 @@
 package com.sl.uptivue
 
 import android.app.ActivityManager
+import android.app.job.JobScheduler
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.PowerManager
@@ -101,18 +102,37 @@ class ReleaseSmokeTest {
     }
 
     @Test
+    fun cancelScheduledWork() {
+        openScheduleProbe()
+        expectSchedulePending()
+        tap("schedule_cancel")
+        expect("schedule_cancelled")
+        assertTrue("Cancelled job still pending", scheduler().getPendingJob(87013) == null)
+    }
+
+    @Test
     fun inspectScheduledWork() {
+        openScheduleProbe()
+        expectSchedulePending()
+        val observed = By.text(label("schedule_observed"))
+        assertTrue("No natural scheduled callback in fixture", device.wait(Until.hasObject(observed), 90_000))
+    }
+
+    private fun openScheduleProbe() {
         tap("diagnostics")
         expect("schedule_unknown")
         tap("schedule_start")
-        expect("schedule_pending")
-        expect("schedule_cancel")
-        tap("schedule_cancel")
-        expect("schedule_cancelled")
-        tap("schedule_start")
-        expect("schedule_pending")
-        val observed = By.text(label("schedule_observed"))
-        assertTrue("No natural scheduled callback in fixture", device.wait(Until.hasObject(observed), 90_000))
+    }
+
+    private fun scheduler(): JobScheduler = requireNotNull(context.getSystemService(JobScheduler::class.java))
+
+    private fun expectSchedulePending() {
+        val pending = By.text(label("schedule_pending"))
+        assertTrue(
+            "Pending state not visible; scheduler job present: ${scheduler().getPendingJob(87013) != null}",
+            device.wait(Until.hasObject(pending), 5_000),
+        )
+        assertTrue("Accepted job missing from Android scheduler", scheduler().getPendingJob(87013) != null)
     }
 
     private fun expectFlag(

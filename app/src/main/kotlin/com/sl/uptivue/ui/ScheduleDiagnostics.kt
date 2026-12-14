@@ -13,13 +13,18 @@ import com.sl.uptivue.data.system.ScheduleProbe
 import com.sl.uptivue.data.system.ScheduleProbeState
 
 internal fun LazyListScope.scheduleDiagnostics() {
-    item("schedule-diagnostics") {
+    item("schedule-diagnostics-description") {
+        NetworkCard {
+            Text(stringResource(R.string.schedule_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.schedule_limit))
+        }
+    }
+    item("schedule-diagnostics-controls") {
         val context = LocalContext.current.applicationContext
         val state by ScheduleProbe.state.collectAsStateWithLifecycle()
         val current = state
         NetworkCard {
-            Text(stringResource(R.string.schedule_title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.schedule_limit))
+            Text(stringResource(current.title()))
             OutlinedButton(
                 enabled = current !is ScheduleProbeState.Pending,
                 onClick = { ScheduleProbe.schedule(context) },
@@ -31,7 +36,6 @@ internal fun LazyListScope.scheduleDiagnostics() {
                     Text(stringResource(R.string.schedule_cancel))
                 }
             }
-            Text(stringResource(current.title()))
             if (current is ScheduleProbeState.Observed) {
                 Text(stringResource(R.string.schedule_offset, current.offsetMillis))
             }

@@ -29,7 +29,8 @@ def run_smoke(serial, guard=preflight, emulator_factory=Emulator):
         emulator.stop()
         if RUNNER not in emulator.adb("shell", "pm", "list", "instrumentation"):
             raise ValueError("Expected instrumentation runner missing")
-        for method in ("recordAndInspect", "verifyRetainedAndDelete", "inspectPowerSnapshot", "inspectScheduledWork"):
+        for method in ("recordAndInspect", "verifyRetainedAndDelete", "inspectPowerSnapshot",
+                       "cancelScheduledWork", "inspectScheduledWork"):
             output = emulator.adb(
                 "shell", "am", "instrument", "-w", "-e", "class",
                 f"{APP}.ReleaseSmokeTest#{method}", RUNNER, timeout=120,
