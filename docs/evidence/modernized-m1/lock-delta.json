@@ -1,0 +1,72 @@
+{
+  "hiltAnnotationProcessorReleaseAndroidTest": {
+    "removed": [
+      "androidx.room:room-common-jvm:2.8.4",
+      "androidx.room:room-common:2.8.4",
+      "androidx.room:room-compiler-processing:2.8.4",
+      "androidx.room:room-compiler:2.8.4",
+      "androidx.room:room-external-antlr:2.8.4",
+      "androidx.room:room-migration-jvm:2.8.4",
+      "androidx.room:room-migration:2.8.4",
+      "com.google.dagger:dagger-compiler:2.60.1",
+      "com.google.dagger:dagger-spi:2.60.1",
+      "com.google.dagger:dagger:2.60.1",
+      "com.google.dagger:hilt-compiler:2.60.1",
+      "com.google.devtools.ksp:symbol-processing-api:2.3.7"
+    ],
+    "added": [
+      "androidx.room:room-common-jvm:2.8.5",
+      "androidx.room:room-common:2.8.5",
+      "androidx.room:room-compiler-processing:2.8.5",
+      "androidx.room:room-compiler:2.8.5",
+      "androidx.room:room-external-antlr:2.8.5",
+      "androidx.room:room-migration-jvm:2.8.5",
+      "androidx.room:room-migration:2.8.5",
+      "com.google.dagger:dagger-compiler:2.61",
+      "com.google.dagger:dagger-spi:2.61",
+      "com.google.dagger:dagger:2.61",
+      "com.google.dagger:hilt-compiler:2.61",
+      "com.google.devtools.ksp:symbol-processing-api:2.3.12"
+    ]
+  },
+  "hiltAnnotationProcessorReleaseUnitTest": {
+    "removed": [
+      "androidx.room:room-common-jvm:2.8.4",
+      "androidx.room:room-common:2.8.4",
+      "androidx.room:room-compiler-processing:2.8.4",
+      "androidx.room:room-compiler:2.8.4",
+      "androidx.room:room-external-antlr:2.8.4",
+      "androidx.room:room-migration-jvm:2.8.4",
+      "androidx.room:room-migration:2.8.4",
+      "com.google.dagger:dagger-compiler:2.60.1",
+      "com.google.dagger:dagger-spi:2.60.1",
+      "com.google.dagger:dagger:2.60.1",
+      "com.google.dagger:hilt-compiler:2.60.1",
+      "com.google.devtools.ksp:symbol-processing-api:2.3.7"
+    ],
+    "added": [
+      "androidx.room:room-common-jvm:2.8.5",
+      "androidx.room:room-common:2.8.5",
+      "androidx.room:room-compiler-processing:2.8.5",
+      "androidx.room:room-compiler:2.8.5",
+      "androidx.room:room-external-antlr:2.8.5",
+      "androidx.room:room-migration-jvm:2.8.5",
+      "androidx.room:room-migration:2.8.5",
+      "com.google.dagger:dagger-compiler:2.61",
+      "com.google.dagger:dagger-spi:2.61",
+      "com.google.dagger:dagger:2.61",
+      "com.google.dagger:hilt-compiler:2.61",
+      "com.google.devtools.ksp:symbol-processing-api:2.3.12"
+    ]
+  },
+  "kotlinAbiValidationCompatClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-build-tools-compat:2.4.20",
+      "org.jetbrains.kotlin:kotlin-tooling-core:2.4.20"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-build-tools-compat:2.5.0",
+      "org.jetbrains.kotlin:kotlin-tooling-core:2.5.0"
+    ]
+  }
+}

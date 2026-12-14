@@ -1,0 +1,58 @@
+name: Frozen modernized M1 no-write build
+on:
+  push:
+    branches: [maintenance/modernized-m1-locked]
+permissions: {}
+jobs:
+  locked-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Install stable platform
+        run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Verify frozen inputs and Gradle distribution
+        run: |
+          set -euo pipefail
+          echo "2fa5be613d7f4751fc241009ea1e510cbab5ada8ec60334acd555619585e98ea  gradle/verification-metadata.xml" | sha256sum --check
+          echo "dbaa778c2cead6da2b4869ae7d0eb649c04c36bdc84d72038ff1c2cf299a0e44  app/gradle.lockfile" | sha256sum --check
+          echo "6816b84768abdfe3aa7d5d11a2c07e5e5a7803e91100b36c0819bcbf2045cc60  core/gradle.lockfile" | sha256sum --check
+          curl --fail --silent --show-error --location --retry 2 --proto '=https' --proto-redir '=https' https://services.gradle.org/distributions/gradle-9.9.4-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          echo "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b  $RUNNER_TEMP/gradle.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+      - name: Strict actual release build without writing locks
+        run: |
+          set -euo pipefail
+          export GRADLE_USER_HOME="$RUNNER_TEMP/modernized-candidate-home"
+          test -z "${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}${GH_TOKEN:-}${GITHUB_TOKEN:-}"
+          "$RUNNER_TEMP/gradle-9.9.4/bin/gradle" --no-daemon --no-build-cache --no-configuration-cache --dependency-verification=strict --console=plain --info --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' :core:test :app:testReleaseUnitTest :app:lintRelease :app:bundleRelease :app:assembleRelease :app:assembleReleaseAndroidTest
+          test -s app/build/outputs/apk/release/app-release-unsigned.apk
+          test -s app/build/outputs/bundle/release/app-release.aab
+          test -s app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+      - name: Confirm frozen inputs unchanged
+        if: always()
+        run: test -z "$(git status --porcelain -- app core gradle tools/static-analysis)"
+      - name: Retain non-installable reports only
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: modernized-m1-no-write-reports
+          path: |
+            build/reports/dependency-verification/
+            core/build/test-results/test/
+            app/build/test-results/testReleaseUnitTest/
+            app/build/reports/lint-results-release.*
+          if-no-files-found: warn
+          retention-days: 7
