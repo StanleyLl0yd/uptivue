@@ -179,4 +179,19 @@
     <string name="schedule_cancelled">Запрошена отмена; соответствующее выполнение не зарегистрировано.</string>
     <string name="schedule_observed">Вызов отложенной задачи наблюдался.</string>
     <string name="schedule_offset">Отклонение от запрошенного самого раннего времени: %1$d мс</string>
+    <string name="callback_save">Сохранить доказательство callback</string>
+    <string name="callback_saved">Доказательство callback сохранено.</string>
+    <string name="callback_history_title">Сохранённые callback</string>
+    <string name="callback_history_scope">Только явно сохранённые совпавшие callback. Идентификаторы пакетов и содержимое уведомлений не сохраняются. Непрерывное наблюдение и время доставки на стороне источника не подтверждаются. Очистка текущего результата не удаляет сохранённую историю.</string>
+    <string name="callback_load">Загрузить сохранённые callback</string>
+    <string name="callback_count">Сохранённых callback: %1$d</string>
+    <string name="callback_not_loaded">История callback не загружена.</string>
+    <string name="callback_full">История callback заполнена. Новое доказательство не сохранено.</string>
+    <string name="callback_loaded">Сохранённые callback загружены.</string>
+    <string name="callback_deleted">Сохранённые callback удалены.</string>
+    <string name="callback_failed">Хранилище callback недоступно. Сохранённое состояние не подтверждено.</string>
+    <string name="callback_delete">Удалить сохранённые callback</string>
+    <string name="callback_delete_prompt">Удалить все сохранённые доказательства callback? История сети и энергосбережения не удаляется.</string>
+    <string name="callback_notification">Совпавший callback уведомления (пакет не сохранён)</string>
+    <string name="callback_schedule">Callback собственной отложенной задачи</string>
 </resources>

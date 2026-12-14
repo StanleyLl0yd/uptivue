@@ -41,12 +41,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sl.uptivue.data.ThemePreference
 import com.sl.uptivue.data.notification.NotificationObservation
 import com.sl.uptivue.ui.AvailabilityViewModel
+import com.sl.uptivue.ui.CallbackHistoryViewModel
 import com.sl.uptivue.ui.EvidenceViewModel
 import com.sl.uptivue.ui.HistoryState
 import com.sl.uptivue.ui.NetworkUiState
 import com.sl.uptivue.ui.PowerDiagnosticsViewModel
 import com.sl.uptivue.ui.SettingsState
 import com.sl.uptivue.ui.WriteState
+import com.sl.uptivue.ui.callbackHistory
 import com.sl.uptivue.ui.networkContracts
 import com.sl.uptivue.ui.networkDiagnostics
 import com.sl.uptivue.ui.networkHistory
@@ -62,11 +64,12 @@ class MainActivity : ComponentActivity() {
     private val model: EvidenceViewModel by viewModels()
     private val network: AvailabilityViewModel by viewModels()
     private val power: PowerDiagnosticsViewModel by viewModels()
+    private val callbacks: CallbackHistoryViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { Uptivue(model, network, power) }
+        setContent { Uptivue(model, network, power, callbacks) }
     }
 
     override fun onResume() {
@@ -142,6 +145,7 @@ private fun Uptivue(
     model: EvidenceViewModel,
     network: AvailabilityViewModel,
     power: PowerDiagnosticsViewModel,
+    callbacks: CallbackHistoryViewModel,
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.OVERVIEW) }
     var settings by rememberSaveable { mutableStateOf(false) }
@@ -152,6 +156,7 @@ private fun Uptivue(
     val history by model.history.collectAsStateWithLifecycle()
     val networkState by network.state.collectAsStateWithLifecycle()
     val powerState by power.state.collectAsStateWithLifecycle()
+    val callbackState by callbacks.state.collectAsStateWithLifecycle()
     val write by model.writeState.collectAsStateWithLifecycle()
     val listState = key(destination, settings) { rememberLazyListState() }
     val darkTheme = theme == ThemePreference.DARK || (theme == ThemePreference.SYSTEM && isSystemInDarkTheme())
@@ -176,9 +181,10 @@ private fun Uptivue(
                     destinationItems(destination, history, write, model, NetworkScreen(networkState, network))
                     if (destination == Destination.DIAGNOSTICS) {
                         powerDiagnostics(powerState, power)
-                        notificationDiagnostics()
-                        scheduleDiagnostics()
+                        notificationDiagnostics(callbackState, callbacks)
+                        scheduleDiagnostics(callbackState, callbacks)
                     }
+                    if (destination == Destination.HISTORY) callbackHistory(callbackState, callbacks)
                 }
             }
         }

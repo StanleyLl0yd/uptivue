@@ -12,7 +12,10 @@ import com.sl.uptivue.R
 import com.sl.uptivue.data.system.ScheduleProbe
 import com.sl.uptivue.data.system.ScheduleProbeState
 
-internal fun LazyListScope.scheduleDiagnostics() {
+internal fun LazyListScope.scheduleDiagnostics(
+    receipts: CallbackHistoryState,
+    model: CallbackHistoryViewModel,
+) {
     item("schedule-diagnostics-description") {
         NetworkCard {
             Text(stringResource(R.string.schedule_title), style = MaterialTheme.typography.titleMedium)
@@ -38,6 +41,7 @@ internal fun LazyListScope.scheduleDiagnostics() {
             }
             if (current is ScheduleProbeState.Observed) {
                 Text(stringResource(R.string.schedule_offset, current.offsetMillis))
+                SaveCallbackReceipt(current.receipt, receipts, model)
             }
         }
     }

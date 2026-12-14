@@ -179,4 +179,19 @@
     <string name="schedule_cancelled">Cancellation requested; no matching execution recorded.</string>
     <string name="schedule_observed">Scheduled-work callback observed.</string>
     <string name="schedule_offset">Offset from requested earliest time: %1$d ms</string>
+    <string name="callback_save">Save callback evidence</string>
+    <string name="callback_saved">Callback evidence saved.</string>
+    <string name="callback_history_title">Saved callback evidence</string>
+    <string name="callback_history_scope">Only explicitly saved matching callbacks. Notification package identifiers and contents are not retained. No continuous coverage or upstream delivery timing is established. Clearing a current result does not delete saved history.</string>
+    <string name="callback_load">Load saved callbacks</string>
+    <string name="callback_count">Saved callbacks: %1$d</string>
+    <string name="callback_not_loaded">Callback history not loaded.</string>
+    <string name="callback_full">Callback history is full. No new evidence saved.</string>
+    <string name="callback_loaded">Saved callbacks loaded.</string>
+    <string name="callback_deleted">Saved callbacks deleted.</string>
+    <string name="callback_failed">Callback storage unavailable. Retained state not confirmed.</string>
+    <string name="callback_delete">Delete saved callbacks</string>
+    <string name="callback_delete_prompt">Delete all saved callback evidence? This does not delete network or power history.</string>
+    <string name="callback_notification">Matching notification callback (package not retained)</string>
+    <string name="callback_schedule">Own scheduled-work callback</string>
 </resources>
