@@ -48,6 +48,7 @@ import com.sl.uptivue.ui.HistoryState
 import com.sl.uptivue.ui.NetworkUiState
 import com.sl.uptivue.ui.PowerDiagnosticsViewModel
 import com.sl.uptivue.ui.SettingsState
+import com.sl.uptivue.ui.TimelineScreen
 import com.sl.uptivue.ui.WriteState
 import com.sl.uptivue.ui.callbackHistory
 import com.sl.uptivue.ui.intensityTitle
@@ -152,6 +153,7 @@ private fun Uptivue(
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.OVERVIEW) }
     var settings by rememberSaveable { mutableStateOf(false) }
+    var timelineOpen by rememberSaveable(destination, settings) { mutableStateOf(false) }
     val settingsState by model.settingsState.collectAsStateWithLifecycle()
     val settingsSaving by model.settingsSaving.collectAsStateWithLifecycle()
     val settingsWriteFailed by model.settingsWriteFailed.collectAsStateWithLifecycle()
@@ -181,6 +183,10 @@ private fun Uptivue(
                 }
             },
         ) { padding ->
+            if (destination == Destination.HISTORY && !settings && timelineOpen) {
+                TimelineScreen(model, padding) { timelineOpen = false }
+                return@Scaffold
+            }
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().padding(padding),
@@ -190,6 +196,13 @@ private fun Uptivue(
                 if (settings) {
                     settingsItems(settingsState, settingsSaving, settingsWriteFailed, model)
                 } else {
+                    if (destination == Destination.HISTORY) {
+                        item("timeline-open") {
+                            OutlinedButton(onClick = { timelineOpen = true }) {
+                                Text(stringResource(R.string.timeline_open))
+                            }
+                        }
+                    }
                     destinationItems(destination, history, write, model, NetworkScreen(networkState, network))
                     if (destination == Destination.DIAGNOSTICS) {
                         powerDiagnostics(powerState, power)

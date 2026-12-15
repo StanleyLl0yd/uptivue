@@ -88,6 +88,8 @@ abstract class EvidenceDatabase : RoomDatabase() {
     abstract fun powerSnapshots(): PowerSnapshotDao
 
     abstract fun callbackReceipts(): CallbackReceiptDao
+
+    abstract fun timeline(): TimelineDao
 }
 
 @Module
@@ -119,6 +121,9 @@ object EvidenceModule {
 
     @Provides
     fun callbackReceipts(database: EvidenceDatabase): CallbackReceiptDao = database.callbackReceipts()
+
+    @Provides
+    fun timeline(database: EvidenceDatabase): TimelineDao = database.timeline()
 }
 
 @Singleton

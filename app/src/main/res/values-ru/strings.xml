@@ -222,4 +222,18 @@
     <string name="resource_limit_metered">Сеть по умолчанию тарифицируется.</string>
     <string name="resource_limit_unknown">Состояние ресурсов или сети неизвестно.</string>
     <string name="resource_session_no_coverage">Сеанс не подтверждает непрерывное наблюдение, поведение сторонних приложений или расход батареи.</string>
+    <string name="timeline_title">Общая история</string>
+    <string name="timeline_open">Открыть общую историю</string>
+    <string name="timeline_close">Вернуться к подробной истории</string>
+    <string name="timeline_scope">Сохранённые наблюдения из разных источников, отсортированные по записанному времени устройства. Изменение часов может нарушить порядок; это не подтверждает непрерывность или причинную связь.</string>
+    <string name="timeline_all">Все источники</string>
+    <string name="timeline_network">Сетевые проверки</string>
+    <string name="timeline_power">Снимки питания</string>
+    <string name="timeline_callback">Сохранённые события</string>
+    <string name="timeline_test">Локальные тесты</string>
+    <string name="timeline_count">Показано записей: %1$d</string>
+    <string name="timeline_more">Есть другие сохранённые записи. Здесь показано до 100 последних записей выбранного типа; ничего не удалено.</string>
+    <string name="timeline_empty">Нет сохранённых записей в этом представлении. Покрытие мониторинга неизвестно.</string>
+    <string name="timeline_unavailable">Общая история недоступна. Текущие результаты неизвестны.</string>
+    <string name="timeline_point">Только сохранённое точечное наблюдение; интервал не наблюдался.</string>
 </resources>

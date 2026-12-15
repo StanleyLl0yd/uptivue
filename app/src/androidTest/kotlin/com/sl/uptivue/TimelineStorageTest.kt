@@ -1,0 +1,143 @@
+package com.sl.uptivue
+
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.sl.uptivue.core.availability.ProbeContext
+import com.sl.uptivue.core.availability.ProbeEvidence
+import com.sl.uptivue.core.availability.ProbeOutcome
+import com.sl.uptivue.data.CallbackReceiptRow
+import com.sl.uptivue.data.EvidenceDatabase
+import com.sl.uptivue.data.ReceiptSave
+import com.sl.uptivue.data.TestEvidenceRow
+import com.sl.uptivue.data.network.AppendResult
+import com.sl.uptivue.data.network.AvailabilityContractRow
+import com.sl.uptivue.data.network.AvailabilityObservationRow
+import com.sl.uptivue.data.system.PowerSnapshotRow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.UUID
+
+@RunWith(AndroidJUnit4::class)
+class TimelineStorageTest {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    private fun id() = UUID.randomUUID().toString()
+
+    private fun callback(wallTime: Long) =
+        CallbackReceiptRow(
+            evidenceId = id(),
+            sessionId = id(),
+            source = "OWN_SCHEDULED_WORK",
+            wallTimeMillis = wallTime,
+            startedElapsedMillis = 10,
+            referenceElapsedMillis = 20,
+            completedElapsedMillis = 25,
+        )
+
+    private suspend fun seedNetwork(database: EvidenceDatabase): String {
+        val contractId = UUID.randomUUID()
+        val dao = database.availability()
+        assertTrue(
+            dao.create(
+                AvailabilityContractRow(contractId.toString(), 1, 0, byteArrayOf(1), 0),
+            ),
+        )
+        val observation =
+            ProbeEvidence(
+                UUID.randomUUID(),
+                contractId,
+                1,
+                1,
+                300,
+                1,
+                2,
+                ProbeContext(UUID.randomUUID(), null),
+                ProbeOutcome.HttpResponse(503),
+            )
+        assertEquals(AppendResult.RECORDED, dao.append(AvailabilityObservationRow.from(observation, null)))
+        return contractId.toString()
+    }
+
+    private suspend fun seedPoints(database: EvidenceDatabase) {
+        assertTrue(
+            database.tests().record(
+                TestEvidenceRow(
+                    evidenceId = id(),
+                    source = "LOCAL_STORAGE_TEST",
+                    provenance = "USER_REQUESTED_TEST",
+                    wallTimeMillis = 100,
+                    elapsedRealtimeMillis = 10,
+                    sessionId = id(),
+                    outcome = "TEST_RECORDED",
+                    coverage = "POINT_ONLY",
+                ),
+            ),
+        )
+        assertTrue(
+            database.powerSnapshots().record(
+                PowerSnapshotRow(
+                    evidenceId = id(),
+                    sessionId = id(),
+                    wallTimeMillis = 200,
+                    elapsedRealtimeMillis = 10,
+                    powerSave = "NO",
+                    deviceIdle = "UNKNOWN",
+                    backgroundRestricted = "YES",
+                    powerAllowlisted = "NO",
+                ),
+            ),
+        )
+    }
+
+    @Test
+    fun combinesRetainedSourcesAndReflectsDeletion() =
+        runBlocking {
+            val database = Room.inMemoryDatabaseBuilder(context, EvidenceDatabase::class.java).build()
+            try {
+                seedPoints(database)
+                val contractId = seedNetwork(database)
+                assertEquals(ReceiptSave.SAVED, database.callbackReceipts().record(callback(400)))
+                val timeline = database.timeline()
+                val all = timeline.rows("ALL").first()
+                assertEquals(listOf("CALLBACK", "NETWORK", "POWER", "TEST"), all.map { it.kind })
+                assertEquals(listOf(400L, 300L, 200L, 100L), all.map { it.wallTimeMillis })
+                assertEquals(5L, all[0].numericValue)
+                assertEquals(503L, all[1].numericValue)
+                assertEquals("UNAVAILABLE", all[1].contextGap)
+                assertNull(all[2].numericValue)
+                for (kind in all.map { it.kind }) {
+                    assertEquals(all.filter { it.kind == kind }, timeline.rows(kind).first())
+                }
+                database.callbackReceipts().deleteHistory()
+                database.availability().deleteContract(contractId)
+                assertEquals(listOf("POWER", "TEST"), timeline.rows("ALL").first().map { it.kind })
+                database.powerSnapshots().deleteHistory()
+                database.tests().deleteTests()
+                assertTrue(timeline.rows("ALL").first().isEmpty())
+            } finally {
+                database.close()
+            }
+        }
+
+    @Test
+    fun displayBoundDoesNotDeleteOrReplaceRecords() =
+        runBlocking {
+            val database = Room.inMemoryDatabaseBuilder(context, EvidenceDatabase::class.java).build()
+            try {
+                val dao = database.callbackReceipts()
+                repeat(102) { assertEquals(ReceiptSave.SAVED, dao.record(callback(200))) }
+                val rows = database.timeline().rows("CALLBACK").first()
+                assertEquals(101, rows.size)
+                assertEquals((102L downTo 2L).toList(), rows.map { it.sequence })
+                assertEquals(102, dao.history().size)
+            } finally {
+                database.close()
+            }
+        }
+}

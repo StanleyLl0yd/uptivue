@@ -222,4 +222,18 @@
     <string name="resource_limit_metered">Default network is metered.</string>
     <string name="resource_limit_unknown">Resource or network condition unknown.</string>
     <string name="resource_session_no_coverage">This session does not establish continuous coverage, third-party behavior or battery consumption.</string>
+    <string name="timeline_title">Combined history</string>
+    <string name="timeline_open">Open combined history</string>
+    <string name="timeline_close">Back to detailed history</string>
+    <string name="timeline_scope">Saved observations from different sources, sorted by recorded device time. Clock changes can reorder records; this is not proof of continuity or causation.</string>
+    <string name="timeline_all">All sources</string>
+    <string name="timeline_network">Network checks</string>
+    <string name="timeline_power">Power snapshots</string>
+    <string name="timeline_callback">Saved callbacks</string>
+    <string name="timeline_test">Local test records</string>
+    <string name="timeline_count">Showing records: %1$d</string>
+    <string name="timeline_more">More records are retained. This summary shows the latest 100 matching records; nothing was deleted.</string>
+    <string name="timeline_empty">No saved records in this view. Monitoring coverage remains unknown.</string>
+    <string name="timeline_unavailable">Combined history unavailable. Current results are unknown.</string>
+    <string name="timeline_point">Retained point observation only; the interval was not observed.</string>
 </resources>
