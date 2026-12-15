@@ -74,18 +74,34 @@ class ReleaseSmokeTest {
     }
 
     private fun tap(name: String) {
-        expect(name)
-        val node = device.findObject(By.text(label(name)))
-        val control =
-            requireNotNull(
-                generateSequence(node) { it.parent }.firstOrNull {
-                    it.isEnabled && (it.isClickable || it.isCheckable)
-                },
-            ) { "No enabled actionable control for $name" }
-        val bounds = control.visibleBounds
-        assertTrue("No visible bounds for $name", bounds.width() > 0 && bounds.height() > 0)
-        assertTrue("Input injection failed for $name", device.click(bounds.centerX(), bounds.centerY()))
-        device.waitForIdle(1_000)
+        repeat(8) {
+            expect(name)
+            val node = device.findObject(By.text(label(name)))
+            val control =
+                requireNotNull(
+                    generateSequence(node) { it.parent }.firstOrNull {
+                        it.isEnabled && (it.isClickable || it.isCheckable)
+                    },
+                ) { "No enabled actionable control for $name" }
+            val bounds = control.visibleBounds
+            assertTrue("No visible bounds for $name", bounds.width() > 0 && bounds.height() > 0)
+            val viewport = generateSequence(control.parent) { it.parent }.firstOrNull { it.isScrollable }?.visibleBounds
+            val clippedTop = viewport != null && bounds.top <= viewport.top
+            val clippedBottom = viewport != null && bounds.bottom >= viewport.bottom
+            if (viewport == null || (!clippedTop && !clippedBottom)) {
+                assertTrue("Input injection failed for $name", device.click(bounds.centerX(), bounds.centerY()))
+                device.waitForIdle(1_000)
+                return
+            }
+            val x = viewport.left + viewport.width() * 4 / 5
+            val upper = viewport.top + viewport.height() * 2 / 5
+            val lower = viewport.top + viewport.height() * 3 / 5
+            val from = if (clippedTop) upper else lower
+            val to = if (clippedTop) lower else upper
+            device.swipe(x, from, x, to, 30)
+            device.waitForIdle(1_000)
+        }
+        throw AssertionError("Action remained clipped: $name")
     }
 
     private fun persistedCount(query: String): String =

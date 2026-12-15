@@ -157,7 +157,6 @@ private fun Uptivue(
     val settingsState by model.settingsState.collectAsStateWithLifecycle()
     val settingsSaving by model.settingsSaving.collectAsStateWithLifecycle()
     val settingsWriteFailed by model.settingsWriteFailed.collectAsStateWithLifecycle()
-    val theme = (settingsState as? SettingsState.Ready)?.theme ?: ThemePreference.SYSTEM
     val history by model.history.collectAsStateWithLifecycle()
     val networkState by network.state.collectAsStateWithLifecycle()
     val session by network.session.collectAsStateWithLifecycle()
@@ -165,8 +164,7 @@ private fun Uptivue(
     val callbackState by callbacks.state.collectAsStateWithLifecycle()
     val write by model.writeState.collectAsStateWithLifecycle()
     val listState = key(destination, settings) { rememberLazyListState() }
-    val darkTheme = theme == ThemePreference.DARK || (theme == ThemePreference.SYSTEM && isSystemInDarkTheme())
-    MaterialTheme(colorScheme = if (darkTheme) dark else light) {
+    MaterialTheme(colorScheme = currentColorScheme(settingsState)) {
         Scaffold(
             topBar = {
                 UptivueTopBar(settings) {
@@ -175,11 +173,9 @@ private fun Uptivue(
                 }
             },
             bottomBar = {
-                if (!settings) {
-                    DestinationNavigation(destination) {
-                        if (it != Destination.DIAGNOSTICS) network.cancelCheck(sessionOnly = true)
-                        destination = it
-                    }
+                UptivueNavigation(settings, destination) {
+                    if (it != Destination.DIAGNOSTICS) network.cancelCheck(sessionOnly = true)
+                    destination = it
                 }
             },
         ) { padding ->
@@ -211,6 +207,23 @@ private fun Uptivue(
             }
         }
     }
+}
+
+@Composable
+private fun currentColorScheme(state: SettingsState): androidx.compose.material3.ColorScheme {
+    val theme = (state as? SettingsState.Ready)?.theme ?: ThemePreference.SYSTEM
+    val darkTheme = theme == ThemePreference.DARK || (theme == ThemePreference.SYSTEM && isSystemInDarkTheme())
+    return if (darkTheme) dark else light
+}
+
+@Suppress("FunctionNaming")
+@Composable
+private fun UptivueNavigation(
+    settings: Boolean,
+    destination: Destination,
+    select: (Destination) -> Unit,
+) {
+    if (!settings) DestinationNavigation(destination, select)
 }
 
 @Suppress("FunctionNaming")
