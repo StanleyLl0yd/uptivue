@@ -1,0 +1,50 @@
+name: M3 combined history compile verification
+
+on:
+  push:
+    branches: [m3/combined-history]
+
+permissions: {}
+
+concurrency:
+  group: combined-history-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release-compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb
+        with:
+          validate-wrappers: true
+          cache-provider: basic
+          cache-read-only: true
+      - name: Verify wrapper checksum
+        run: echo "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+      - name: Install stable platform
+        run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Create disposable CI key
+        run: |
+          set -euo pipefail
+          umask 077
+          keytool -genkeypair -keystore "$RUNNER_TEMP/ci-only.p12" -storetype PKCS12 -storepass ci-only -keypass ci-only -alias ci -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Uptivue CI only"
+          echo "UPTIVUE_CI_KEYSTORE=$RUNNER_TEMP/ci-only.p12" >> "$GITHUB_ENV"
+      - name: Compile release and instrumentation sources with strict verification
+        run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' --dependency-verification=strict :app:compileReleaseKotlin :app:compileReleaseAndroidTestKotlin --stacktrace
+      - name: Verify unchanged schema and dependency baseline
+        if: always()
+        run: test -z "$(git status --porcelain -- app/schemas app/gradle.lockfile core/gradle.lockfile gradle/verification-metadata.xml)"
