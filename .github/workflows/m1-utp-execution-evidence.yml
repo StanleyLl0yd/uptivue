@@ -1,0 +1,61 @@
+name: M1 UTP execution evidence
+
+on:
+  push:
+    branches: [maintenance/m1-utp-execution-evidence]
+
+permissions: {}
+
+concurrency:
+  group: m1-utp-evidence-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  observed-host-execution:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb
+        with:
+          validate-wrappers: true
+          cache-provider: basic
+          cache-read-only: true
+      - name: Verify wrapper checksum
+        run: echo "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+      - name: Test trace summarizer
+        run: python3 -m unittest discover -s scripts/tests -p test_summarize_utp_trace.py -v
+      - name: Install stable platform
+        run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Trace strictly verified unsigned release build tasks
+        run: |
+          set -euo pipefail
+          test -z "${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
+          mkdir -p "$RUNNER_TEMP/utp-class-load"
+          export JAVA_TOOL_OPTIONS="-Xlog:class+load=info:file=$RUNNER_TEMP/utp-class-load/jvm-%p.log:uptime,level,tags:filecount=1,filesize=64M"
+          ./gradlew --no-daemon --no-build-cache --no-configuration-cache --console=plain --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' --dependency-verification=strict :core:test :app:testReleaseUnitTest :app:lintRelease :app:bundleRelease :app:assembleRelease :app:assembleReleaseAndroidTest --stacktrace | tee "$RUNNER_TEMP/utp-build.log"
+      - name: Verify unchanged frozen inputs
+        if: always()
+        run: test -z "$(git status --porcelain -- app/schemas app/gradle.lockfile core/gradle.lockfile gradle/verification-metadata.xml)"
+      - name: Summarize actual JVM class loading
+        run: |
+          python3 scripts/summarize_utp_trace.py --traces "$RUNNER_TEMP/utp-class-load" --lockfile app/gradle.lockfile --build-log "$RUNNER_TEMP/utp-build.log" --output "$RUNNER_TEMP/utp-observation.json"
+      - name: Retain only sanitized aggregate evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: m1-utp-observation
+          path: ${{ runner.temp }}/utp-observation.json
+          if-no-files-found: error
+          retention-days: 7
