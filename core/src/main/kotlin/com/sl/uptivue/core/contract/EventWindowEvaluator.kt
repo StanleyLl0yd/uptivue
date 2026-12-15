@@ -51,8 +51,13 @@ object EventWindowEvaluator {
                 WindowAssessment(outcome, eventEvidenceId = first.id)
             }
 
-            now <= window.acceptsUntil -> WindowAssessment(WindowOutcome.PENDING)
-            else -> assessAbsence(window, now, evidence.filterIsInstance<WindowEvidence.CoverageSpan>())
+            now <= window.acceptsUntil -> {
+                WindowAssessment(WindowOutcome.PENDING)
+            }
+
+            else -> {
+                assessAbsence(window, now, evidence.filterIsInstance<WindowEvidence.CoverageSpan>())
+            }
         }
     }
 
@@ -81,6 +86,5 @@ object EventWindowEvaluator {
         }
     }
 
-    private fun unknown(reason: WindowUncertainty): WindowAssessment =
-        WindowAssessment(WindowOutcome.UNKNOWN, uncertainty = reason)
+    private fun unknown(reason: WindowUncertainty): WindowAssessment = WindowAssessment(WindowOutcome.UNKNOWN, uncertainty = reason)
 }
