@@ -86,5 +86,7 @@ object EventWindowEvaluator {
         }
     }
 
-    private fun unknown(reason: WindowUncertainty): WindowAssessment = WindowAssessment(WindowOutcome.UNKNOWN, uncertainty = reason)
+    private fun unknown(reason: WindowUncertainty): WindowAssessment {
+        return WindowAssessment(WindowOutcome.UNKNOWN, uncertainty = reason)
+    }
 }
