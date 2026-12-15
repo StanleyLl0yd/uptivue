@@ -111,8 +111,7 @@ private fun Uptivue(
     val write by model.writeState.collectAsStateWithLifecycle()
     val listState = key(destination, settings) { rememberLazyListState() }
     UptivueScaffold(
-        settings,
-        destination,
+        if (settings) null else destination,
         currentColorScheme(settingsState),
         toggleSettings = {
             if (!settings) network.cancelCheck(sessionOnly = true)

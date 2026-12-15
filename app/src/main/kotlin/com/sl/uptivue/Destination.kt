@@ -27,8 +27,7 @@ internal enum class Destination(
 @Suppress("FunctionNaming")
 @Composable
 internal fun UptivueScaffold(
-    settings: Boolean,
-    destination: Destination,
+    destination: Destination?,
     colorScheme: ColorScheme,
     toggleSettings: () -> Unit,
     select: (Destination) -> Unit,
@@ -36,21 +35,13 @@ internal fun UptivueScaffold(
 ) {
     MaterialTheme(colorScheme = colorScheme) {
         Scaffold(
-            topBar = { UptivueTopBar(settings, toggleSettings) },
-            bottomBar = { UptivueNavigation(settings, destination, select) },
+            topBar = { UptivueTopBar(destination == null, toggleSettings) },
+            bottomBar = {
+                if (destination != null) DestinationNavigation(destination, select)
+            },
             content = content,
         )
     }
-}
-
-@Suppress("FunctionNaming")
-@Composable
-private fun UptivueNavigation(
-    settings: Boolean,
-    destination: Destination,
-    select: (Destination) -> Unit,
-) {
-    if (!settings) DestinationNavigation(destination, select)
 }
 
 @Suppress("FunctionNaming")
