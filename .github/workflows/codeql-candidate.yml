@@ -35,14 +35,13 @@ jobs:
         run: echo "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
       - name: Install stable platform
         run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
-      - name: Retain and verify both discovery reports and query only new coordinates
+      - name: Reuse the exact verified candidate inputs and prior OSV delta
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16921903028/zip > "$RUNNER_TEMP/first.zip"
-          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16923855103/zip > "$RUNNER_TEMP/second.zip"
-          python3 scripts/prepare_codeql_candidate.py "$RUNNER_TEMP/first.zip" "$RUNNER_TEMP/second.zip" "$RUNNER_TEMP/codeql-candidate"
+          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16923991224/zip > "$RUNNER_TEMP/verified-candidate.zip"
+          python3 scripts/reuse_codeql_candidate.py "$RUNNER_TEMP/verified-candidate.zip" "$RUNNER_TEMP/codeql-candidate"
       - name: Resolve only changed candidate lock modules with strict verification
         run: |
           set -euo pipefail
