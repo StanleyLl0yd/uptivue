@@ -1,13 +1,20 @@
-# Required CI contexts — owner/admin operation
+# Required CI contexts — verified governance state
 
-UV-ISR-001 remains open. Actual ruleset 29126977 is active with no bypass, default main conditions, squash-only PR, resolved threads, stale review dismissal and no required status checks. Exact contexts from GitHub Actions app 15368: release-checks, blackbox, codeql, gitleaks, dependency-review, detekt, ktlint, plus the new isolated-signing context once confirmed. GitHub API requires Administration write permission for update (https://docs.github.com/en/rest/repos/rules?apiVersion=2026-03-10). Connector does not expose a ruleset writer.
+Verified 2026-12-15 from the active GitHub [ruleset 29126977](https://github.com/StanleyLl0yd/uptivue/rules/29126977) and [coordination evidence](https://github.com/StanleyLl0yd/uptivue/pull/13#issuecomment-7746809144). The administrative rollout is complete for the eight required CI contexts. The ruleset targets the default branch, is active, forbids bypass, deletion and non-fast-forward updates, requires linear history, resolved review threads, stale-review dismissal and PR-only squash. Required checks are strict/up to date, bound to GitHub Actions app 15368:
 
-After all eight checks pass on the actual latest head, the owner/admin can inspect the additive plan with authenticated GitHub CLI:
+- release-checks
+- blackbox
+- codeql
+- gitleaks
+- dependency-review
+- detekt
+- ktlint
+- isolated-signing
 
-```bash
-python3 scripts/configure_required_checks.py --pr 13 --head '<actual-full-successful-head>'
-```
+Exact previous PR #13 head 8ef4e94f749395198837dd0de689be2e35975775 had all eight successful, completed app-15368 check runs. Main 879e75c69ef0c9713b5e98210cd648fd51ae5a96 is documentation-only; lack of historical main checks is the bootstrap condition, not a reason to waive the gates. Revalidate current rules, effective enforcement, PR base/head and required checks before protected integration. Direct effective-rule endpoint was not available via the current connector; prior coordination verified effective enforcement, and current ruleset readback independently confirms stored configuration.
 
-Only after reviewing the plan, run the same command with `--apply`. The script requires repository admin, exact same-repository open PR and base/main match, actual completed successful contexts from GitHub Actions integration 15368, active expected ruleset/no bypass and preserved baseline rules. It refuses to overwrite a different existing required status rule, re-reads state before PUT and verifies stored and effective rules afterwards. Do not concurrently edit rulesets; the REST update is not a transactional compare-and-swap. No merge, approval, status fabrication or signing. This establishes only CI enforcement, not the independent AI review decision/enforcement process required by ADR-0008. Obtain attributable independent APPROVED on the actual head, document owner verification and integration authority under ADR-0008; do not misrepresent the shared owner-account review as a distinct GitHub approval. Additional owner/independent reviewer approval requirements remain intact.
+## Remaining independent review and auto-merge prerequisite
 
-Prepared code and unit fixtures, not applied; actual admin invocation and readback/effective enforcement verification required. No branch protection weakened.
+UV-ISR-001 administrative context configuration is remediated, but technical independent approval enforcement remains open. Required approving review count is zero; an owner-account comment does not automatically enforce independent ADR-0008 approval. Repository allow_auto_merge was false at readback. Do not enable per-PR auto-merge or mark ready merely because the eight checks pass. Require an actual separate review with attributable APPROVED for the current head, explicit closure of applicable blockers, all required CI, current base, and any separate required approval. Never fabricate a review/check or weaken the rules. A protected auto-merge mechanism must continue to enforce independent exact-head approval if the head changes; a stale report or same-identity approval is insufficient. Until that is available, retain the guarded expected-head squash path after all applicable gates, not an unattended merge. No ruleset or repository-setting write is exposed by the current GitHub connector. Do not run the old required-context setup again for this already configured ruleset.
+
+The existing scripts/configure_required_checks.py remains a historical additive administration aid; it requires actual successful contexts and refuses incompatible existing rules. It is not an approval or a prerequisite to repeat the completed setup. See ADR-0008 and RELEASE_CRITERIA.md. No merge, key access or publication follows solely from this evidence.

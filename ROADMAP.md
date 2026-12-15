@@ -50,6 +50,10 @@ Use a controlled endpoint/test environment with known success, failure and missi
 
 Exit: user independently configures an expectation, observes a real controlled failure, inspects supporting evidence and verifies recovery. Test negative and unknown cases; persist results, explain limitations and verify on appropriate actual device(s). Start applicable stability/resource evidence as soon as the workflow is stable.
 
+## Engineering workstream — Toolchain & Dependency Modernization
+
+Owner requested 2026-12-13. Prepare isolated migration in parallel with M1/M2; prioritize a verified upgrade that resolves M1 supply-chain blockers where feasible. Complete accepted modernization before M3, without bypassing M1/M2 gates or restarting validated functionality. Select latest mutually compatible stable AGP, Gradle, Kotlin/Compose compiler, KSP2, Hilt, AndroidX, networking, data, testing and CI tooling; validate dependency provenance, actual advisory exposure, full integration, signing and rollback. See [migration plan](docs/toolchain-modernization.md). This is an engineering workstream, not an additional product milestone or authorization to release.
+
 ## M3 — Core Reliability Platform
 
 - Extend Notification Reliability (F05), Background Reliability (F06), Network Reliability (F07) and System Change Monitor (F08) using only approved platform capabilities and consent.

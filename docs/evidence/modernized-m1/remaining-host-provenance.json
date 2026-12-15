@@ -1,0 +1,300 @@
+{
+  "sourceCommit": "3b82a943be2e58ba74b03aea644f571b5715a7cb",
+  "sourceRun": 49273216557,
+  "artifact": 16743184851,
+  "zipSha256": "bd24099cb6831c4d892b0f661c4d8c269532a43898216e7db444e6a7b0aeb721",
+  "provenanceSha256": "af30be8d807d3af931b5ae5b436cf3a75873f4191779951e4e7fe69502f4b7cd",
+  "graphSha256": "41f0b63fa0ae066d8cb8b07fb7598a99387f508996797cf52d33069984d97e99",
+  "advisoriesSha256": "b99e936d208d33b9238d8105e32f32284eec293a70f48921f8a13635e5bf1c8d",
+  "metadataSha256": "20741a059682b002ec182e0dfa1db617b2ad2a2f035dacc7fb3335efdf663f17",
+  "rows": [
+    {
+      "coordinate": [
+        "org.apache",
+        "apache",
+        "35"
+      ],
+      "artifact": "apache-35.pom",
+      "expected": [
+        "ea297dcd114136e8b8e8b630230d52a76c2fc69f6c5db25d672b1857000728b8"
+      ],
+      "actual": "ea297dcd114136e8b8e8b630230d52a76c2fc69f6c5db25d672b1857000728b8",
+      "source": "https://repo.maven.apache.org/maven2/org/apache/apache/35/apache-35.pom",
+      "method": "fresh-authoritative-repository-bytes",
+      "bytes": 24249,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.apache.commons",
+        "commons-lang3",
+        "3.18.0"
+      ],
+      "artifact": "commons-lang3-3.18.0.jar",
+      "expected": [
+        "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720"
+      ],
+      "actual": "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720",
+      "source": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar",
+      "method": "fresh-authoritative-repository-bytes",
+      "bytes": 702952,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.apache.commons",
+        "commons-lang3",
+        "3.18.0"
+      ],
+      "artifact": "commons-lang3-3.18.0.pom",
+      "expected": [
+        "aa254b373b6f6d46bc9dca86331b072a8ab86eb25ea9921fd439618392e98a16"
+      ],
+      "actual": "aa254b373b6f6d46bc9dca86331b072a8ab86eb25ea9921fd439618392e98a16",
+      "source": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.pom",
+      "method": "fresh-authoritative-repository-bytes",
+      "bytes": 32038,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.apache.commons",
+        "commons-parent",
+        "85"
+      ],
+      "artifact": "commons-parent-85.pom",
+      "expected": [
+        "d189ff2c0027e96bb65d31e6f227ed2af966169b36af1e973dd5ba08926dc7b5"
+      ],
+      "actual": "d189ff2c0027e96bb65d31e6f227ed2af966169b36af1e973dd5ba08926dc7b5",
+      "source": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/85/commons-parent-85.pom",
+      "method": "fresh-authoritative-repository-bytes",
+      "bytes": 78337,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.apache.httpcomponents",
+        "httpmime",
+        "4.5.14"
+      ],
+      "artifact": "httpmime-4.5.14.jar",
+      "expected": [
+        "d401243d5c6eae928a37121b6e819158c8c32ea0584793e7285bb489ab2a3d17"
+      ],
+      "actual": "d401243d5c6eae928a37121b6e819158c8c32ea0584793e7285bb489ab2a3d17",
+      "source": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpmime/4.5.14/httpmime-4.5.14.jar",
+      "method": "fresh-authoritative-repository-bytes",
+      "bytes": 41727,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.apache.httpcomponents",
+        "httpmime",
+        "4.5.14"
+      ],
+      "artifact": "httpmime-4.5.14.pom",
+      "expected": [
+        "e0fec4ad7ff9259c02de86e333761c9a03df9a05b646397e3a325d1c34f8feb1"
+      ],
+      "actual": "e0fec4ad7ff9259c02de86e333761c9a03df9a05b646397e3a325d1c34f8feb1",
+      "source": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpmime/4.5.14/httpmime-4.5.14.pom",
+      "method": "fresh-authoritative-repository-bytes",
+      "bytes": 5135,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.bitbucket.b_c",
+        "jose4j",
+        "0.9.6"
+      ],
+      "artifact": "jose4j-0.9.6.jar",
+      "expected": [
+        "7314af50cde9c99e8eaf43eee617a23edcc6bb43036221064355094999d837ef"
+      ],
+      "actual": "7314af50cde9c99e8eaf43eee617a23edcc6bb43036221064355094999d837ef",
+      "source": "https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.6/jose4j-0.9.6.jar",
+      "method": "fresh-authoritative-repository-bytes",
+      "bytes": 299502,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.bitbucket.b_c",
+        "jose4j",
+        "0.9.6"
+      ],
+      "artifact": "jose4j-0.9.6.pom",
+      "expected": [
+        "3fb7fa713e89d42784bdf4d192ece217400040bda7e933886a9f45ce8b9b557e"
+      ],
+      "actual": "3fb7fa713e89d42784bdf4d192ece217400040bda7e933886a9f45ce8b9b557e",
+      "source": "https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.6/jose4j-0.9.6.pom",
+      "method": "fresh-authoritative-repository-bytes",
+      "bytes": 8856,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.bouncycastle",
+        "bcpkix-jdk18on",
+        "1.85"
+      ],
+      "artifact": "bcpkix-jdk18on-1.85.jar",
+      "expected": [
+        "c9f82b2d4e99c4bbdfccf684e52cc06ea06a0b567bfd0d08f9c5a3f417055996"
+      ],
+      "actual": "c9f82b2d4e99c4bbdfccf684e52cc06ea06a0b567bfd0d08f9c5a3f417055996",
+      "source": "https://repo.maven.apache.org/maven2/org/bouncycastle/bcpkix-jdk18on/1.85/bcpkix-jdk18on-1.85.jar.sha256",
+      "method": "publisher-repository-sha256",
+      "bytes": null,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.bouncycastle",
+        "bcpkix-jdk18on",
+        "1.85"
+      ],
+      "artifact": "bcpkix-jdk18on-1.85.pom",
+      "expected": [
+        "9b052b0cb85cb7d8bb0956afcc74f31c814f1c67e03498e1ca74f8fe8611d957"
+      ],
+      "actual": "9b052b0cb85cb7d8bb0956afcc74f31c814f1c67e03498e1ca74f8fe8611d957",
+      "source": "https://repo.maven.apache.org/maven2/org/bouncycastle/bcpkix-jdk18on/1.85/bcpkix-jdk18on-1.85.pom.sha256",
+      "method": "publisher-repository-sha256",
+      "bytes": null,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.bouncycastle",
+        "bcprov-jdk18on",
+        "1.85"
+      ],
+      "artifact": "bcprov-jdk18on-1.85.jar",
+      "expected": [
+        "20af26bf6060bb8005cc2389916812c1e0e998dc48d2ced7131b89461b54cff7"
+      ],
+      "actual": "20af26bf6060bb8005cc2389916812c1e0e998dc48d2ced7131b89461b54cff7",
+      "source": "https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.85/bcprov-jdk18on-1.85.jar.sha256",
+      "method": "publisher-repository-sha256",
+      "bytes": null,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.bouncycastle",
+        "bcprov-jdk18on",
+        "1.85"
+      ],
+      "artifact": "bcprov-jdk18on-1.85.pom",
+      "expected": [
+        "a48e978d6b24c183c4832f5c49d71c1f84156b99c6fa9a410aafb373a254be7c"
+      ],
+      "actual": "a48e978d6b24c183c4832f5c49d71c1f84156b99c6fa9a410aafb373a254be7c",
+      "source": "https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.85/bcprov-jdk18on-1.85.pom.sha256",
+      "method": "publisher-repository-sha256",
+      "bytes": null,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.bouncycastle",
+        "bcutil-jdk18on",
+        "1.85"
+      ],
+      "artifact": "bcutil-jdk18on-1.85.jar",
+      "expected": [
+        "590f55ed5d68529239898a4a5c4f730b6e37f45d1cfa3fbe51f8485abe32c42d"
+      ],
+      "actual": "590f55ed5d68529239898a4a5c4f730b6e37f45d1cfa3fbe51f8485abe32c42d",
+      "source": "https://repo.maven.apache.org/maven2/org/bouncycastle/bcutil-jdk18on/1.85/bcutil-jdk18on-1.85.jar.sha256",
+      "method": "publisher-repository-sha256",
+      "bytes": null,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.bouncycastle",
+        "bcutil-jdk18on",
+        "1.85"
+      ],
+      "artifact": "bcutil-jdk18on-1.85.pom",
+      "expected": [
+        "9f1c79a12a7c03d78860e05750dcc44e855e20205c7af7cffbf29a69448d85ea"
+      ],
+      "actual": "9f1c79a12a7c03d78860e05750dcc44e855e20205c7af7cffbf29a69448d85ea",
+      "source": "https://repo.maven.apache.org/maven2/org/bouncycastle/bcutil-jdk18on/1.85/bcutil-jdk18on-1.85.pom.sha256",
+      "method": "publisher-repository-sha256",
+      "bytes": null,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.jdom",
+        "jdom2",
+        "2.0.6.1"
+      ],
+      "artifact": "jdom2-2.0.6.1.jar",
+      "expected": [
+        "0b20f45e3a0fd8f0d12cdc5316b06776e902b1365db00118876f9175c60f302c"
+      ],
+      "actual": "0b20f45e3a0fd8f0d12cdc5316b06776e902b1365db00118876f9175c60f302c",
+      "source": "https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.jar.sha256",
+      "method": "publisher-repository-sha256",
+      "bytes": null,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.jdom",
+        "jdom2",
+        "2.0.6.1"
+      ],
+      "artifact": "jdom2-2.0.6.1.pom",
+      "expected": [
+        "55795e1018b8ae647b937967cf810a99b08582c2374e7873c128734c8c914bf3"
+      ],
+      "actual": "55795e1018b8ae647b937967cf810a99b08582c2374e7873c128734c8c914bf3",
+      "source": "https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.pom.sha256",
+      "method": "publisher-repository-sha256",
+      "bytes": null,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.junit",
+        "junit-bom",
+        "5.13.1"
+      ],
+      "artifact": "junit-bom-5.13.1.module",
+      "expected": [
+        "33c07ab9724790a6e5859ba07d69117ac530439724545a81c4179e3272c75de8"
+      ],
+      "actual": "33c07ab9724790a6e5859ba07d69117ac530439724545a81c4179e3272c75de8",
+      "source": "https://repo.maven.apache.org/maven2/org/junit/junit-bom/5.13.1/junit-bom-5.13.1.module.sha256",
+      "method": "publisher-repository-sha256",
+      "bytes": null,
+      "status": "match"
+    },
+    {
+      "coordinate": [
+        "org.junit",
+        "junit-bom",
+        "5.13.1"
+      ],
+      "artifact": "junit-bom-5.13.1.pom",
+      "expected": [
+        "fa68451ea830572ed43ffe51d75b6a05f7a5e665a602a51f49d6be02063a65f3"
+      ],
+      "actual": "fa68451ea830572ed43ffe51d75b6a05f7a5e665a602a51f49d6be02063a65f3",
+      "source": "https://repo.maven.apache.org/maven2/org/junit/junit-bom/5.13.1/junit-bom-5.13.1.pom.sha256",
+      "method": "publisher-repository-sha256",
+      "bytes": null,
+      "status": "match"
+    }
+  ]
+}

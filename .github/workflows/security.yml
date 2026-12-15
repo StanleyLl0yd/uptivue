@@ -65,7 +65,7 @@ jobs:
           cache-provider: basic
           cache-read-only: true
       - name: Verify wrapper
-        run: echo "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+        run: echo "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
       - name: Install stable platform
         run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
       - uses: github/codeql-action/init@cdf488f595d80d6e07e03d4674febd5ab45fa938
