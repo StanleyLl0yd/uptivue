@@ -14,16 +14,10 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -88,17 +82,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Destination(
-    val title: Int,
-    val symbol: String,
-) {
-    OVERVIEW(R.string.overview, "◫"),
-    CONTRACTS(R.string.contracts, "≡"),
-    INCIDENTS(R.string.incidents, "◇"),
-    HISTORY(R.string.history, "◷"),
-    DIAGNOSTICS(R.string.diagnostics, "⊕"),
-}
-
 private fun ThemePreference.title(): Int =
     when (this) {
         ThemePreference.SYSTEM -> R.string.system_theme
@@ -128,23 +111,21 @@ private fun Uptivue(
     val write by model.writeState.collectAsStateWithLifecycle()
     val listState = key(destination, settings) { rememberLazyListState() }
     MaterialTheme(colorScheme = currentColorScheme(settingsState)) {
-        Scaffold(
-            topBar = {
-                UptivueTopBar(settings) {
-                    if (!settings) network.cancelCheck(sessionOnly = true)
-                    settings = !settings
-                }
+        UptivueScaffold(
+            settings,
+            destination,
+            toggleSettings = {
+                if (!settings) network.cancelCheck(sessionOnly = true)
+                settings = !settings
             },
-            bottomBar = {
-                UptivueNavigation(settings, destination) {
-                    if (it != Destination.DIAGNOSTICS) network.cancelCheck(sessionOnly = true)
-                    destination = it
-                }
+            select = {
+                if (it != Destination.DIAGNOSTICS) network.cancelCheck(sessionOnly = true)
+                destination = it
             },
         ) { padding ->
             if (destination == Destination.HISTORY && !settings && timelineOpen) {
                 TimelineScreen(model, padding) { timelineOpen = false }
-                return@Scaffold
+                return@UptivueScaffold
             }
             LazyColumn(
                 state = listState,
@@ -173,53 +154,6 @@ private fun Uptivue(
                     if (destination == Destination.HISTORY) callbackHistory(callbackState, callbacks)
                 }
             }
-        }
-    }
-}
-
-@Suppress("FunctionNaming")
-@Composable
-private fun UptivueNavigation(
-    settings: Boolean,
-    destination: Destination,
-    select: (Destination) -> Unit,
-) {
-    if (!settings) DestinationNavigation(destination, select)
-}
-
-@Suppress("FunctionNaming")
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun UptivueTopBar(
-    settings: Boolean,
-    toggleSettings: () -> Unit,
-) {
-    TopAppBar(
-        title = {
-            Text(stringResource(if (settings) R.string.settings else R.string.app_name))
-        },
-        actions = {
-            TextButton(onClick = toggleSettings) {
-                Text(stringResource(if (settings) R.string.back else R.string.settings))
-            }
-        },
-    )
-}
-
-@Suppress("FunctionNaming")
-@Composable
-private fun DestinationNavigation(
-    destination: Destination,
-    select: (Destination) -> Unit,
-) {
-    NavigationBar {
-        Destination.entries.forEach { item ->
-            NavigationBarItem(
-                selected = item == destination,
-                onClick = { select(item) },
-                icon = { Text(item.symbol) },
-                label = { Text(stringResource(item.title)) },
-            )
         }
     }
 }
