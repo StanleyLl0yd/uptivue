@@ -177,7 +177,12 @@ class Emulator:
         report = self.adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
         if "Status: ok" not in report.splitlines():
             raise ValueError("Activity did not report successful launch")
-        self.expect("Monitoring coverage: unknown")
+        try:
+            self.expect("Monitoring coverage: unknown")
+        except ValueError:
+            print("Guarded release launch report:", report.strip(), file=sys.stderr)
+            print("App process present:", bool(self.adb("shell", "pidof", APP).strip()), file=sys.stderr)
+            raise
         if not self.adb("shell", "pidof", APP).strip():
             raise ValueError("App process not running")
 
@@ -200,6 +205,17 @@ class Emulator:
         self.tap("History")
         self.reveal("One test record; no monitoring coverage.")
         print("PASS: synthetic record creation and visible history", flush=True)
+        self.tap_revealed("Open combined history")
+        self.reveal("Showing records: 1")
+        self.reveal("Retained point observation only; the interval was not observed.")
+        self.tap_revealed("Network checks")
+        self.reveal("Showing records: 0")
+        self.reveal("No saved records in this view. Monitoring coverage remains unknown.")
+        self.tap_revealed("All sources")
+        self.reveal("Showing records: 1")
+        self.tap_revealed("Back to detailed history")
+        self.reveal("One test record; no monitoring coverage.")
+        print("PASS: optimized combined history, point evidence and source filtering", flush=True)
         self.tap("Settings")
         self.expect("Appearance")
         self.tap("Dark")
@@ -218,6 +234,10 @@ class Emulator:
         self.launch()
         self.tap("History")
         self.reveal("No test records.")
+        self.tap_revealed("Open combined history")
+        self.reveal("Showing records: 0")
+        self.reveal("No saved records in this view. Monitoring coverage remains unknown.")
+        self.tap_revealed("Back to detailed history")
         print("PASS: optimized release launch, unknown coverage, synthetic record, restart retention, persisted theme and persistent deletion")
 
 
