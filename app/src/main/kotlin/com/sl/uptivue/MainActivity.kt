@@ -110,49 +110,48 @@ private fun Uptivue(
     val callbackState by callbacks.state.collectAsStateWithLifecycle()
     val write by model.writeState.collectAsStateWithLifecycle()
     val listState = key(destination, settings) { rememberLazyListState() }
-    MaterialTheme(colorScheme = currentColorScheme(settingsState)) {
-        UptivueScaffold(
-            settings,
-            destination,
-            toggleSettings = {
-                if (!settings) network.cancelCheck(sessionOnly = true)
-                settings = !settings
-            },
-            select = {
-                if (it != Destination.DIAGNOSTICS) network.cancelCheck(sessionOnly = true)
-                destination = it
-            },
-        ) { padding ->
-            if (destination == Destination.HISTORY && !settings && timelineOpen) {
-                TimelineScreen(model, padding) { timelineOpen = false }
-                return@UptivueScaffold
-            }
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (settings) {
-                    settingsItems(settingsState, settingsSaving, settingsWriteFailed, model)
-                } else {
-                    if (destination == Destination.HISTORY) timelineEntry { timelineOpen = true }
-                    destinationItems(destination, history, write, model, NetworkScreen(networkState, network))
-                    if (destination == Destination.DIAGNOSTICS) {
-                        powerDiagnostics(powerState, power)
-                        notificationDiagnostics(callbackState, callbacks, notificationSource) {
-                            notificationSource = it
-                        }
-                        scheduleDiagnostics(callbackState, callbacks)
-                        resourceSessionItems(
-                            networkState,
-                            (settingsState as? SettingsState.Ready)?.intensity,
-                            session,
-                            network,
-                        )
+    UptivueScaffold(
+        settings,
+        destination,
+        currentColorScheme(settingsState),
+        toggleSettings = {
+            if (!settings) network.cancelCheck(sessionOnly = true)
+            settings = !settings
+        },
+        select = {
+            if (it != Destination.DIAGNOSTICS) network.cancelCheck(sessionOnly = true)
+            destination = it
+        },
+    ) { padding ->
+        if (destination == Destination.HISTORY && !settings && timelineOpen) {
+            TimelineScreen(model, padding) { timelineOpen = false }
+            return@UptivueScaffold
+        }
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (settings) {
+                settingsItems(settingsState, settingsSaving, settingsWriteFailed, model)
+            } else {
+                if (destination == Destination.HISTORY) timelineEntry { timelineOpen = true }
+                destinationItems(destination, history, write, model, NetworkScreen(networkState, network))
+                if (destination == Destination.DIAGNOSTICS) {
+                    powerDiagnostics(powerState, power)
+                    notificationDiagnostics(callbackState, callbacks, notificationSource) {
+                        notificationSource = it
                     }
-                    if (destination == Destination.HISTORY) callbackHistory(callbackState, callbacks)
+                    scheduleDiagnostics(callbackState, callbacks)
+                    resourceSessionItems(
+                        networkState,
+                        (settingsState as? SettingsState.Ready)?.intensity,
+                        session,
+                        network,
+                    )
                 }
+                if (destination == Destination.HISTORY) callbackHistory(callbackState, callbacks)
             }
         }
     }

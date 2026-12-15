@@ -1,7 +1,9 @@
 package com.sl.uptivue
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -27,15 +29,18 @@ internal enum class Destination(
 internal fun UptivueScaffold(
     settings: Boolean,
     destination: Destination,
+    colorScheme: ColorScheme,
     toggleSettings: () -> Unit,
     select: (Destination) -> Unit,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    Scaffold(
-        topBar = { UptivueTopBar(settings, toggleSettings) },
-        bottomBar = { UptivueNavigation(settings, destination, select) },
-        content = content,
-    )
+    MaterialTheme(colorScheme = colorScheme) {
+        Scaffold(
+            topBar = { UptivueTopBar(settings, toggleSettings) },
+            bottomBar = { UptivueNavigation(settings, destination, select) },
+            content = content,
+        )
+    }
 }
 
 @Suppress("FunctionNaming")
