@@ -29,15 +29,16 @@ internal fun LazyListScope.scheduleDiagnostics(
         NetworkCard {
             Text(stringResource(current.title()))
             OutlinedButton(
+                enabled = current is ScheduleProbeState.Pending,
+                onClick = { ScheduleProbe.cancel(context) },
+            ) {
+                Text(stringResource(R.string.schedule_cancel))
+            }
+            OutlinedButton(
                 enabled = current !is ScheduleProbeState.Pending,
                 onClick = { ScheduleProbe.schedule(context) },
             ) {
                 Text(stringResource(R.string.schedule_start))
-            }
-            if (current is ScheduleProbeState.Pending) {
-                OutlinedButton(onClick = { ScheduleProbe.cancel(context) }) {
-                    Text(stringResource(R.string.schedule_cancel))
-                }
             }
             if (current is ScheduleProbeState.Observed) {
                 Text(stringResource(R.string.schedule_offset, current.offsetMillis))

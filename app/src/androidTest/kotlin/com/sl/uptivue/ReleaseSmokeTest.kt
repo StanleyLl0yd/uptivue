@@ -47,14 +47,25 @@ class ReleaseSmokeTest {
         val height = device.displayHeight
         for (down in listOf(true, false)) {
             repeat(12) {
-                val from = if (down) height * 3 / 5 else height * 2 / 5
-                val to = if (down) height * 2 / 5 else height * 3 / 5
+                val from = if (down) height * 3 / 4 else height / 3
+                val to = if (down) height / 3 else height * 3 / 4
                 device.swipe(width / 2, from, width / 2, to, 40)
                 device.waitForIdle(1_000)
                 if (device.wait(Until.hasObject(selector), 1_000)) return
             }
         }
-        val knownStates = listOf("test_idle", "working", "test_full", "storage_unavailable", "test_recorded")
+        val knownStates =
+            listOf(
+                "test_idle",
+                "working",
+                "test_full",
+                "storage_unavailable",
+                "test_recorded",
+                "power_unobserved",
+                "power_history_loaded",
+                "power_history_failed",
+                "power_history_deleted",
+            )
         val visibleStates = knownStates.filter { device.hasObject(By.text(label(it))) }
         assertTrue(
             "Missing: $label; visible storage states: $visibleStates",
@@ -77,12 +88,12 @@ class ReleaseSmokeTest {
         device.waitForIdle(1_000)
     }
 
-    private fun persistedSyntheticCount(): String =
+    private fun persistedCount(query: String): String =
         runCatching {
             SQLiteDatabase
                 .openDatabase(context.getDatabasePath("evidence.db").path, null, SQLiteDatabase.OPEN_READONLY)
                 .use { db ->
-                    db.rawQuery("SELECT COUNT(*) FROM test_evidence", null).use { cursor ->
+                    db.rawQuery(query, null).use { cursor ->
                         check(cursor.moveToFirst())
                         cursor.getInt(0).toString()
                     }
@@ -96,10 +107,8 @@ class ReleaseSmokeTest {
         try {
             expect("test_recorded")
         } catch (failure: AssertionError) {
-            throw AssertionError(
-                "Synthetic record UI assertion failed; persisted count: ${persistedSyntheticCount()}",
-                failure,
-            )
+            val count = persistedCount("SELECT COUNT(*) FROM test_evidence")
+            throw AssertionError("Synthetic record UI assertion failed; persisted count: $count", failure)
         }
         tap("history")
         expect("point_coverage")
@@ -136,12 +145,16 @@ class ReleaseSmokeTest {
     fun retainedPowerHistoryAndDeletion() {
         tap("diagnostics")
         expect("power_unobserved")
+        val countQuery = "SELECT COUNT(*) FROM power_snapshot"
+        assertEquals("1", persistedCount(countQuery))
         tap("power_history_load")
+        expect("power_history_loaded")
         expectText(quantityLabel("power_history_count", 1))
         tap("power_history_delete")
         tap("network_delete_confirm")
         expect("power_history_deleted")
         expectText(quantityLabel("power_history_count", 0))
+        assertEquals("0", persistedCount(countQuery))
     }
 
     private fun quantityLabel(

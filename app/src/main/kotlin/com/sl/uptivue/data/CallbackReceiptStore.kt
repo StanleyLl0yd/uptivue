@@ -45,15 +45,16 @@ internal object CallbackReceiptFactory {
         started: Long,
         reference: Long,
         completed: Long,
-    ): CallbackReceipt = CallbackReceipt(
-        UUID.randomUUID(),
-        sessionId,
-        source,
-        wallTimeMillis,
-        started,
-        reference,
-        completed,
-    )
+    ): CallbackReceipt =
+        CallbackReceipt(
+            UUID.randomUUID(),
+            sessionId,
+            source,
+            wallTimeMillis,
+            started,
+            reference,
+            completed,
+        )
 }
 
 private const val RECEIPT_LIMIT = 200

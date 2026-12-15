@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 from ci_device_guard import preflight
-from release_blackbox import APP, DUMP, Emulator, find_nodes
+from release_blackbox import APP, DUMP, Emulator, find_nodes, tap_bounds
 
 PENDING = "Job accepted; execution not observed yet."
 CANCELLED = "Cancellation requested; no matching execution recorded."
@@ -23,10 +23,16 @@ def exercise(emulator, apk):
     emulator.tap("Diagnostics")
     emulator.reveal(UNKNOWN)
     emulator.tap_revealed("Schedule a test job")
-    emulator.expect(PENDING)
-    emulator.tap("Cancel test job")
-    emulator.expect(CANCELLED)
-    emulator.tap("Schedule a test job")
+    # Require the pending status and enabled cancel action in the same snapshot.
+    # A naturally completed callback must never satisfy the cancellation assertion.
+    x, y = emulator.wait(
+        lambda root: tap_bounds(root, "Cancel test job") if find_nodes(root, PENDING) else None,
+        "pending job with enabled cancellation",
+        timeout=15,
+    )
+    emulator.adb("shell", "input", "tap", str(x), str(y))
+    emulator.reveal(CANCELLED)
+    emulator.tap_revealed("Schedule a test job")
     emulator.expect(PENDING)
     emulator.wait(lambda root: bool(find_nodes(root, OBSERVED)),
                   "natural scheduled callback", timeout=90)
