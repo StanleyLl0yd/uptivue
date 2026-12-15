@@ -45,6 +45,7 @@ import com.sl.uptivue.ui.HistoryState
 import com.sl.uptivue.ui.NetworkUiState
 import com.sl.uptivue.ui.PowerDiagnosticsViewModel
 import com.sl.uptivue.ui.SettingsState
+import com.sl.uptivue.ui.TimelineScreen
 import com.sl.uptivue.ui.WriteState
 import com.sl.uptivue.ui.callbackHistory
 import com.sl.uptivue.ui.currentColorScheme
@@ -58,6 +59,8 @@ import com.sl.uptivue.ui.notificationDiagnostics
 import com.sl.uptivue.ui.powerDiagnostics
 import com.sl.uptivue.ui.resourceSessionItems
 import com.sl.uptivue.ui.scheduleDiagnostics
+import com.sl.uptivue.ui.settingsWriteStatus
+import com.sl.uptivue.ui.timelineEntry
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -114,9 +117,9 @@ private fun Uptivue(
     var destination by rememberSaveable { mutableStateOf(Destination.OVERVIEW) }
     var settings by rememberSaveable { mutableStateOf(false) }
     var notificationSource by remember(destination, settings) { mutableStateOf("") }
+    var timelineOpen by rememberSaveable(destination, settings) { mutableStateOf(false) }
     val settingsState by model.settingsState.collectAsStateWithLifecycle()
-    val settingsSaving by model.settingsSaving.collectAsStateWithLifecycle()
-    val settingsWriteFailed by model.settingsWriteFailed.collectAsStateWithLifecycle()
+    val (settingsSaving, settingsWriteFailed) = settingsWriteStatus(model)
     val history by model.history.collectAsStateWithLifecycle()
     val networkState by network.state.collectAsStateWithLifecycle()
     val session by network.session.collectAsStateWithLifecycle()
@@ -139,6 +142,10 @@ private fun Uptivue(
                 }
             },
         ) { padding ->
+            if (destination == Destination.HISTORY && !settings && timelineOpen) {
+                TimelineScreen(model, padding) { timelineOpen = false }
+                return@Scaffold
+            }
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().padding(padding),
@@ -148,6 +155,7 @@ private fun Uptivue(
                 if (settings) {
                     settingsItems(settingsState, settingsSaving, settingsWriteFailed, model)
                 } else {
+                    if (destination == Destination.HISTORY) timelineEntry { timelineOpen = true }
                     destinationItems(destination, history, write, model, NetworkScreen(networkState, network))
                     if (destination == Destination.DIAGNOSTICS) {
                         powerDiagnostics(powerState, power)

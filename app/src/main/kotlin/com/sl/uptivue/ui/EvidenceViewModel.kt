@@ -8,10 +8,14 @@ import com.sl.uptivue.data.EvidenceRepository
 import com.sl.uptivue.data.SettingsRepository
 import com.sl.uptivue.data.TestEvidenceRow
 import com.sl.uptivue.data.ThemePreference
+import com.sl.uptivue.data.TimelineFilter
+import com.sl.uptivue.data.TimelineRepository
+import com.sl.uptivue.data.TimelineRow
 import com.sl.uptivue.data.UserSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -56,6 +60,7 @@ class EvidenceViewModel
     constructor(
         private val repository: EvidenceRepository,
         private val settings: SettingsRepository,
+        private val timelineRepository: TimelineRepository,
     ) : ViewModel() {
         private val historyAttempt = MutableStateFlow(0)
         val history: StateFlow<HistoryState> =
@@ -85,6 +90,12 @@ class EvidenceViewModel
         val settingsSaving = _settingsSaving.asStateFlow()
         private val _settingsWriteFailed = MutableStateFlow(false)
         val settingsWriteFailed = _settingsWriteFailed.asStateFlow()
+
+        fun timeline(filter: TimelineFilter): Flow<TimelineState> =
+            timelineRepository
+                .rows(filter)
+                .map<List<TimelineRow>, TimelineState> { TimelineState.Ready(it) }
+                .catch { emit(TimelineState.Unavailable) }
 
         fun retryHistory() {
             historyAttempt.value += 1

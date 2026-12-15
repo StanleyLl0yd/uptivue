@@ -43,7 +43,7 @@ def exercise(emulator, apk):
         emulator.tap_revealed(READ)
         emulator.reveal(SAVED)
         emulator.reveal(COUNT + str(count))
-    emulator.wait(valid_comparison, "two point snapshots with explicit unobserved interval")
+    emulator.reveal("two point snapshots with explicit unobserved interval", predicate=valid_comparison)
     emulator.stop()
     emulator.launch()
     emulator.tap("Diagnostics")

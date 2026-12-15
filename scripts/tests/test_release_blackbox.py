@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -54,6 +54,20 @@ class ReleaseBlackBoxTest(unittest.TestCase):
             '</node>'
         )
         self.assertEqual(tap_bounds(root, "Delete", clear_edges=True), (30, 60))
+
+    def test_reveal_custom_predicate_scrolls_to_matching_result(self):
+        emulator = object.__new__(Emulator)
+        empty = self.tree("")
+        result = self.tree('<node package="com.sl.uptivue" text="Comparison ready"/>')
+        emulator.snapshot = Mock(side_effect=[empty, result])
+        emulator.adb = Mock(return_value="Physical size: 1080x1920")
+        with patch("release_blackbox.time.sleep"):
+            self.assertTrue(emulator.reveal(
+                "comparison", predicate=lambda root: bool(find_nodes(root, "Comparison ready"))))
+        self.assertEqual(emulator.snapshot.call_count, 2)
+        self.assertTrue(any("swipe" in call.args for call in emulator.adb.call_args_list))
+        with self.assertRaises(ValueError):
+            emulator.reveal("comparison", clickable=True, predicate=lambda root: True)
 
     def test_theme_selection_semantics(self):
         root = self.tree(

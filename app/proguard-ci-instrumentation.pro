@@ -35,3 +35,7 @@
 -keep class com.sl.uptivue.data.CallbackReceiptStoreKt {
     public static androidx.room.migration.Migration getCALLBACK_RECEIPT_MIGRATION();
 }
+
+# Read-only combined history fixtures, CI instrumentation only.
+-keep class com.sl.uptivue.data.TimelineDao { *; }
+-keep class com.sl.uptivue.data.TimelineRow { *; }

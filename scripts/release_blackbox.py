@@ -130,11 +130,21 @@ class Emulator:
         x, y = self.wait(lambda root: tap_bounds(root, label, clear_edges=True), f"enabled control {label}")
         self.adb("shell", "input", "tap", str(x), str(y))
 
-    def reveal(self, label, clickable=False, steps=7):
+    def reveal(self, label, clickable=False, steps=7, predicate=None):
+        if clickable and predicate is not None:
+            raise ValueError("A custom predicate cannot select a tap target")
+
+        def visible(root):
+            if predicate is not None:
+                return predicate(root)
+            if clickable:
+                return tap_bounds(root, label, clear_edges=True)
+            return bool(find_nodes(root, label))
+
         for direction in (1, -1):
             for _ in range(steps):
                 root = self.snapshot()
-                result = tap_bounds(root, label, clear_edges=True) if clickable else bool(find_nodes(root, label))
+                result = visible(root)
                 if result:
                     return result
                 target = actionable_target(root, label) if clickable else None
@@ -154,10 +164,7 @@ class Emulator:
                 self.adb("shell", "input", "swipe", str(width * 4 // 5), str(start),
                          str(width * 4 // 5), str(end), "350")
                 time.sleep(0.5)
-        return self.wait(
-            lambda root: tap_bounds(root, label, clear_edges=True) if clickable else bool(find_nodes(root, label)),
-            f"visible {label}",
-        )
+        return self.wait(visible, f"visible {label}")
 
     def tap_revealed(self, label, steps=7):
         x, y = self.reveal(label, clickable=True, steps=steps)
