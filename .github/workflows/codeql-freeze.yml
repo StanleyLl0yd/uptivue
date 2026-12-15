@@ -1,0 +1,68 @@
+name: Freeze verified CodeQL-compatible M1 inputs
+on:
+  push:
+    branches: [maintenance/m1-codeql-freeze]
+permissions: {}
+jobs:
+  freeze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb
+        with:
+          validate-wrappers: true
+          cache-provider: basic
+          cache-read-only: true
+      - name: Verify wrapper
+        run: echo "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+      - name: Install stable platform
+        run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Verify and restore exact successful CodeQL inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16922972595/zip > "$RUNNER_TEMP/verified.zip"
+          python3 scripts/freeze_codeql_inputs.py prepare "$RUNNER_TEMP/verified.zip" "$RUNNER_TEMP/frozen"
+          cp "$RUNNER_TEMP/frozen/verification-metadata.xml" gradle/verification-metadata.xml
+          cp "$RUNNER_TEMP/frozen/app.gradle.lockfile" app/gradle.lockfile
+          cp "$RUNNER_TEMP/frozen/core.gradle.lockfile" core/gradle.lockfile
+      - name: Refresh only remaining scoped lock selections
+        run: |
+          set -euo pipefail
+          test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
+          export UPTIVUE_EVIDENCE_DIR="$RUNNER_TEMP/frozen"
+          ./gradlew --no-daemon --no-build-cache --no-configuration-cache --dependency-verification=strict --max-workers=2 --console=plain --info --write-locks -I scripts/complete_codeql_locks.init.gradle completeCandidateLocks
+      - name: Verify applicable graph without writing locks
+        run: |
+          set -euo pipefail
+          export UPTIVUE_EVIDENCE_DIR="$RUNNER_TEMP/frozen"
+          ./gradlew --no-daemon --no-build-cache --no-configuration-cache --dependency-verification=strict --max-workers=2 --console=plain -I scripts/collect_candidate_graph.init.gradle collectCandidateGraph
+          python3 scripts/freeze_codeql_inputs.py finish "$RUNNER_TEMP/frozen"
+      - name: Restore checkout
+        if: always()
+        run: |
+          git restore -- app/gradle.lockfile core/gradle.lockfile gradle/verification-metadata.xml
+          test -z "$(git status --porcelain -- app core gradle tools/static-analysis)"
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: codeql-frozen-evidence
+          path: ${{ runner.temp }}/frozen/
+          retention-days: 7
+          if-no-files-found: warn

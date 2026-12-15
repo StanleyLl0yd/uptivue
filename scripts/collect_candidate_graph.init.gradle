@@ -1,0 +1,67 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    def output = new File(System.getenv('UPTIVUE_EVIDENCE_DIR') ?: '')
+    if (!output.isDirectory()) throw new GradleException('Missing evidence directory')
+    root.tasks.register('collectCandidateGraph') {
+        doLast {
+            def report = [configurations: [:], excluded: [], failures: []]
+            def save = {
+                new File(output, 'resolved-graph.json').text = JsonOutput.prettyPrint(JsonOutput.toJson(report)) + '\n'
+            }
+            def record = { String key, configuration ->
+                try {
+                    if (configuration == null || !configuration.canBeResolved) {
+                        throw new GradleException('Required configuration unavailable')
+                    }
+                    def result = configuration.incoming.resolutionResult
+                    def edges = result.allDependencies.collect { dependency ->
+                        def edge = [from: dependency.from.id.displayName, requested: dependency.requested.displayName]
+                        if (dependency instanceof ResolvedDependencyResult) edge.selected = dependency.selected.id.displayName
+                        else edge.failure = dependency.failure.message
+                        edge
+                    }.sort { edge -> [edge.from, edge.requested, edge.selected ?: ''].join('|') }
+                    def coordinates = result.allComponents.collect { it.id }.findAll {
+                        it instanceof ModuleComponentIdentifier
+                    }.collect { [it.group, it.module, it.version] }.unique().sort { it.join(':') }
+                    report.configurations[key] = [edges: edges, coordinates: coordinates]
+                    if (edges.any { it.containsKey('failure') }) report.failures.add(key)
+                    println("GRAPH " + key + " coordinates=" + coordinates.size() + " edges=" + edges.size())
+                } catch (Exception failure) {
+                    report.configurations[key] = [failure: failure.message]
+                    report.failures.add(key)
+                }
+                save()
+            }
+            root.allprojects.sort { it.path }.each { project ->
+                record(project.path + ':buildscript:classpath', project.buildscript.configurations.findByName('classpath'))
+            }
+            def prior = new JsonSlurper().parse(new File(output, 'release-inputs.json'))
+            root.subprojects.sort { it.path }.each { project ->
+                def required = prior.findAll { it.project == project.path }.collect { it.configuration } as Set
+                if (project.name == 'app') required.addAll(['androidLintTool', 'composeMappingProducerClasspath'])
+                def names = new File(project.projectDir, 'gradle.lockfile').readLines().findAll {
+                    it && !it.startsWith('#')
+                }.collectMany { it.split('=', 2)[1].split(',').toList() }.findAll { it } as Set
+                names.addAll(required)
+                names.sort().each { name ->
+                    def configuration = project.configurations.findByName(name)
+                    def key = project.path + ':' + name
+                    if (name.toLowerCase(java.util.Locale.ROOT).contains('debug')) {
+                        report.excluded.add([configuration: key, reason: 'debug not built or accepted'])
+                    } else if (required.contains(name) || configuration?.canBeResolved) {
+                        record(key, configuration)
+                    } else {
+                        report.excluded.add([configuration: key, reason: 'not independently resolvable'])
+                    }
+                }
+            }
+            save()
+            if (!report.failures.isEmpty()) throw new GradleException('Incomplete candidate graph: ' + report.failures)
+        }
+    }
+}
