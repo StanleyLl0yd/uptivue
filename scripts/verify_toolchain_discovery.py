@@ -31,8 +31,13 @@ def rows(path):
 def main():
     directory = Path(sys.argv[1])
     baseline = {}
-    for path in (ROOT / "gradle/verification-metadata.xml",
-                 ROOT / "tools/static-analysis/gradle/verification-metadata.xml"):
+    paths = [ROOT / "gradle/verification-metadata.xml",
+             ROOT / "tools/static-analysis/gradle/verification-metadata.xml"]
+    if len(sys.argv) == 3:
+        paths.append(Path(sys.argv[2]))
+    elif len(sys.argv) != 2:
+        raise ValueError("Unexpected arguments")
+    for path in paths:
         for row in rows(path):
             key = (row["coordinate"], row["artifact"])
             prior = baseline.setdefault(key, row["expected"])

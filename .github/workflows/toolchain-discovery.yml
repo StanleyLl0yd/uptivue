@@ -1,8 +1,8 @@
-name: CodeQL-compatible toolchain discovery
+name: CodeQL-compatible detached inputs discovery
 
 on:
   push:
-    branches: [maintenance/m1-codeql-compatibility]
+    branches: [maintenance/m1-codeql-detached-inputs]
 
 permissions: {}
 
@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -20,6 +21,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Verify the exact prior discovery evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/StanleyLl0yd/uptivue/actions/artifacts/16921903028/zip > "$RUNNER_TEMP/first-discovery.zip"
+          python3 scripts/reuse_codeql_discovery.py "$RUNNER_TEMP/first-discovery.zip" "$RUNNER_TEMP/first-discovery"
       - name: Acquire and verify Gradle distribution before execution
         run: |
           set -euo pipefail
@@ -40,7 +48,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/discovery"
           cp tools/toolchain-discovery/gradle/verification-metadata.xml "$RUNNER_TEMP/discovery/verification-metadata.xml"
-          python3 scripts/verify_toolchain_discovery.py "$RUNNER_TEMP/discovery"
+          python3 scripts/verify_toolchain_discovery.py "$RUNNER_TEMP/discovery" "$RUNNER_TEMP/first-discovery/first-discovery.xml"
       - name: Ensure frozen app and static baselines are untouched
         if: always()
         run: |
@@ -49,7 +57,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: codeql-compatible-discovery-evidence
+          name: codeql-detached-inputs-evidence
           path: ${{ runner.temp }}/discovery/
           retention-days: 7
           if-no-files-found: warn
