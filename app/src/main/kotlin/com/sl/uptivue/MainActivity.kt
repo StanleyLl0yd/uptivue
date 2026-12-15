@@ -5,7 +5,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,8 +24,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -35,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,6 +47,7 @@ import com.sl.uptivue.ui.PowerDiagnosticsViewModel
 import com.sl.uptivue.ui.SettingsState
 import com.sl.uptivue.ui.WriteState
 import com.sl.uptivue.ui.callbackHistory
+import com.sl.uptivue.ui.currentColorScheme
 import com.sl.uptivue.ui.intensityTitle
 import com.sl.uptivue.ui.networkContracts
 import com.sl.uptivue.ui.networkDiagnostics
@@ -105,43 +102,6 @@ private fun ThemePreference.title(): Int =
         ThemePreference.LIGHT -> R.string.light_theme
         ThemePreference.DARK -> R.string.dark_theme
     }
-
-private const val LIGHT_PRIMARY = 0xFF2856B8
-private const val LIGHT_SECONDARY = 0xFF087F76
-private const val LIGHT_BACKGROUND = 0xFFF4F7FB
-private const val LIGHT_TEXT = 0xFF152337
-private const val LIGHT_MUTED = 0xFF52647A
-private const val DARK_PRIMARY = 0xFF8CACFF
-private const val DARK_ON_PRIMARY = 0xFF102349
-private const val DARK_SECONDARY = 0xFF5ED9BC
-private const val DARK_BACKGROUND = 0xFF101722
-private const val DARK_SURFACE = 0xFF1B2839
-private const val DARK_TEXT = 0xFFE5EDF8
-private const val DARK_MUTED = 0xFF94A3B8
-
-private val light =
-    lightColorScheme(
-        primary = Color(LIGHT_PRIMARY),
-        onPrimary = Color.White,
-        secondary = Color(LIGHT_SECONDARY),
-        background = Color(LIGHT_BACKGROUND),
-        surface = Color.White,
-        onSurface = Color(LIGHT_TEXT),
-        onBackground = Color(LIGHT_TEXT),
-        onSurfaceVariant = Color(LIGHT_MUTED),
-    )
-
-private val dark =
-    darkColorScheme(
-        primary = Color(DARK_PRIMARY),
-        onPrimary = Color(DARK_ON_PRIMARY),
-        secondary = Color(DARK_SECONDARY),
-        background = Color(DARK_BACKGROUND),
-        surface = Color(DARK_SURFACE),
-        onSurface = Color(DARK_TEXT),
-        onBackground = Color(DARK_TEXT),
-        onSurfaceVariant = Color(DARK_MUTED),
-    )
 
 @Suppress("FunctionNaming")
 @Composable
@@ -207,13 +167,6 @@ private fun Uptivue(
             }
         }
     }
-}
-
-@Composable
-private fun currentColorScheme(state: SettingsState): androidx.compose.material3.ColorScheme {
-    val theme = (state as? SettingsState.Ready)?.theme ?: ThemePreference.SYSTEM
-    val darkTheme = theme == ThemePreference.DARK || (theme == ThemePreference.SYSTEM && isSystemInDarkTheme())
-    return if (darkTheme) dark else light
 }
 
 @Suppress("FunctionNaming")
