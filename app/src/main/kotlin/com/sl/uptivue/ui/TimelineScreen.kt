@@ -2,12 +2,13 @@ package com.sl.uptivue.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +49,7 @@ sealed interface TimelineState {
 }
 
 @Suppress("FunctionNaming")
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TimelineScreen(
     model: EvidenceViewModel,
@@ -74,8 +76,8 @@ internal fun TimelineScreen(
             }
         }
         item("timeline-filter") {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(TimelineFilter.entries) { option ->
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TimelineFilter.entries.forEach { option ->
                     FilterChip(
                         selected = filter == option,
                         onClick = { filter = option },
