@@ -61,7 +61,7 @@ def run_smoke(serial, guard=preflight, emulator_factory=Emulator):
             ("SettingsStorageFailureTest", 1, 120),
             ("PowerSnapshotStorageTest", 3, 120),
             ("CallbackReceiptStorageTest", 4, 120),
-            ("TimelineStorageTest", 2, 120),
+            ("TimelineStorageTest", 3, 120),
         ]
         run_cases(emulator, cases)
         return 0

@@ -49,8 +49,8 @@ internal fun TimelineScreen(
     var filter by remember { mutableStateOf(TimelineFilter.ALL) }
     var attempt by remember { mutableStateOf(0) }
     val state by key(filter, attempt) {
-        remember(model, filter, attempt) { model.timeline(filter) }
-            .collectAsStateWithLifecycle(initialValue = TimelineState.Loading)
+        val rows = remember(model, filter, attempt) { model.timeline(filter) }
+        rows.collectAsStateWithLifecycle(initialValue = TimelineState.Loading)
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
@@ -111,17 +111,29 @@ private fun TimelineFilter.title(): Int =
 
 private fun TimelineRow.title(): Int =
     when (kind) {
-        "NETWORK" -> R.string.timeline_network
-        "POWER" -> R.string.timeline_power
-        "TEST" -> R.string.timeline_test
-        "CALLBACK" ->
+        "NETWORK" -> {
+            R.string.timeline_network
+        }
+
+        "POWER" -> {
+            R.string.timeline_power
+        }
+
+        "TEST" -> {
+            R.string.timeline_test
+        }
+
+        "CALLBACK" -> {
             when (outcome) {
                 "SELECTED_NOTIFICATION_POST" -> R.string.callback_notification
                 "OWN_SCHEDULED_WORK" -> R.string.callback_schedule
                 else -> R.string.timeline_callback
             }
+        }
 
-        else -> R.string.network_unknown
+        else -> {
+            R.string.network_unknown
+        }
     }
 
 @Suppress("FunctionNaming")

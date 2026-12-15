@@ -14,8 +14,12 @@ import com.sl.uptivue.data.network.AppendResult
 import com.sl.uptivue.data.network.AvailabilityContractRow
 import com.sl.uptivue.data.network.AvailabilityObservationRow
 import com.sl.uptivue.data.system.PowerSnapshotRow
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -120,6 +124,34 @@ class TimelineStorageTest {
                 database.powerSnapshots().deleteHistory()
                 database.tests().deleteTests()
                 assertTrue(timeline.rows("ALL").first().isEmpty())
+            } finally {
+                database.close()
+            }
+        }
+
+    @Test
+    fun activeProjectionInvalidatesAfterAppendAndDelete() =
+        runBlocking {
+            val database = Room.inMemoryDatabaseBuilder(context, EvidenceDatabase::class.java).build()
+            try {
+                val updates = Channel<List<String>>(Channel.CONFLATED)
+                val collector =
+                    launch {
+                        database.timeline().rows("CALLBACK").collect { rows ->
+                            updates.send(rows.map { it.evidenceId })
+                        }
+                    }
+                try {
+                    assertTrue(withTimeout(5_000) { updates.receive() }.isEmpty())
+                    val receipt = callback(100)
+                    assertEquals(ReceiptSave.SAVED, database.callbackReceipts().record(receipt))
+                    assertEquals(listOf(receipt.evidenceId), withTimeout(5_000) { updates.receive() })
+                    database.callbackReceipts().deleteHistory()
+                    assertTrue(withTimeout(5_000) { updates.receive() }.isEmpty())
+                } finally {
+                    collector.cancelAndJoin()
+                    updates.cancel()
+                }
             } finally {
                 database.close()
             }
