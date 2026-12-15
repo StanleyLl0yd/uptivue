@@ -22,22 +22,53 @@ def find_nodes(root, label):
             label in (node.get("text"), node.get("content-desc"))]
 
 
-def tap_bounds(root, label):
+def actionable_target(root, label):
     parents = {child: parent for parent in root.iter() for child in parent}
-    targets = set()
+    targets = {}
     for node in find_nodes(root, label):
         while node is not None and node.get("package") == APP:
             if (node.get("clickable") == "true" or node.get("checkable") == "true") and node.get("enabled") == "true":
                 bounds = BOUNDS.fullmatch(node.get("bounds", ""))
                 if bounds:
-                    x1, y1, x2, y2 = map(int, bounds.groups())
+                    rect = tuple(map(int, bounds.groups()))
+                    x1, y1, x2, y2 = rect
                     if x2 > x1 and y2 > y1:
-                        targets.add(((x1 + x2) // 2, (y1 + y2) // 2))
+                        targets[((x1 + x2) // 2, (y1 + y2) // 2)] = (node, rect)
                 break
             node = parents.get(node)
     if len(targets) > 1:
         raise ValueError(f"Ambiguous enabled control: {label}")
-    return next(iter(targets), None)
+    if not targets:
+        return None
+    center, (node, rect) = next(iter(targets.items()))
+    return center, scroll_clip(node, rect, parents)
+
+
+def scroll_clip(node, rect, parents):
+    # Accessibility bounds are clipped to the scroll viewport. Do not tap its edge.
+    _, top, _, bottom = rect
+    ancestor = parents.get(node)
+    while ancestor is not None and ancestor.get("package") == APP:
+        if ancestor.get("scrollable") == "true":
+            viewport = BOUNDS.fullmatch(ancestor.get("bounds", ""))
+            if viewport:
+                _, viewport_top, _, viewport_bottom = map(int, viewport.groups())
+                if top <= viewport_top and bottom < viewport_bottom:
+                    return -1
+                if bottom >= viewport_bottom and top > viewport_top:
+                    return 1
+                if top <= viewport_top and bottom >= viewport_bottom:
+                    return 0
+        ancestor = parents.get(ancestor)
+    return None
+
+
+def tap_bounds(root, label, clear_edges=False):
+    target = actionable_target(root, label)
+    if target is None:
+        return None
+    center, clipped = target
+    return None if clear_edges and clipped is not None else center
 
 
 def selected(root, label):
@@ -88,7 +119,7 @@ class Emulator:
                 if node.get("package") == APP:
                     print("Synthetic UI node:", {key: node.get(key) for key in (
                         "text", "content-desc", "class", "bounds", "clickable", "checkable",
-                        "checked", "selected", "enabled",
+                        "checked", "selected", "enabled", "scrollable",
                     )}, file=sys.stderr)
         raise ValueError(f"UI assertion timed out: {description}")
 
@@ -96,28 +127,37 @@ class Emulator:
         self.wait(lambda root: bool(find_nodes(root, label)), label)
 
     def tap(self, label):
-        x, y = self.wait(lambda root: tap_bounds(root, label), f"enabled control {label}")
+        x, y = self.wait(lambda root: tap_bounds(root, label, clear_edges=True), f"enabled control {label}")
         self.adb("shell", "input", "tap", str(x), str(y))
 
     def reveal(self, label, clickable=False, steps=7):
         for direction in (1, -1):
             for _ in range(steps):
                 root = self.snapshot()
-                result = tap_bounds(root, label) if clickable else bool(find_nodes(root, label))
+                result = tap_bounds(root, label, clear_edges=True) if clickable else bool(find_nodes(root, label))
                 if result:
                     return result
+                target = actionable_target(root, label) if clickable else None
+                clipped = target[1] if target else None
                 matches = re.findall(r"(\d+)x(\d+)", self.adb("shell", "wm", "size"))
                 if not matches:
                     raise ValueError("Cannot determine emulator display size")
                 width, height = map(int, matches[-1])
-                start, end = height * 3 // 4, height // 3
-                if direction < 0:
+                if clipped in (-1, 1):
+                    start, end = height * 3 // 5, height * 2 // 5
+                    swipe_direction = clipped
+                else:
+                    start, end = height * 3 // 4, height // 3
+                    swipe_direction = direction
+                if swipe_direction < 0:
                     start, end = end, start
-                self.adb("shell", "input", "swipe", str(width // 2), str(start),
-                         str(width // 2), str(end), "350")
+                self.adb("shell", "input", "swipe", str(width * 4 // 5), str(start),
+                         str(width * 4 // 5), str(end), "350")
                 time.sleep(0.5)
-        return self.wait(lambda root: tap_bounds(root, label) if clickable else bool(find_nodes(root, label)),
-                         f"visible {label}")
+        return self.wait(
+            lambda root: tap_bounds(root, label, clear_edges=True) if clickable else bool(find_nodes(root, label)),
+            f"visible {label}",
+        )
 
     def tap_revealed(self, label, steps=7):
         x, y = self.reveal(label, clickable=True, steps=steps)

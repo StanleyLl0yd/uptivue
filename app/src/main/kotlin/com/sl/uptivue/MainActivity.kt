@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -152,6 +153,7 @@ private fun Uptivue(
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.OVERVIEW) }
     var settings by rememberSaveable { mutableStateOf(false) }
+    var notificationSource by remember(destination, settings) { mutableStateOf("") }
     val settingsState by model.settingsState.collectAsStateWithLifecycle()
     val settingsSaving by model.settingsSaving.collectAsStateWithLifecycle()
     val settingsWriteFailed by model.settingsWriteFailed.collectAsStateWithLifecycle()
@@ -193,7 +195,9 @@ private fun Uptivue(
                     destinationItems(destination, history, write, model, NetworkScreen(networkState, network))
                     if (destination == Destination.DIAGNOSTICS) {
                         powerDiagnostics(powerState, power)
-                        notificationDiagnostics(callbackState, callbacks)
+                        notificationDiagnostics(callbackState, callbacks, notificationSource) {
+                            notificationSource = it
+                        }
                         scheduleDiagnostics(callbackState, callbacks)
                         resourceSessionItems(
                             networkState,

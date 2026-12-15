@@ -26,6 +26,8 @@ import com.sl.uptivue.data.notification.validNotificationSource
 internal fun LazyListScope.notificationDiagnostics(
     state: CallbackHistoryState,
     model: CallbackHistoryViewModel,
+    source: String,
+    updateSource: (String) -> Unit,
 ) {
     item("notification-diagnostics-description") {
         NetworkCard {
@@ -34,7 +36,7 @@ internal fun LazyListScope.notificationDiagnostics(
         }
     }
     item("notification-diagnostics") {
-        NotificationCard(state, model)
+        NotificationCard(state, model, source, updateSource)
     }
 }
 
@@ -43,12 +45,13 @@ internal fun LazyListScope.notificationDiagnostics(
 private fun NotificationCard(
     state: CallbackHistoryState,
     model: CallbackHistoryViewModel,
+    source: String,
+    updateSource: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val access by NotificationObservation.access.collectAsStateWithLifecycle()
     val check by NotificationObservation.check.collectAsStateWithLifecycle()
     val current = check
-    var source by remember { mutableStateOf("") }
     var settingsUnavailable by remember { mutableStateOf(false) }
     val valid = validNotificationSource(source)
     NetworkCard {
@@ -60,7 +63,7 @@ private fun NotificationCard(
         OutlinedButton(onClick = { NotificationObservation.refresh(context.applicationContext) }) {
             Text(stringResource(R.string.notification_refresh))
         }
-        NotificationSourceField(source, current, valid) { source = it }
+        NotificationSourceField(source, current, valid, updateSource)
         OutlinedButton(
             enabled = valid && access == ListenerAccess.CONNECTED && current !is NotificationCheck.Waiting,
             onClick = { NotificationObservation.start(context.applicationContext, source) },

@@ -56,6 +56,13 @@ def exercise(emulator, apk):
     try:
         emulator.adb("shell", "cmd", "notification", "allow_listener", LISTENER)
         reveal(CONNECTED)
+        reveal(SOURCE)
+        root = emulator.snapshot()
+        if not any(node.get("class") == "android.widget.EditText" and
+                   node.get("text") == SOURCE for node in root.iter("node")
+                   if node.get("package") == APP):
+            raise ValueError("Transient notification source lost after access change")
+        print("PASS: transient source retained across listener access and scrolling", flush=True)
         post(emulator, "uptivue-before-consent")
         reveal(IDLE)
         tap_revealed("Observe one post")
