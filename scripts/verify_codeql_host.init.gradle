@@ -1,0 +1,75 @@
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    root.tasks.register('verifyGuavaRootScope') {
+        doLast {
+            def output = new File(System.getenv('UPTIVUE_EVIDENCE_DIR') ?: '')
+            if (!output.isDirectory()) throw new GradleException('Missing evidence directory')
+            def report = [:]
+            def collect = { configuration ->
+                def result = configuration.incoming.resolutionResult
+                def unresolved = result.allDependencies.findAll { !(it instanceof ResolvedDependencyResult) }
+                if (!unresolved.isEmpty()) {
+                    unresolved.each { dependency ->
+                        println('Unresolved ' + dependency.requested.displayName + ': ' + dependency.failure.message)
+                        def cause = dependency.failure.cause
+                        while (cause != null) {
+                            println('  ' + cause.message)
+                            cause = cause.cause
+                        }
+                    }
+                    throw new GradleException('Unresolved configuration ' + configuration.name)
+                }
+                result.allComponents.collect { it.id }.findAll { it instanceof ModuleComponentIdentifier }
+                    .collect { [it.group, it.module, it.version] }.unique().sort { it.join(':') }
+            }
+            report.root = collect(root.buildscript.configurations.getByName('classpath'))
+            report.runtime = collect(root.project(':app').configurations.getByName('releaseRuntimeClasspath'))
+            report.lint = collect(root.project(':app').configurations.getByName('androidLintTool'))
+            report.processors = [:]
+            ['_agp_internal_release_kspClasspath', 'hiltAnnotationProcessorRelease', 'hiltAnnotationProcessorReleaseAndroidTest', 'hiltAnnotationProcessorReleaseUnitTest', 'kspReleaseKotlinProcessorClasspath'].each { name ->
+                def configuration = root.project(':app').configurations.getByName(name)
+                if (!configuration.canBeResolved) throw new GradleException('Processor scope not resolvable: ' + name)
+                def selected = collect(configuration)
+                def guava = selected.findAll { it[0] == 'com.google.guava' && it[1] == 'guava' }
+                if (guava != [['com.google.guava', 'guava', '33.8.0-jre']])
+                    throw new GradleException('Expected exact processor Guava selection in ' + name + ': ' + guava)
+                report.processors[name] = selected
+            }
+            new File(output, 'guava-root-graph.json').text = JsonOutput.prettyPrint(JsonOutput.toJson(report)) + '\n'
+            def guava = report.root.findAll { it[0] == 'com.google.guava' && it[1] == 'guava' }
+            if (guava != [['com.google.guava', 'guava', '33.8.0-jre']])
+                throw new GradleException('Expected exact root Guava selection, got ' + guava)
+            def lintGuava = report.lint.findAll { it[0] == 'com.google.guava' && it[1] == 'guava' }
+            if (lintGuava != [['com.google.guava', 'guava', '33.8.0-jre']])
+                throw new GradleException('Expected exact Lint Guava selection, got ' + lintGuava)
+            def host = [
+                'org.apache.commons:commons-lang3': '3.18.0',
+                'org.bouncycastle:bcpkix-jdk18on': '1.85',
+                'org.bouncycastle:bcprov-jdk18on': '1.85',
+                'org.bouncycastle:bcutil-jdk18on': '1.85',
+                'org.apache.httpcomponents:httpclient': '4.5.14',
+                'org.apache.httpcomponents:httpmime': '4.5.14'
+            ]
+            [report.root, report.lint].each { selected ->
+                host.each { module, version ->
+                    def matches = selected.findAll { it[0] + ':' + it[1] == module }
+                    if (matches.size() != 1 || matches[0][2] != version)
+                        throw new GradleException('Patched host selection differs: ' + module + ' ' + matches)
+                }
+            }
+            ['org.jdom:jdom2': '2.0.6.1', 'org.bitbucket.b_c:jose4j': '0.9.6'].each { module, version ->
+                def matches = report.root.findAll { it[0] + ':' + it[1] == module }
+                if (matches.size() != 1 || matches[0][2] != version)
+                    throw new GradleException('Patched root selection differs: ' + module + ' ' + matches)
+            }
+            def kotlin = report.root.findAll { it[0] == 'org.jetbrains.kotlin' && it[1] == 'kotlin-gradle-plugin' }
+            if (kotlin != [['org.jetbrains.kotlin', 'kotlin-gradle-plugin', '2.4.21']])
+                throw new GradleException('Unexpected Kotlin plugin selection: ' + kotlin)
+            println('Expected patched host versions, actual Kotlin2.4.21 and all five processor Guava scopes verified')
+        }
+    }
+}
