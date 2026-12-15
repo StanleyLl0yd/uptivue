@@ -27,6 +27,12 @@ internal fun LazyListScope.notificationDiagnostics(
     state: CallbackHistoryState,
     model: CallbackHistoryViewModel,
 ) {
+    item("notification-diagnostics-description") {
+        NetworkCard {
+            Text(stringResource(R.string.notification_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.notification_limit))
+        }
+    }
     item("notification-diagnostics") {
         NotificationCard(state, model)
     }
@@ -46,8 +52,6 @@ private fun NotificationCard(
     var settingsUnavailable by remember { mutableStateOf(false) }
     val valid = validNotificationSource(source)
     NetworkCard {
-        Text(stringResource(R.string.notification_title), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.notification_limit))
         Text(stringResource(access.title()))
         OutlinedButton(onClick = { settingsUnavailable = !openNotificationSettings(context) }) {
             Text(stringResource(R.string.notification_settings))

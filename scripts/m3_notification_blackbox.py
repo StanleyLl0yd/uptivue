@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise consent and one matching notification callback on a guarded CI emulator."""
 import argparse
+from functools import partial
 import os
 from pathlib import Path
 import subprocess
@@ -25,63 +26,76 @@ def post(emulator, tag):
 
 
 def exercise(emulator, apk):
+    # Diagnostics can span several viewports; reacquire controls after IME and state changes.
+    reveal = partial(emulator.reveal, steps=20)
+    tap_revealed = partial(emulator.tap_revealed, steps=20)
     emulator.adb("install", "-r", str(apk), timeout=90)
     emulator.adb("shell", "cmd", "notification", "disallow_listener", LISTENER)
     if emulator.adb("shell", "pm", "clear", APP).strip() != "Success":
         raise ValueError("Unable to initialize clean fixture")
     emulator.launch()
     emulator.tap("Diagnostics")
-    emulator.reveal(DENIED)
-    emulator.reveal(IDLE)
-    emulator.tap_revealed("Source package ID")
+    reveal(DENIED)
+    reveal(IDLE)
+    tap_revealed("Source package ID")
     emulator.adb("shell", "input", "text", SOURCE)
+    emulator.wait(
+        lambda root: any(node.get("class") == "android.widget.EditText" and
+                         node.get("text") == SOURCE for node in root.iter("node")
+                         if node.get("package") == APP),
+        "typed synthetic notification source",
+    )
     emulator.adb("shell", "input", "keyevent", "4")
-    emulator.reveal("Observe one post")
-    if tap_bounds(emulator.snapshot(), "Observe one post") is not None:
+    reveal("Observe one post")
+    root = emulator.snapshot()
+    if not find_nodes(root, "Observe one post"):
+        raise ValueError("Denied-access start control no longer visible")
+    if tap_bounds(root, "Observe one post") is not None:
         raise ValueError("Denied access exposes an enabled start action")
+    print("PASS: typed synthetic source; denied access leaves start disabled", flush=True)
     try:
         emulator.adb("shell", "cmd", "notification", "allow_listener", LISTENER)
-        emulator.reveal(CONNECTED)
+        reveal(CONNECTED)
         post(emulator, "uptivue-before-consent")
-        emulator.reveal(IDLE)
-        emulator.tap_revealed("Observe one post")
-        emulator.reveal(WAITING)
+        reveal(IDLE)
+        tap_revealed("Observe one post")
+        reveal(WAITING)
         post(emulator, "uptivue-matching-callback")
-        emulator.reveal(OBSERVED)
-        emulator.tap_revealed("Save callback evidence")
-        emulator.reveal("Callback evidence saved.")
+        reveal(OBSERVED)
+        tap_revealed("Save callback evidence")
+        reveal("Callback evidence saved.")
         if tap_bounds(emulator.snapshot(), "Callback evidence saved.") is not None:
             raise ValueError("Already retained callback exposes another save action")
-        emulator.tap_revealed("Clear observation")
-        emulator.reveal(IDLE)
-        emulator.tap_revealed("Observe one post")
-        emulator.reveal(WAITING)
+        tap_revealed("Clear observation")
+        reveal(IDLE)
+        tap_revealed("Observe one post")
+        reveal(WAITING)
         emulator.adb("shell", "cmd", "notification", "disallow_listener", LISTENER)
-        emulator.tap_revealed("Refresh access status")
-        emulator.reveal(DENIED)
-        emulator.reveal(INTERRUPTED)
+        tap_revealed("Refresh access status")
+        reveal(DENIED)
+        reveal(INTERRUPTED)
         post(emulator, "uptivue-after-revocation")
-        emulator.reveal(INTERRUPTED)
+        reveal(INTERRUPTED)
         if find_nodes(emulator.snapshot(), OBSERVED):
             raise ValueError("Unexpected observation after revocation")
         print("PASS: denied access, idle before explicit start, matching callback, clear and revoked access")
         emulator.stop()
         emulator.launch()
         emulator.tap("History")
-        emulator.tap_revealed("Load saved callbacks")
-        emulator.reveal("Saved callbacks: 1")
-        emulator.reveal("Matching notification callback (package not retained)")
+        tap_revealed("Load saved callbacks")
+        reveal("Saved callbacks: 1")
+        reveal("Matching notification callback (package not retained)")
         if find_nodes(emulator.snapshot(), SOURCE):
             raise ValueError("Selected notification package unexpectedly present in retained history")
-        emulator.tap_revealed("Delete saved callbacks")
+        tap_revealed("Delete saved callbacks")
         emulator.expect("Delete all saved callback evidence? This does not delete network or power history.")
         emulator.tap("Delete")
-        emulator.reveal("Saved callbacks: 0")
+        reveal("Saved callbacks: 0")
         emulator.stop()
         emulator.launch()
         emulator.tap("History")
-        emulator.tap_revealed("Load saved callbacks")
-        emulator.reveal("Saved callbacks: 0")
+        tap_revealed("Load saved callbacks")
+        reveal("Saved callbacks: 0")
         print("PASS: explicitly saved redacted notification callback retained after restart and deleted")
     finally:
         emulator.adb("shell", "cmd", "notification", "disallow_listener", LISTENER)
