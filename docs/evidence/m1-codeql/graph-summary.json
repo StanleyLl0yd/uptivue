@@ -1,0 +1,105 @@
+{
+  "resolved_scopes": 75,
+  "excluded": [
+    {
+      "configuration": ":app:_internal-unified-test-platform-android-device-provider-ddmlib",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:_internal-unified-test-platform-android-driver-instrumentation",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:_internal-unified-test-platform-android-test-plugin",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:_internal-unified-test-platform-android-test-plugin-host-additional-test-output",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:_internal-unified-test-platform-android-test-plugin-host-apk-installer",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:_internal-unified-test-platform-android-test-plugin-host-coverage",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:_internal-unified-test-platform-android-test-plugin-host-device-info",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:_internal-unified-test-platform-android-test-plugin-host-emulator-control",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:_internal-unified-test-platform-android-test-plugin-host-logcat",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:_internal-unified-test-platform-android-test-plugin-result-listener-gradle",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:_internal-unified-test-platform-core",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:_internal-unified-test-platform-gradle-work-action",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:_internal-unified-test-platform-launcher",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:androidApis",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:androidJacocoAnt",
+      "reason": "not independently resolvable"
+    },
+    {
+      "configuration": ":app:androidTestDebugProtobuf",
+      "reason": "debug not built or accepted"
+    },
+    {
+      "configuration": ":app:debugProtobuf",
+      "reason": "debug not built or accepted"
+    },
+    {
+      "configuration": ":app:testDebugProtobuf",
+      "reason": "debug not built or accepted"
+    },
+    {
+      "configuration": ":app:testFixturesDebugProtobuf",
+      "reason": "debug not built or accepted"
+    }
+  ],
+  "failures": [],
+  "scope_completion": [
+    {
+      "configuration": "composeMappingProducerClasspath",
+      "artifacts": 5,
+      "failures": []
+    },
+    {
+      "configuration": "kotlinAbiValidationCompatClasspath",
+      "artifacts": 14,
+      "failures": []
+    },
+    {
+      "configuration": "kotlin-extension",
+      "artifacts": 1,
+      "failures": []
+    }
+  ],
+  "app_refreshed_scopes": [
+    "composeMappingProducerClasspath",
+    "kotlin-extension",
+    "kotlinAbiValidationCompatClasspath"
+  ],
+  "selected_coordinates": 333
+}

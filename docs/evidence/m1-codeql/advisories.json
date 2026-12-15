@@ -1,0 +1,594 @@
+{
+  "generated": "2026-12-15T19:48:33.497863+00:00",
+  "inventory_count": 73,
+  "queried": [
+    {
+      "coordinate": [
+        "androidx.databinding",
+        "databinding-common",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "androidx.databinding",
+        "databinding-compiler-common",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android",
+        "signflinger",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android",
+        "zipflinger",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.application",
+        "com.android.application.gradle.plugin",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.databinding",
+        "baseLibrary",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools",
+        "annotations",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools",
+        "common",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools",
+        "dvlib",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools",
+        "play-sdk-proto",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools",
+        "repository",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools",
+        "sdk-common",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools",
+        "sdklib",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.analytics-library",
+        "crash",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.analytics-library",
+        "protos",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.analytics-library",
+        "shared",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.analytics-library",
+        "tracker",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.build",
+        "aapt2",
+        "9.3.1-15703166"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.build",
+        "aapt2-proto",
+        "9.3.1-15703166"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.build",
+        "aaptcompiler",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.build",
+        "apksig",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.build",
+        "apkzlib",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.build",
+        "builder",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.build",
+        "builder-model",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.build",
+        "builder-test-api",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.build",
+        "gradle",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.build",
+        "gradle-api",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.build",
+        "gradle-common-api",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.build",
+        "gradle-settings-api",
+        "9.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.build",
+        "manifest-merger",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.ddms",
+        "ddmlib",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.external.com-intellij",
+        "intellij-core",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.external.com-intellij",
+        "kotlin-compiler",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.external.org-jetbrains",
+        "uast",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.layoutlib",
+        "layoutlib-api",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.lint",
+        "lint",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.lint",
+        "lint-api",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.lint",
+        "lint-checks",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.lint",
+        "lint-gradle",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.lint",
+        "lint-model",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.lint",
+        "lint-typedef-remover",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "com.android.tools.utp",
+        "gradle-work-action-api",
+        "32.3.1"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "compose-compiler-gradle-plugin",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "compose-group-mapping",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "fus-statistics-gradle-plugin",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-build-statistics",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-build-tools-api",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-build-tools-compat",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-build-tools-cri-impl",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-build-tools-impl",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-compiler-embeddable",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-compiler-runner",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-compose-compiler-plugin-embeddable",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-daemon-client",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-daemon-embeddable",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-gradle-plugin",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-gradle-plugin-annotations",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-gradle-plugin-api",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-gradle-plugin-idea",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-gradle-plugin-idea-proto",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-gradle-plugins-bom",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-klib-commonizer-api",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-klib-commonizer-embeddable",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-native-utils",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-script-runtime",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-scripting-common",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-scripting-compiler-embeddable",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-scripting-compiler-impl-embeddable",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-scripting-jvm",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-tooling-core",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-util-io",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-util-klib",
+        "2.4.21"
+      ],
+      "matches": []
+    },
+    {
+      "coordinate": [
+        "org.jetbrains.kotlin",
+        "kotlin-util-klib-metadata",
+        "2.4.21"
+      ],
+      "matches": []
+    }
+  ],
+  "unresolved": [],
+  "advisory_details": {},
+  "unresolved_details": [],
+  "scope": "Version matches only; reachability and risk disposition require review."
+}
