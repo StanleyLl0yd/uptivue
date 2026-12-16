@@ -23,9 +23,12 @@ data class PeriodicEventSchedule(
         if (ordinal > (Long.MAX_VALUE - firstOpening) / periodMillis) return null
         val opening = firstOpening + ordinal * periodMillis
         val remaining = Long.MAX_VALUE - opening
-        if (deadlineOffset > remaining || graceMillis > remaining - deadlineOffset) return null
-        val deadline = opening + deadlineOffset
-        return EventWindow(scope, opening, deadline, deadline + graceMillis)
+        return if (deadlineOffset > remaining || graceMillis > remaining - deadlineOffset) {
+            null
+        } else {
+            val deadline = opening + deadlineOffset
+            EventWindow(scope, opening, deadline, deadline + graceMillis)
+        }
     }
 
     fun currentOrdinal(moment: EvaluationMoment): Long? =
