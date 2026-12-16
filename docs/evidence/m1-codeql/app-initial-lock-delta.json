@@ -1,0 +1,211 @@
+{
+  "androidLintTool": {
+    "removed": [
+      "com.android.tools.analytics-library:protos:32.4.1",
+      "com.android.tools.analytics-library:shared:32.4.1",
+      "com.android.tools.analytics-library:tracker:32.4.1",
+      "com.android.tools.build:aapt2-proto:9.4.1-15978811",
+      "com.android.tools.build:builder-model:9.4.1",
+      "com.android.tools.build:manifest-merger:32.4.1",
+      "com.android.tools.ddms:ddmlib:32.4.1",
+      "com.android.tools.external.com-intellij:intellij-core:32.4.1",
+      "com.android.tools.external.com-intellij:kotlin-compiler:32.4.1",
+      "com.android.tools.external.org-jetbrains:uast:32.4.1",
+      "com.android.tools.layoutlib:layoutlib-api:32.4.1",
+      "com.android.tools.lint:lint-api:32.4.1",
+      "com.android.tools.lint:lint-checks:32.4.1",
+      "com.android.tools.lint:lint-gradle:32.4.1",
+      "com.android.tools.lint:lint-model:32.4.1",
+      "com.android.tools.lint:lint-typedef-remover:32.4.1",
+      "com.android.tools.lint:lint:32.4.1",
+      "com.android.tools:annotations:32.4.1",
+      "com.android.tools:common:32.4.1",
+      "com.android.tools:dvlib:32.4.1",
+      "com.android.tools:play-sdk-proto:32.4.1",
+      "com.android.tools:repository:32.4.1",
+      "com.android.tools:sdk-common:32.4.1",
+      "com.android.tools:sdklib:32.4.1",
+      "org.apache.groovy:groovy-bom:4.0.29",
+      "org.apache.groovy:groovy:4.0.29"
+    ],
+    "added": [
+      "com.android.tools.analytics-library:protos:32.3.1",
+      "com.android.tools.analytics-library:shared:32.3.1",
+      "com.android.tools.analytics-library:tracker:32.3.1",
+      "com.android.tools.build:aapt2-proto:9.3.1-15703166",
+      "com.android.tools.build:builder-model:9.3.1",
+      "com.android.tools.build:manifest-merger:32.3.1",
+      "com.android.tools.ddms:ddmlib:32.3.1",
+      "com.android.tools.external.com-intellij:intellij-core:32.3.1",
+      "com.android.tools.external.com-intellij:kotlin-compiler:32.3.1",
+      "com.android.tools.external.org-jetbrains:uast:32.3.1",
+      "com.android.tools.layoutlib:layoutlib-api:32.3.1",
+      "com.android.tools.lint:lint-api:32.3.1",
+      "com.android.tools.lint:lint-checks:32.3.1",
+      "com.android.tools.lint:lint-gradle:32.3.1",
+      "com.android.tools.lint:lint-model:32.3.1",
+      "com.android.tools.lint:lint-typedef-remover:32.3.1",
+      "com.android.tools.lint:lint:32.3.1",
+      "com.android.tools:annotations:32.3.1",
+      "com.android.tools:common:32.3.1",
+      "com.android.tools:dvlib:32.3.1",
+      "com.android.tools:play-sdk-proto:32.3.1",
+      "com.android.tools:repository:32.3.1",
+      "com.android.tools:sdk-common:32.3.1",
+      "com.android.tools:sdklib:32.3.1",
+      "org.codehaus.groovy:groovy:3.0.22"
+    ]
+  },
+  "kotlinBuildToolsApiClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-build-tools-api:2.5.0",
+      "org.jetbrains.kotlin:kotlin-build-tools-compat:2.5.0",
+      "org.jetbrains.kotlin:kotlin-build-tools-cri-impl:2.5.0",
+      "org.jetbrains.kotlin:kotlin-build-tools-impl:2.5.0",
+      "org.jetbrains.kotlin:kotlin-compiler-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-compiler-runner:2.5.0",
+      "org.jetbrains.kotlin:kotlin-daemon-client:2.5.0",
+      "org.jetbrains.kotlin:kotlin-daemon-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0",
+      "org.jetbrains.kotlin:kotlin-tooling-core:2.5.0",
+      "org.jetbrains.kotlin:typescript-export-standalone-embeddable:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-build-tools-api:2.4.21",
+      "org.jetbrains.kotlin:kotlin-build-tools-compat:2.4.21",
+      "org.jetbrains.kotlin:kotlin-build-tools-cri-impl:2.4.21",
+      "org.jetbrains.kotlin:kotlin-build-tools-impl:2.4.21",
+      "org.jetbrains.kotlin:kotlin-compiler-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-compiler-runner:2.4.21",
+      "org.jetbrains.kotlin:kotlin-daemon-client:2.4.21",
+      "org.jetbrains.kotlin:kotlin-daemon-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-script-runtime:2.4.21",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21",
+      "org.jetbrains.kotlin:kotlin-tooling-core:2.4.21"
+    ]
+  },
+  "kotlinCompilerClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-build-tools-api:2.5.0",
+      "org.jetbrains.kotlin:kotlin-build-tools-compat:2.5.0",
+      "org.jetbrains.kotlin:kotlin-build-tools-cri-impl:2.5.0",
+      "org.jetbrains.kotlin:kotlin-build-tools-impl:2.5.0",
+      "org.jetbrains.kotlin:kotlin-compiler-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-compiler-runner:2.5.0",
+      "org.jetbrains.kotlin:kotlin-daemon-client:2.5.0",
+      "org.jetbrains.kotlin:kotlin-daemon-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0",
+      "org.jetbrains.kotlin:kotlin-tooling-core:2.5.0",
+      "org.jetbrains.kotlin:typescript-export-standalone-embeddable:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-build-tools-api:2.4.21",
+      "org.jetbrains.kotlin:kotlin-build-tools-compat:2.4.21",
+      "org.jetbrains.kotlin:kotlin-build-tools-cri-impl:2.4.21",
+      "org.jetbrains.kotlin:kotlin-build-tools-impl:2.4.21",
+      "org.jetbrains.kotlin:kotlin-compiler-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-compiler-runner:2.4.21",
+      "org.jetbrains.kotlin:kotlin-daemon-client:2.4.21",
+      "org.jetbrains.kotlin:kotlin-daemon-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-script-runtime:2.4.21",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21",
+      "org.jetbrains.kotlin:kotlin-tooling-core:2.4.21"
+    ]
+  },
+  "kotlinCompilerPluginClasspathRelease": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.4.21"
+    ]
+  },
+  "kotlinCompilerPluginClasspathReleaseAndroidTest": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.4.21"
+    ]
+  },
+  "kotlinCompilerPluginClasspathReleaseUnitTest": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.4.21"
+    ]
+  },
+  "releaseAndroidTestCompileClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  },
+  "releaseAndroidTestLintChecksClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  },
+  "releaseAndroidTestRuntimeClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  },
+  "releaseCompileClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  },
+  "releaseLintChecksClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  },
+  "releaseRuntimeClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  },
+  "releaseUnitTestCompileClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  },
+  "releaseUnitTestLintChecksClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  },
+  "releaseUnitTestRuntimeClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  }
+}

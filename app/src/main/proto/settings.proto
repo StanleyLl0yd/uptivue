@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package uptivue.settings;
+
+option java_package = "com.sl.uptivue.settings";
+option java_multiple_files = true;
+
+message AppSettings {
+  enum Theme {
+    SYSTEM = 0;
+    LIGHT = 1;
+    DARK = 2;
+  }
+  Theme theme = 1;
+}

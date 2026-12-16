@@ -1,0 +1,48 @@
+name: Isolated release signing
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  isolated-signing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb
+        with:
+          validate-wrappers: true
+          cache-provider: basic
+          cache-read-only: true
+      - name: Verify wrapper checksum
+        run: echo "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+      - name: Test release tooling
+        run: python3 -m unittest discover -s scripts/tests -v
+      - name: Install stable platform
+        run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Build unsigned release without any signing inputs
+        run: |
+          set -euo pipefail
+          test -z "${UPTIVUE_CI_KEYSTORE:-}${UPTIVUE_RELEASE_SIGNING_PROPERTIES:-}"
+          ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' --no-build-cache --no-configuration-cache --dependency-verification=strict :core:test :app:testReleaseUnitTest :app:lintRelease :app:bundleRelease :app:assembleRelease
+          test -z "$(git status --porcelain -- app/schemas app/gradle.lockfile core/gradle.lockfile gradle/verification-metadata.xml)"
+      - name: Verify signing-only path using fresh disposable key
+        run: python3 scripts/ci_verify_isolated_signing.py

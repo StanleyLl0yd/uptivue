@@ -1,15 +1,15 @@
 # Roadmap
 
-Approved development strategy: Product-First, Expectation-Driven, Evidence-Based, Resource-Efficient, Security-by-Design, Autonomous, Release-Oriented Development.
+Approved development strategy: Product-First, Expectation-Driven, Evidence-Based, Resource-Efficient, Risk-Based Security, Autonomous, Release-Oriented Development.
 
-Current milestone: **M0 — Product Definition (in progress)**. The roadmap is the delivery sequence for the complete approved scope in FEATURES.md and USER_SCENARIOS.md. All implementation milestones are pending. This document does not itself authorize implementation, release publication or payment activation.
+Current milestone: **M1 — Engineering Foundation (in progress)**. The roadmap is the delivery sequence for the complete approved scope in FEATURES.md and USER_SCENARIOS.md. M1 engineering foundation integration is active; M2/M3 implementation and technical validation proceed in parallel. M1–M8 implementation is owner-authorized; milestone completion still requires applicable exit evidence. This document does not itself authorize implementation, release publication or payment activation.
 
 ## Milestone overview
 
 | Milestone | Target | Indicative version | Status |
 | --- | --- | --- | --- |
-| M0 | Product Definition | — | Active |
-| M1 | Engineering Foundation | 0.1.0 | Pending |
+| M0 | Product Definition | — | Complete |
+| M1 | Engineering Foundation | 0.1.0 | Active |
 | M2 | First Usable Product | 0.2.0 | Pending |
 | M3 | Core Reliability Platform | 0.3.0 | Pending |
 | M4 | Intelligent Diagnostics | 0.4.0 | Pending |
@@ -28,9 +28,9 @@ Approved application identity: application ID and namespace com.sl.uptivue (ADR-
 
 Approved signing strategy: Unified Signing Identity using the owner's existing release key, subject to verifying its suitability and actual signing identity in each channel (ADR-0007). Release-only delivery: no debug application packages; use the Password Generator signing-workflow pattern with project-specific verification (ADR-0007). No new main key required merely for Uptivue. Configure protected signing before first owner-device build; store setup remains pending channel preparation.
 
-Remaining: explicit implementation authorization. Final positioning as needed is not a bootstrap blocker. Pricing, numerical limits, payment eligibility, contribution terms and user-facing legal terms are not prerequisites for starting implementation; resolve them before the applicable feature activation or distribution. Verify actual stable toolchain and device access at M1. Prepare protected release signing early enough for the first owner-device installation; continue independent work if credentials are not yet provisioned. Production brand assets require implementation and validation within the approved identity.
+Owner authorized implementation of M1–M8 on 2026-12-09. Remaining non-bootstrap decisions: Final positioning as needed is not a bootstrap blocker. Pricing, numerical limits, payment eligibility, contribution terms and user-facing legal terms are not prerequisites for starting implementation; resolve them before the applicable feature activation or distribution. Verify actual stable toolchain and device access at M1. Prepare protected release signing early enough for the first owner-device installation; continue independent work if credentials are not yet provisioned. Production brand assets require implementation and validation within the approved identity.
 
-Exit: remaining mandatory bootstrap decisions accepted; implementation authorized. Do not equate approval of planning with permission to implement or release.
+Exit met: mandatory bootstrap decisions accepted; implementation authorized on 2026-12-09. Do not equate approval of planning with permission to implement or release.
 
 ## M1 — Engineering Foundation
 
@@ -38,7 +38,7 @@ Exit: remaining mandatory bootstrap decisions accepted; implementation authorize
 - Bootstrap a minimal installable app with applicationId and namespace com.sl.uptivue using the approved Kotlin-first stack, Compose/Material 3, Hilt/KSP, Room, Proto DataStore and independent analytical core; choose practical module boundaries.
 - Establish design tokens, light/dark/system themes, five-destination navigation, natural EN/RU localization, canonical U-Signal adaptive/themed icon; no fake diagnostic data presented as real.
 - Implement minimal typed local evidence persistence, provenance, coverage representation and basic history display. Test schema/migration and failure behavior.
-- Establish reproducible build controls, dependency verification, pinned actions, CI tests and static analysis on GitHub Actions; configure required checks after successful runs. Preserve least privilege, protected integration and independent security review.
+- Establish reproducible build controls, dependency verification, pinned actions, CI tests and static analysis on GitHub Actions; configure required checks after successful runs. Preserve least privilege, protected integration and proportionate risk-based review under ADR-0008, with mandatory separate review for material security changes.
 
 Exit: reproducible build path established; app builds, installs, launches and stores/displays clearly labeled test observations using release configuration; actual owner-device acceptance requires the permanent signing identity; relevant tests pass; actual protected PR/CI integration verified. Record environment and evidence. No claim of full diagnostic readiness.
 
@@ -49,6 +49,10 @@ Deliver a thin end-to-end network-reliability workflow before widening architect
 Use a controlled endpoint/test environment with known success, failure and missing coverage; distinguish no connection, unsupported or unobserved checks, endpoint failure and recovery. No arbitrary app-traffic claim or automatic VPN bypass.
 
 Exit: user independently configures an expectation, observes a real controlled failure, inspects supporting evidence and verifies recovery. Test negative and unknown cases; persist results, explain limitations and verify on appropriate actual device(s). Start applicable stability/resource evidence as soon as the workflow is stable.
+
+## Engineering workstream — Toolchain & Dependency Modernization
+
+Owner requested 2026-12-13. Prepare isolated migration in parallel with M1/M2; prioritize a verified upgrade that resolves M1 supply-chain blockers where feasible. Complete accepted modernization before M3, without bypassing M1/M2 gates or restarting validated functionality. Select latest mutually compatible stable AGP, Gradle, Kotlin/Compose compiler, KSP2, Hilt, AndroidX, networking, data, testing and CI tooling; validate dependency provenance, actual advisory exposure, full integration, signing and rollback. See [migration plan](docs/toolchain-modernization.md). This is an engineering workstream, not an additional product milestone or authorization to release.
 
 ## M3 — Core Reliability Platform
 
@@ -90,7 +94,7 @@ Close approved scope and release blockers. Apply TESTING.md, PERFORMANCE.md, COM
 - Compatibility: emulator and physical evidence for APIs 33–37; risk-oriented OEM matrix, ARM64/x86-64, 4 KB/16 KB compatibility including transitive native libraries and AAB-derived APKs; GMS independence.
 - Physical performance and energy: defined representative workloads, baseline/control, measured variability and applicable resource budgets.
 - Stability: 1h/24h/72h/7d/30d evidence; 30-day stability evidence mandatory before first stable release. Begin long-running testing as early as useful in M2–M6; reuse only demonstrably applicable evidence for the actual candidate, retest affected behavior after changes.
-- Full repository-wide audit and full security audit; privacy, dependencies/licenses, performance/architecture and release audits as required. Remediate all blockers; independent security review for security-affecting changes; no self-approval.
+- Full repository-wide audit and full security audit; privacy, dependencies/licenses, performance/architecture and release audits as required. Remediate all blockers; Risk-based security review (ADR-0008); mandatory separate independent review for material threat-model changes, critical security mechanisms, production signing boundaries and first stable acceptance; no self-approval where independence is required. Full audits remain repository-wide.
 - Production branding, UX, accessibility, localized texts, privacy disclosures, user terms, signing identity, store materials and compliant distribution. Signed AAB primary, APK secondary; mapping, SHA-256, SBOM, attestations/provenance, signature and certificate verification.
 
 Exit: all mandatory applicable gates satisfied with commit/artifact-linked evidence, findings closed and protected integration/post-merge verification complete. Actual physical-device, independent review, signing and store-access blockers cannot be replaced with emulation or assertions. Candidate status is not authorization to publish.

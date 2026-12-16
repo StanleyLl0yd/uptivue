@@ -15,7 +15,7 @@ Status: accepted by owner through sequential decisions, recorded 2026-12-09.
 11. Hybrid Deterministic & Statistical Analytical Engine + Personal Adaptive Baselines + Declarative Reliability Contracts + Evidence-Based Correlation + Context-Aware Anomaly Detection + Explainable Diagnostics + False Positive Control.
 12. Resource-Efficiency by Design + Adaptive Resource Governor + Performance Budgeting + Measurement-Driven Optimization + Performance Regression Testing.
 13. Modern Android First + Stable-First Toolchain + Dependency Minimalism + Reproducible Build Strategy + AAB-First Distribution + 16 KB Compatibility. API 37 target/compile, JDK 21 LTS, ARM64 mandatory, x86-64 support; RuStore first, Google Play second, GitHub Releases additional.
-14. Secure-by-Design CI/CD + Software Supply Chain Security + Protected Integration + Automated Quality Gates + Independent Security Review + Full Repository Audits + Evidence-Based Release Engineering.
+14. Secure-by-Design CI/CD + Software Supply Chain Security + Protected Integration + Automated Quality Gates + Risk-Based Security Review (mandatory independent assurance per ADR-0008) + Full Repository Audits + Evidence-Based Release Engineering.
 15. Evidence-Driven Testing + Ground-Truth Validation + Real-Device Verification + Fault-Injection Testing + Long-Running Stability Testing + Diagnostic Accuracy & Coverage Verification + Mandatory Release Acceptance Gates.
 16. Product name Uptivue; existing repository renamed preserving identity.
 

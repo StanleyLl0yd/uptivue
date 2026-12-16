@@ -1,0 +1,3 @@
+# Guava Lint compatibility experiment
+
+Base `f0a4f3ab32cd349f926e0c8b8bd0dc769f7f275d`: strict root build and unchanged runtime verified in run 49252020137. Candidate lock changes only `androidLintTool` using the already verified 33.8.0-jre host graph delta; no new hashes, global constraints, app runtime or UTP changes. Candidate delta is a hypothesis, not a resolved graph. Strict actual Lint resolution and `:app:lintRelease` must pass; compare actual root/runtime and Lint graphs to the pinned prior graph. No supported-stack approval, risk acceptance or integration authorized by this experiment.

@@ -1,0 +1,111 @@
+name: Android CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: android-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb
+        with:
+          validate-wrappers: true
+          cache-provider: basic
+          cache-read-only: true
+      - name: Verify wrapper checksum
+        run: echo "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+      - name: Test release tooling
+        run: python3 -m unittest discover -s scripts/tests -v
+      - name: Install stable platform
+        run: sdkmanager --channel=0 "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Create disposable CI key
+        run: |
+          set -euo pipefail
+          umask 077
+          keytool -genkeypair -keystore "$RUNNER_TEMP/ci-only.p12" -storetype PKCS12 -storepass ci-only -keypass ci-only -alias ci -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Uptivue CI only"
+          echo "UPTIVUE_CI_KEYSTORE=$RUNNER_TEMP/ci-only.p12" >> "$GITHUB_ENV"
+      - name: Release configuration tests and packaging
+        run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' --dependency-verification=strict :core:test :app:testReleaseUnitTest :app:lintRelease :app:bundleRelease :app:assembleRelease :app:assembleReleaseAndroidTest --stacktrace
+      - name: Ensure tracked schema and dependency baseline remain unchanged
+        run: |
+          test -z "$(git status --porcelain -- app/schemas app/gradle.lockfile core/gradle.lockfile gradle/verification-metadata.xml)"
+      - name: Inspect CI-only release package
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          apk=app/build/outputs/apk/release/app-release.apk
+          expected="$(keytool -exportcert -keystore "$UPTIVUE_CI_KEYSTORE" -alias ci -storepass ci-only | sha256sum | cut -d' ' -f1)"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee "$RUNNER_TEMP/apk-signature.txt"
+          python3 scripts/verify_apk_signer.py "$RUNNER_TEMP/apk-signature.txt" "$expected"
+          "$tools/zipalign" -c -P 16 -v 4 "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='com.sl.uptivue' versionCode='1' versionName='0.1.0'" "$RUNNER_TEMP/badging.txt"
+          grep -F "sdkVersion:'33'" "$RUNNER_TEMP/badging.txt"
+          grep -F "targetSdkVersion:'37'" "$RUNNER_TEMP/badging.txt"
+          if grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"; then exit 1; fi
+          test -s app/build/outputs/bundle/release/app-release.aab
+          java scripts/VerifyBundle.java app/build/outputs/bundle/release/app-release.aab "$expected"
+          python3 scripts/verify_native_alignment.py "$apk" app/build/outputs/bundle/release/app-release.aab
+          if find app/build/outputs -name '*debug*.apk' | grep -q .; then exit 1; fi
+      - name: Verify packaged Android security policy
+        run: |
+          apkanalyzer manifest print app/build/outputs/apk/release/app-release.apk > "$RUNNER_TEMP/release-manifest.xml"
+          python3 scripts/verify_release_manifest.py "$RUNNER_TEMP/release-manifest.xml" "$RUNNER_TEMP/release-policy.json"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test release on Android 13 AOSP emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 33
+          arch: x86_64
+          target: default
+          profile: pixel_2
+          disable-animations: true
+          script: bash scripts/release_smoke.sh --serial emulator-5554
+      - name: Upload verification reports (no installable packages)
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: android-ci-reports
+          path: |
+            ${{ runner.temp }}/release-manifest.xml
+            ${{ runner.temp }}/release-policy.json
+            core/build/test-results/test/
+            app/build/test-results/testReleaseUnitTest/
+            app/build/reports/lint-results-release.*
+            app/schemas/
+            gradle/verification-metadata.xml
+            app/gradle.lockfile
+            core/gradle.lockfile
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Remove disposable CI key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/ci-only.p12"

@@ -1,0 +1,21 @@
+# The external AndroidJUnitRunner references tracing APIs after app shrinking.
+-keep class androidx.tracing.Trace { public *; }
+# Shared Kotlin runtime is excluded from the separately shrunk test APK.
+-keep class kotlin.** { *; }
+# White-box storage fault fixtures are linked against the separately shrunk app.
+-keep class com.sl.uptivue.data.EvidenceDatabase { *; }
+-keep class com.sl.uptivue.data.TestEvidenceDao { *; }
+-keep class com.sl.uptivue.data.TestEvidenceRow { *; }
+-keep class androidx.room.Room { *; }
+-keep class androidx.room.RoomDatabase { *; }
+-keep class androidx.room.RoomDatabase$Builder { *; }
+-keep class kotlinx.coroutines.** { *; }
+-keep class androidx.room.RoomDatabaseKt { *; }
+-keep class androidx.sqlite.db.SupportSQLiteDatabase { *; }
+-keep class androidx.sqlite.db.SupportSQLiteOpenHelper { *; }
+-keep class com.sl.uptivue.data.SettingsSerializer { *; }
+-keep class com.sl.uptivue.data.SettingsRepository { *; }
+-keep class com.sl.uptivue.data.ThemePreference { *; }
+-keep class androidx.datastore.core.DataStoreFactory { *; }
+-keep class androidx.datastore.core.CorruptionException { *; }
+-keep class androidx.datastore.core.DataStore { *; }

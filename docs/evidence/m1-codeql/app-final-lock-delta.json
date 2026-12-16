@@ -1,0 +1,30 @@
+{
+  "composeMappingProducerClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:compose-group-mapping:2.5.0",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.20"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:compose-group-mapping:2.4.21",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.2.21"
+    ]
+  },
+  "kotlin-extension": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.4.21"
+    ]
+  },
+  "kotlinAbiValidationCompatClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-build-tools-compat:2.5.0",
+      "org.jetbrains.kotlin:kotlin-tooling-core:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-build-tools-compat:2.4.21",
+      "org.jetbrains.kotlin:kotlin-tooling-core:2.4.21"
+    ]
+  }
+}

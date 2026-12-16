@@ -10,7 +10,7 @@
 [![Kotlin-first](https://img.shields.io/badge/Kotlin-first-7F52FF?logo=kotlin&logoColor=white)](ARCHITECTURE.md)
 [![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)](DESIGN.md)
 [![Локальная обработка](https://img.shields.io/badge/Privacy-local--first-287D74)](PRIVACY.md)
-[![Проектирование](https://img.shields.io/badge/Status-in%20planning-E0A336)](ROADMAP.md)
+[![Разработка основы M1](https://img.shields.io/badge/Status-M1%20foundation-E0A336)](ROADMAP.md)
 [![Исходный код доступен](https://img.shields.io/badge/Source-available-2856B8)](LICENSING.md)
 [![Лицензия PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-64748B)](LICENSE)
 [![Модель: без рекламы и подписок](https://img.shields.io/badge/Model-Free%20%2B%20Pro-087F76)](MONETIZATION.md)
@@ -45,7 +45,7 @@ Uptivue проектируется с расчётом на локальную �
 
 ## На каком мы этапе
 
-Сейчас формируем продукт. Техническая основа, состав функций и дорожная карта уже согласованы, но реализация ещё не началась. Установочных сборок и подтверждённых диагностических возможностей пока нет.
+Концепция и состав функций согласованы. Началась разработка технической основы (M1). Подтверждённых установочных релизов и проверенных возможностей диагностики пока нет.
 
 Подробнее о проекте (техническая документация на английском):
 

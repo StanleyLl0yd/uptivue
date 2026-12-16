@@ -1,0 +1,153 @@
+{
+  "compileClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  },
+  "kotlinAbiValidationCompatClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-build-tools-compat:2.5.0",
+      "org.jetbrains.kotlin:kotlin-tooling-core:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-build-tools-compat:2.4.21",
+      "org.jetbrains.kotlin:kotlin-tooling-core:2.4.21"
+    ]
+  },
+  "kotlinBuildToolsApiClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-build-tools-api:2.5.0",
+      "org.jetbrains.kotlin:kotlin-build-tools-compat:2.5.0",
+      "org.jetbrains.kotlin:kotlin-build-tools-cri-impl:2.5.0",
+      "org.jetbrains.kotlin:kotlin-build-tools-impl:2.5.0",
+      "org.jetbrains.kotlin:kotlin-compiler-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-compiler-runner:2.5.0",
+      "org.jetbrains.kotlin:kotlin-daemon-client:2.5.0",
+      "org.jetbrains.kotlin:kotlin-daemon-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0",
+      "org.jetbrains.kotlin:kotlin-tooling-core:2.5.0",
+      "org.jetbrains.kotlin:typescript-export-standalone-embeddable:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-build-tools-api:2.4.21",
+      "org.jetbrains.kotlin:kotlin-build-tools-compat:2.4.21",
+      "org.jetbrains.kotlin:kotlin-build-tools-cri-impl:2.4.21",
+      "org.jetbrains.kotlin:kotlin-build-tools-impl:2.4.21",
+      "org.jetbrains.kotlin:kotlin-compiler-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-compiler-runner:2.4.21",
+      "org.jetbrains.kotlin:kotlin-daemon-client:2.4.21",
+      "org.jetbrains.kotlin:kotlin-daemon-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-script-runtime:2.4.21",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21",
+      "org.jetbrains.kotlin:kotlin-tooling-core:2.4.21"
+    ]
+  },
+  "kotlinCompilerClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-build-tools-api:2.5.0",
+      "org.jetbrains.kotlin:kotlin-build-tools-compat:2.5.0",
+      "org.jetbrains.kotlin:kotlin-build-tools-cri-impl:2.5.0",
+      "org.jetbrains.kotlin:kotlin-build-tools-impl:2.5.0",
+      "org.jetbrains.kotlin:kotlin-compiler-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-compiler-runner:2.5.0",
+      "org.jetbrains.kotlin:kotlin-daemon-client:2.5.0",
+      "org.jetbrains.kotlin:kotlin-daemon-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0",
+      "org.jetbrains.kotlin:kotlin-tooling-core:2.5.0",
+      "org.jetbrains.kotlin:typescript-export-standalone-embeddable:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-build-tools-api:2.4.21",
+      "org.jetbrains.kotlin:kotlin-build-tools-compat:2.4.21",
+      "org.jetbrains.kotlin:kotlin-build-tools-cri-impl:2.4.21",
+      "org.jetbrains.kotlin:kotlin-build-tools-impl:2.4.21",
+      "org.jetbrains.kotlin:kotlin-compiler-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-compiler-runner:2.4.21",
+      "org.jetbrains.kotlin:kotlin-daemon-client:2.4.21",
+      "org.jetbrains.kotlin:kotlin-daemon-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-script-runtime:2.4.21",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21",
+      "org.jetbrains.kotlin:kotlin-tooling-core:2.4.21"
+    ]
+  },
+  "kotlinCompilerPluginClasspathMain": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-script-runtime:2.5.0",
+      "org.jetbrains.kotlin:kotlin-scripting-common:2.5.0",
+      "org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-scripting-compiler-impl-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-scripting-jvm:2.5.0",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-script-runtime:2.4.21",
+      "org.jetbrains.kotlin:kotlin-scripting-common:2.4.21",
+      "org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-scripting-compiler-impl-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-scripting-jvm:2.4.21",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  },
+  "kotlinCompilerPluginClasspathTest": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-script-runtime:2.5.0",
+      "org.jetbrains.kotlin:kotlin-scripting-common:2.5.0",
+      "org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-scripting-compiler-impl-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-scripting-jvm:2.5.0",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-script-runtime:2.4.21",
+      "org.jetbrains.kotlin:kotlin-scripting-common:2.4.21",
+      "org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-scripting-compiler-impl-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-scripting-jvm:2.4.21",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  },
+  "kotlinKlibCommonizerClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-build-tools-api:2.5.0",
+      "org.jetbrains.kotlin:kotlin-compiler-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-daemon-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-klib-commonizer-embeddable:2.5.0",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-build-tools-api:2.4.21",
+      "org.jetbrains.kotlin:kotlin-compiler-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-daemon-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-klib-commonizer-embeddable:2.4.21",
+      "org.jetbrains.kotlin:kotlin-script-runtime:2.4.21",
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  },
+  "runtimeClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  },
+  "testCompileClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  },
+  "testRuntimeClasspath": {
+    "removed": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
+    ],
+    "added": [
+      "org.jetbrains.kotlin:kotlin-stdlib:2.4.21"
+    ]
+  }
+}

@@ -2,13 +2,13 @@
 
 Read PRODUCT.md, FEATURES.md, USER_SCENARIOS.md, ARCHITECTURE.md, SECURITY.md, PRIVACY.md, EVIDENCE_MODEL.md, RELIABILITY_MATRIX.md, PERFORMANCE.md, TESTING.md, RELEASE_CRITERIA.md, ROADMAP.md, DEVELOPMENT.md, BRAND.md, DESIGN.md, LICENSING.md, MONETIZATION.md and CHECKPOINT.md before work. Approved decisions in docs/adr are binding; pending proposals are not approvals.
 
-Current scope: preserve the approved foundation while product definition continues. Do not start implementation or publish releases before the owner authorizes that stage. Do not decide pending brand production details, pricing, numerical Free/Pro limits, end-user and contribution terms on the owner's behalf.
+Current scope: owner authorized implementation of the complete approved M1–M8 scope on 2026-12-09. M1 engineering foundation is active. Proceed autonomously through the approved milestones; publish only authorized releases after all applicable gates. Do not decide pending brand production details, pricing, numerical Free/Pro limits, end-user and contribution terms on the owner's behalf.
 
 Prefer usable, secure, evidence-backed functionality, simple architecture and measured improvements over speculation. Reuse existing verified evidence; do not repeat unchanged work. Continue from the repository checkpoint across environments. Keep comments minimal, necessary and in English. Use focused changes, relevant tests and protected PR integration. Never bypass repository rules or fabricate approvals, results or device evidence.
 
 Do not claim third-party internal behavior, causal relationships, coverage, precision or resource efficiency without supporting evidence. Unknown is not healthy. Preserve observation gaps, original evidence and privacy boundaries. Never weaken a security invariant for convenience. No root, accessibility-based monitoring, device owner/admin requirement, stealth, security bypass or mandatory cloud services.
 
-A requested full audit or refactoring covers the entire repository unless explicitly narrowed by the owner. Record scope, findings, fixes and verification; complete repository-wide verification as required. Independent security review is required for security-affecting changes; self-review is not independent approval.
+A requested full audit or refactoring covers the entire repository unless explicitly narrowed by the owner. Record scope, findings, fixes and verification; complete repository-wide verification as required. Risk-based technical/security review follows ADR-0008. The implementation agent reviews ordinary changes and milestone integration autonomously. Separate independent review is mandatory for material threat-model changes, critical security mechanisms, production signing boundaries and first stable acceptance. When required, obtain actual attributable exact-head independent approval; self-review is not independence. Preserve confirmed findings, document proportionate residual-risk dispositions and never invent evidence or approval.
 
 Maintain CHECKPOINT.md with verified state, active scope, blockers and next steps. Update persistent evidence when work changes it. Generate a compact context handoff only before essential context is at risk; do not restart completed work.
 
@@ -30,11 +30,11 @@ Preserve LICENSE verbatim, NOTICE, LICENSING.md and reserved brand rights. Descr
 
 ## Product scope
 
-Follow FEATURES.md and USER_SCENARIOS.md as the approved functional scope and acceptance journeys. Preserve all 14 subsystems, contract types, evidence boundaries and Free/Pro allocation; do not invent additional product commitments, change tier boundaries or reopen settled decisions without owner approval. Sequence delivery through the approved M0–M8 milestone roadmap. Keep both UI modes and all monitoring intensities available in Free; never paywall basic recovery verification or diagnostic truth. Update RELIABILITY_MATRIX.md only from actual capability evidence. Do not start implementation until authorized.
+Follow FEATURES.md and USER_SCENARIOS.md as the approved functional scope and acceptance journeys. Preserve all 14 subsystems, contract types, evidence boundaries and Free/Pro allocation; do not invent additional product commitments, change tier boundaries or reopen settled decisions without owner approval. Sequence delivery through the approved M0–M8 milestone roadmap. Keep both UI modes and all monitoring intensities available in Free; never paywall basic recovery verification or diagnostic truth. Update RELIABILITY_MATRIX.md only from actual capability evidence. Implementation is authorized; preserve all applicable release gates.
 
 ## Development strategy
 
-Product-First, Expectation-Driven, Evidence-Based, Resource-Efficient, Security-by-Design, Autonomous, Release-Oriented Development. Follow DEVELOPMENT.md and ROADMAP.md. Prioritize usable end-to-end product workflows and completion of approved scope over speculative architecture, research or redundant verification. Once implementation is authorized, continue autonomously within that authorization through implementation, relevant testing, remediation, protected PR integration and post-merge verification. Preserve independent review, all full repository-wide audit requirements, physical-device and release acceptance gates. Continue unblocked independent work when a gate is blocked; never misrepresent completion. GitHub and CHECKPOINT.md are canonical across environments. Transition to maintenance after intended product maturity and authorized stable distribution. The current planning approval does not authorize implementation or release.
+Product-First, Expectation-Driven, Evidence-Based, Resource-Efficient, Risk-Based Security, Autonomous, Release-Oriented Development. Follow DEVELOPMENT.md and ROADMAP.md. Prioritize usable end-to-end product workflows and completion of approved scope over speculative architecture, research or redundant verification. Once implementation is authorized, continue autonomously within that authorization through implementation, relevant testing, remediation, protected PR integration and post-merge verification. Preserve applicable risk-based and mandatory independent review, all full repository-wide audit requirements, physical-device and release acceptance gates. Continue unblocked independent work when a gate is blocked; never misrepresent completion. GitHub and CHECKPOINT.md are canonical across environments. Transition to maintenance after intended product maturity and authorized stable distribution. Implementation authorization is recorded in CHECKPOINT.md; publication remains subject to applicable acceptance and authorization.
 
 ## Product versioning
 
@@ -46,4 +46,18 @@ The owner-approved applicationId and application module namespace are both `com.
 
 ## Release-only builds
 
-Release-only delivery: do not build, distribute or install debug application packages. Owner/device acceptance uses actual release APKs signed with the verified permanent app-signing identity (or store-generated APKs with that identity). Ordinary untrusted CI must not receive production signing secrets; use JVM checks and, where packaging or emulator instrumentation requires signing, an isolated disposable CI key with release configuration. Such CI-only packages are not official releases, must never be published or installed on the owner's physical device, and cannot substitute for physical acceptance of the actual release-signed artifact. Keep all existing tests, independent review and publication gates; do not make a release debuggable to facilitate testing.
+Release-only delivery: do not build, distribute or install debug application packages. Owner/device acceptance uses actual release APKs signed with the verified permanent app-signing identity (or store-generated APKs with that identity). Ordinary untrusted CI must not receive production signing secrets; use JVM checks and, where packaging or emulator instrumentation requires signing, an isolated disposable CI key with release configuration. Such CI-only packages are not official releases, must never be published or installed on the owner's physical device, and cannot substitute for physical acceptance of the actual release-signed artifact. Keep all existing tests, applicable independent review and publication gates under ADR-0008; do not make a release debuggable to facilitate testing.
+
+### CI/CD Continuity Policy
+
+- Pending, queued, or running GitHub Actions workflows are temporary execution states, not terminal development blockers.
+- Never terminate an otherwise productive development session solely because CI is running.
+- Continue independent high-value implementation, testing, review, or remediation while awaiting CI results.
+- Enable protected auto-merge for eligible, reviewed and authorized pull requests under ADR-0008; reassess head changes and never bypass required independent approval.
+- Use event-driven workflows for deterministic downstream integration and release steps where appropriate.
+- When no independent work remains, use bounded, resource-efficient waiting where supported by the execution environment.
+- Resume from existing workflow results without restarting completed work.
+- Do not repeatedly poll unchanged workflow states or unnecessarily restart workflows.
+- Preserve all required checks, applicable independent approvals, repository protections, security boundaries, full repository-wide audits, and release acceptance criteria.
+- If execution limits prevent further waiting, persist exact workflow IDs, commit SHAs, PR numbers, pending checks, and the next executable action in the canonical checkpoint.
+- Distinguish temporary CI dependencies from genuine external blockers requiring owner intervention.

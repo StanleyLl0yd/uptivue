@@ -1,0 +1,91 @@
+# M1 bootstrap evidence
+
+2026-12-09 — initial implementation proposed; no Android build, installation, test result or diagnostic capability is yet verified.
+
+Baseline main: 879e75c69ef0c9713b5e98210cd648fd51ae5a96. Repository tree was documentation and branding only. Owner authorized M1–M8 implementation.
+
+Selected baseline: API 37, AGP 9.1.1, Gradle 9.3.1, built-in Kotlin 2.2.10, JDK 21 (JVM 17 bytecode), Hilt 2.59.2 and KSP 2.3.6. Compatibility references: https://developer.android.com/build/releases/agp-9-1-0-release-notes and https://developer.android.com/build/migrate-to-built-in-kotlin. SDK package resolution and dependency compatibility require actual CI verification. No preview fallback.
+
+Initial application scope: five navigation destinations, temporary theme selection, bilingual strings, exact canonical icon paths, bounded user-requested storage tests, typed provenance and point-only coverage. No permissions or network access. The 100-row test-only cap is an engineering safety bound for synthetic records, not an approved product retention or Free/Pro limit. No real monitoring claims.
+
+Remaining M1: successful stable SDK resolution and build; Gradle wrapper and verified dependency metadata/locking; security scans and mandatory checks; independent review; Room schema snapshot and migration/failure/device tests; persistent Proto DataStore settings; production asset/accessibility checks; protected integration and post-merge verification; actual release signing setup and physical acceptance. No CI-only package is an owner-device artifact. Do not mark the milestone complete from a successful build alone.
+
+## First CI attempt
+
+[Run 48388900603](https://github.com/StanleyLl0yd/uptivue/actions/runs/48388900603), head 3885eceef6369395987368cb277621b0091cea95, failed before compilation: stable-channel SDK manager could not find `platforms;android-37`. Checkout, JDK 21, Android tools and Gradle setup succeeded; build/tests/package checks were skipped. Correct package identifier to `platforms;android-37.0` and retry without SDK downgrade or preview.
+
+Gradle 9.3.1 wrapper files obtained from upstream gradle/gradle v9.3.1. Official distribution and wrapper JAR checksums from https://gradle.org/release-checksums/ are pinned and CI validates the JAR before execution. Wrapper execution is not yet verified.
+
+## Second M1 batch
+
+Run 48389216645, head 3150dd7b99a564e7bb414106d87d951e29f929bc: wrapper SHA-256, stable `platforms;android-37.0` installation and disposable CI key setup succeeded; build status was in progress at last inspection. Do not infer compilation success.
+
+Added persistent Proto DataStore appearance preferences with explicit corruption/unavailable handling; serializer tests; release instrumentation smoke for test recording, process restart, history deletion and unknown coverage; dependency review, CodeQL, Gitleaks and Dependabot configuration; package native ABI/ELF alignment checks. Protobuf Gradle plugin 0.10.1 supports AGP 9 per upstream release notes. The new workflows and tests are unverified until actual runs finish. Bootstrap lock/checksum generation produces review candidates only; remove write flags and enforce committed metadata after review. No production signing secret or physical evidence.
+
+Run 48389216645 concluded failure at root Gradle configuration: Kotlin JVM plugin marker `org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin:2.2.10` did not resolve from configured repositories. No compilation or tests ran. Keep the approved stable toolchain; map Kotlin plugin IDs explicitly to their published implementation modules and retry. Compile SDK uses AGP's release(37) DSL, matching the installed 37.0 SDK.
+
+## Third CI attempt and corrective change
+
+Run 48389961195 failed resolving the explicit Kotlin Gradle plugin module 2.2.10 before compilation. This is a runner dependency-resolution failure, not proof the published version does not exist. Security run 48389961234: Gitleaks and dependency review succeeded; CodeQL failed. Upgrade the independently selected Kotlin plugin to stable 2.4.20, compatible with the selected Gradle and AGP versions per https://kotlinlang.org/docs/gradle-configure-project.html. Prioritize Maven Central and check both Kotlin plugin POMs before build. Actual successful resolution remains to be demonstrated; no preview fallback, no SDK downgrade.
+
+## Fourth build attempt
+
+[Run 48390757497](https://github.com/StanleyLl0yd/uptivue/actions/runs/48390757497) at 9390137e4e6726106eebd0e106ce542ffb0ec601 resolved Kotlin 2.4.20 and progressed to :app:hiltJavaCompileRelease, which failed because Hilt 2.59.2 supports metadata up to 2.3.0. Hilt 2.60 adds support for Kotlin 2.4 metadata; 2.60.1 fixes subsequent regressions. Pin 2.60.1 (https://github.com/google/dagger/releases/tag/dagger-2.60.1). Successful complete build and tests still pending.
+
+## Protected signing preparation
+
+Added a local/CI runner helper implementing ADR-0007 with a temporary private directory, Java-properties escaping, certificate SHA-256 verification before build, removal of signing inputs from child environment, mutually exclusive CI and permanent signing modes, and cleanup when the build returns or fails. This is preparation only: no permanent key material, protected environment configuration, actual signature, owner-device build, or publication verified. Mock-based tests are included, and require execution. Production signing workflow activation remains blocked on independent review, verified main, protected environment and actual owner-provisioned signing identity.
+
+## Fifth build attempt
+
+[Run 48391639550](https://github.com/StanleyLl0yd/uptivue/actions/runs/48391639550) on d21ae98a91e05efb307bcce166db4e0b655c1410 confirmed :core:test, :app:testReleaseUnitTest, :app:lintRelease, :app:assembleRelease and :app:bundleRelease completed with Hilt 2.60.1. R8 failed for the AndroidTest package only, missing com.google.errorprone.annotations.CanIgnoreReturnValue and MustBeClosed. Add explicit test-only error_prone_annotations:2.36.0, no dontwarn or production shrinker changes. Package inspection and emulator acceptance were skipped, so no complete CI result. Previous [Security run 48390757505](https://github.com/StanleyLl0yd/uptivue/actions/runs/48390757505) passed at 9390137; fresh review required after code changes.
+
+Signing helper verification: Python unittest suite 7/7 passed in local Linux Python environment; actual git blob hashes of tested source and test match 4398b86cf4e6cf78901c88fa4cf5b494df50a5da and 8e03ca4279e69953712641fea33a2e3c38512a53. Separate JDK 21 keytool fixture test generated a disposable one-day PKCS12 test key, verified expected public fingerprint, rejected mismatch without invoking build, confirmed cleanup and secret removal from child environment. No Android app package or owner key used. Include tests in normal CI. Official signing helper is only for isolated protected main acceptance workflows with no Gradle daemon/configuration/build caches and guaranteed runner cleanup; branch guard is defense in depth, not a substitute for protected environment and independent review.
+
+## Sixth build attempt
+
+[Run 48392592490](https://github.com/StanleyLl0yd/uptivue/actions/runs/48392592490) at b4e3f0d3ba226925f858d4cd101f38ad3ba5acb6 resolved the missing Error Prone annotation types but R8 reported a missing javax.lang.model.element.Modifier in IncompatibleModifiers.value. Upstream documents CLASS retention (https://errorprone.info/api/latest/com/google/errorprone/annotations/IncompatibleModifiers.html) and this Android compiler-metadata issue (https://github.com/google/error-prone/issues/2122). Add a single exact test-only dontwarn for this compiler enum via testProguardFiles; no production R8 rule, no broad warning suppression, no debug package. Confirm test APK execution and production APK checks. Security run 48391639618 passed on d21ae98a91e05efb307bcce166db4e0b655c1410.
+
+## Seventh build attempt and strict baseline
+
+[Android run 48393505215](https://github.com/StanleyLl0yd/uptivue/actions/runs/48393505215), head 758b26a9549bd224057405a7bdda9e093c280a7d: full release Gradle build and test APK succeeded after narrow AndroidTest-only R8 compiler enum rule. APK v2 signature (one signer), zipalign, application ID com.sl.uptivue, version 0.1.0/code 1, min 33/target 37, non-debuggable and AAB jarsigner verification passed. Actual package gate rejected 32-bit transitive Compose native library libandroidx.graphics.path.so. Emulator skipped. Security run 48393505082 all jobs passed on the same head.
+
+Commit the exact generated Gradle lockfiles and verification-metadata.xml (566 components, 960 SHA-256 digests, no trust/ignore bypass rules, no invalid digest format) and Room v1 exported schema (identityHash ed4edcd4e557fe29260a02014eb405bd). Metadata came from the successful Gradle build step logs and is a first-resolution checksum baseline, not independent upstream authentication. Stable AGP internally brings Jetifier beta and UTP alpha build/test tool artifacts; direct toolchain and production dependency versions remain stable, review these transitive build/test items independently. Remove normal CI write flags, enforce strict locks/checksums and unchanged schema. Filter packaged native ABIs to ARM64/x86-64; no unsupported 32-bit libraries. Verify fresh package and emulator before claiming compatibility.
+
+Local tooling tests: 17/17 passed in Linux, JDK 21/Python. Added six synthetic ELF/ABI cases and four actual Java signed-archive cases (valid certificate, wrong certificate, unsigned addition, modified signed payload). Tested blob IDs: VerifyBundle.java b0bbd6a36886f07c3c7d4e9df5964fc7faf120ff; test_bundle_signature.py d20a093b4dd3f9bbfabd5975cb396c0eae26f374; test_native_alignment.py d3d8a67f9ebec0d339bb0542213a489f85e06656; verify_native_alignment.py 203dd5ba6bffb43e506b8939fc4756983afac729. Improve APK cert fingerprint comparison and verify every non-signature AAB file against exactly one expected certificate; synthetic archive tests are not actual AAB evidence. Actual fresh CI pending.
+
+## Eighth build attempt
+
+[Android run 48395276365](https://github.com/StanleyLl0yd/uptivue/actions/runs/48395276365), e7cdd5b46221832954ee7f3136b824bd66ed20d2: strict Gradle build, tests and unchanged dependency/schema check passed. APK v2 signature verified with one signer. Fingerprint assertion failed because API 37 apksigner prints V2 Signer: certificate SHA-256 digest instead of Signer #1 certificate SHA-256 digest. Replace fixed legacy label with strict parser covering both formats and requiring every reported certificate digest to equal the expected fingerprint, exactly one signer. No signature validation waived. Subsequent ABI and emulator checks did not execute. Security run 48395276443 passed at the same head.
+
+## Ninth build attempt
+
+[Android run 48396187106](https://github.com/StanleyLl0yd/uptivue/actions/runs/48396187106), 0447d765083011b0f95a9e9c0648e8085fe04257: strict release Gradle build/test and all package checks passed, including expected APK certificate, bundle signed-entry identity, native ABIs/16 KB ELF, zip alignment, non-debuggable identity/version/SDK. API 33 AOSP x86_64 emulator booted and both release application/instrumentation APKs installed successfully. First instrumentation invocation returned Process crashed before assertions. The original smoke script did not capture crash logcat, so cause is not yet known. Add a standalone launch/process check and failure-only emulator crash buffer/runner listing; do not infer product runtime success or guess the cause. Security run 48396187075 passed all jobs at same commit. No permanent key or physical acceptance.
+
+## Tenth build attempt
+
+[Android run 48397582258](https://github.com/StanleyLl0yd/uptivue/actions/runs/48397582258), 6dd8eb5045763388cfe7f9c1d7c0bd96e3199bf5: all 21 tooling tests, strict Gradle release build and package checks passed. Bundle verified 124 signed entries and APK/AAB each had four native entries passing ABI/16 KB checks. API 33 emulator installed both packages; standalone launch returned Status: ok and the process survived the initial check. AndroidJUnitRunner.onCreate then crashed with NoClassDefFoundError androidx.tracing.Trace. Preserve that public class in the disposable CI-only target app through a focused extra R8 rule. Official permanent signing path does not include that instrumentation-specific rule; both paths retain shrinking, release mode and all other security gates. Recheck test execution, and separately retain official artifact acceptance as mandatory. Security run 48397582241 passed all three jobs.
+
+## Private acceptance preparation
+
+Added a local-only permanent-signing build helper and documented procedure for the public repository. It requires the caller's independently verified full main SHA and expected public signing certificate, clean local main matching fetched origin, stable JDK/SDK, isolated temporary Gradle/signing material, strict dependencies, actual package signature/identity/alignment checks and a private output directory outside the checkout. No credentials provided, official build or device evidence obtained. Tests cover fail-closed checkout and package report validation; execution pending. This is a local acceptance path, not a protected store publication workflow or substitute for independent review, provenance/attestations, store role verification or physical acceptance.
+
+## Eleventh build attempt
+
+[Android run 48493265928](https://github.com/StanleyLl0yd/uptivue/actions/runs/48493265928), f407167d8af108f52de16241964298f8338166b0: strict build/package checks and standalone app launch succeeded; instrumentation progressed beyond androidx.tracing.Trace then crashed with NoClassDefFoundError kotlin.LazyKt at AndroidJUnitRunner/TestDirCalculator. AGP minifies the app independently of external test APK usage (see https://slackhq.github.io/keeper/). Preserve Kotlin runtime classes in CI-only target in addition to the prior Trace rule; leave official release shrinker unchanged. No global dontshrink/dontoptimize, no debug. This CI target differs from the official artifact and cannot establish actual optimized permanent APK behavior or resource metrics. If further shared-library failures arise, evaluate a self-instrumenting black-box harness or precise trace-reference rules rather than continually expanding keeps. Security run 48493265905 passed at f407167. Acceptance helper tests are proposed, not executed yet.
+
+## Twelfth build attempt
+
+Run 48494309571 at 3b9fed8 passed 25/25 tooling tests, strict release build/package and standalone API 33 launch. Test runner reached test execution but failed resolving com.sl.uptivue.R$string, which R8 can remove. Instrumentation test now resolves existing localized resources by name through targetContext.resources, asserting nonzero IDs; no production resource retention or R8 changes. No runtime assertions passed yet. Security run 48494309589 passed all three jobs.
+
+## Settings runtime failure
+
+Run 48500689692 at 588ab8687beebb1b9475eb6e2e9d5592ed61b035 confirmed strict normal-R8 build, package verification, app launch, creation of a synthetic record and visible history. The synthetic accessibility hierarchy showed the Settings screen with explicit Settings are unavailable and Try again, not a missing or disabled theme selector. The source has no production Protobuf Lite reflection rule. Upstream documentation for the exact protobuf release v32.1 (https://github.com/protocolbuffers/protobuf/blob/v32.1/java/lite.md#r8-rule-to-make-production-app-builds-work) describes failures caused by obfuscated generated fields and recommends keeping GeneratedMessageLite subclasses. Apply a narrower production rule for the sole generated AppSettings message; retain full R8/resource shrinking elsewhere. Add settings read/write failure type-only warning, without exception message, stack, address, file path or setting values. The observed root is settings unavailability; the reflection mechanism is a source-supported hypothesis until the fixed artifact runs. Do not waive appearance persistence, deletion or other tests. No owner signing or physical evidence.
+
+## First complete M1 instrumentation and ordinary optimized runtime passes
+
+Run 48501982680 at 24a6b450f43be209f0047abb09610da36f47e16f: 25 tooling tests, strict Gradle build, unchanged baseline, 127 signed AAB entries and four native entries in each APK/AAB, package verification, install/launch and two separate release-config instrumentation methods each returned OK (1 test). Security 48501982654 passed all three jobs. Independent normal-shrinker black-box run 48501998741 at 81a0763 passed the full record/theme/restart/delete journey. Port reviewed static-analysis cleanup, black-box tooling and permanent check-only workflows into active PR; repeat combined checks after source decomposition. No permanent signing, owner physical acceptance, independent review or protected merge yet.
+
+Combined M1 head f15b6ee failed run 48506465953 resolving the already verified AGP 9.1.1 plugin before any source build. Apply the same authoritative Google-exclusive Android/AndroidX plugin content filter that passed complete M2 strict run 48505199327. No dependency versions or verification metadata changed. Combined-head results remain pending.
+
+Combined M1 806839bfa144f4838997f0e22aaaefcad0adbc1d passed Android 48506814228 and optimized black-box 48506814835, 30 tooling tests each, 127 and 124 signed AAB entries respectively, four native entries in each package. API33 two separate instrumentation methods OK; ordinary optimized launch, record/history, restart retention, persisted theme and persistent deletion passed. ktlint passed; Detekt single MaxLineLength in signing guard; formatting-only correction. Both emulator runs reported Node20 forced to Node24, update pinned reactivecircus/android-emulator-runner to stable v2.38.0 a421e43855164a8197daf9d8d40fe71c6996bb0d (resolved upstream annotated release tag, unsigned commit, action.yml node24 and unchanged input definitions). Test fresh combined head. No independent review, permanent signature, physical acceptance or merge.

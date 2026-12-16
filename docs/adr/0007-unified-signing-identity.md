@@ -8,7 +8,7 @@ Distinguish the app-signing key (signs installed APKs) from store upload keys (a
 
 ## Owner clarification: release-only delivery (2026-12-09)
 
-Release-only delivery: do not build, distribute or install debug application packages. Owner/device acceptance uses actual release APKs signed with the verified permanent app-signing identity (or store-generated APKs with that identity). Ordinary untrusted CI must not receive production signing secrets; use JVM checks and, where packaging or emulator instrumentation requires signing, an isolated disposable CI key with release configuration. Such CI-only packages are not official releases, must never be published or installed on the owner's physical device, and cannot substitute for physical acceptance of the actual release-signed artifact. Keep all existing tests, independent review and publication gates; do not make a release debuggable to facilitate testing.
+Release-only delivery: do not build, distribute or install debug application packages. Owner/device acceptance uses actual release APKs signed with the verified permanent app-signing identity (or store-generated APKs with that identity). Ordinary untrusted CI must not receive production signing secrets; use JVM checks and, where packaging or emulator instrumentation requires signing, an isolated disposable CI key with release configuration. Such CI-only packages are not official releases, must never be published or installed on the owner's physical device, and cannot substitute for physical acceptance of the actual release-signed artifact. Keep all existing tests, applicable independent review and publication gates under ADR-0008; do not make a release debuggable to facilitate testing.
 
 ## Reference implementation: Password Generator
 
@@ -28,10 +28,14 @@ Sources (pinned):
 
 The reference establishes a practical workflow, not evidence that Uptivue secrets have been provisioned, the same certificate is in use, or Google Play/RuStore enrollment and cross-store updates have been verified.
 
-Preserve existing SECURITY.md requirements: isolated release signing, protected secrets, encrypted backups, least privilege, no private keys/passwords in Git, logs or chat, public certificate fingerprint verification. Any actual security-affecting implementation/configuration requires independent security review. No new key, secret, signing workflow or store change authorized by this document.
+Preserve existing SECURITY.md requirements: isolated release signing, protected secrets, encrypted backups, least privilege, no private keys/passwords in Git, logs or chat, public certificate fingerprint verification. Material changes to production signing boundaries or critical signing mechanisms and actual production signing activation require independent security review under ADR-0008. Ordinary changes outside these boundaries follow risk-based review. No new key, secret, signing workflow or store change authorized by this document.
 
 Official references for practical verification:
 - https://developer.android.com/studio/publish/app-signing
 - https://www.rustore.ru/help/developers/publishing-and-verifying-apps/app-publication/new-version-app/upload-aab
 
 Planning approval only. Implementation and publication still require explicit authorization.
+
+## Implementation refinement pending independent verification
+
+For private acceptance, UV-ISR-005 remediation separates unsigned release compilation from signing on a distinct trusted station/account. Do not execute Gradle or arbitrary build commands with the permanent key. Transfer verified unsigned inputs and an independently trusted receipt digest, then sign with fixed trusted SDK/JDK tools and reverify identity/signatures. The existing permanent key, certificate verification, store-specific upload roles, protected release environment, secret isolation and all release gates remain unchanged. This is a more restrictive implementation of the accepted identity strategy, not authorization to change keys or provision a new production workflow. Actual store-signing implementation must undergo independent review; the old Password Generator implementation remains a reference, not a requirement to expose signing material to build logic. See docs/device-acceptance.md and docs/evidence/m1-isolated-signing.md.

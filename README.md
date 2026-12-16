@@ -10,7 +10,7 @@
 [![Kotlin-first](https://img.shields.io/badge/Kotlin-first-7F52FF?logo=kotlin&logoColor=white)](ARCHITECTURE.md)
 [![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)](DESIGN.md)
 [![Local-first](https://img.shields.io/badge/Privacy-local--first-287D74)](PRIVACY.md)
-[![Project status](https://img.shields.io/badge/Status-in%20planning-E0A336)](ROADMAP.md)
+[![Project status](https://img.shields.io/badge/Status-M1%20foundation-E0A336)](ROADMAP.md)
 [![Source available](https://img.shields.io/badge/Source-available-2856B8)](LICENSING.md)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-64748B)](LICENSE)
 [![Monetization: no ads or subscriptions](https://img.shields.io/badge/Model-Free%20%2B%20Pro-087F76)](MONETIZATION.md)
@@ -21,7 +21,7 @@ A message turns up an hour late. An app stops doing its job in the background. E
 
 Your phone may insist that everything is fine. Your experience says otherwise.
 
-Uptivue is a planned personal reliability and observability tool for Android. The idea is to help you understand what's working, what's changed and what deserves a closer look — without turning your phone into a miniature data center.
+Uptivue is a personal reliability and observability tool for Android. The idea is to help you understand what's working, what's changed and what deserves a closer look — without turning your phone into a miniature data center.
 
 ## What we're building
 
@@ -45,7 +45,7 @@ The approved engineering direction is Android 13 and later, Kotlin, Jetpack Comp
 
 ## Where things stand
 
-Uptivue is still in the design phase. The engineering foundation, feature scope and development roadmap are agreed, but implementation has not started. There are no installable builds or verified diagnostic capabilities yet.
+Product definition is complete and M1 engineering work has started. The first implementation is under development; no verified installable release or diagnostic capability is available yet.
 
 Curious about the details?
 
