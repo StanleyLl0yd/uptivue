@@ -48,7 +48,7 @@ internal fun LazyListScope.scheduleDiagnostics(
     }
 }
 
-private fun ScheduleProbeState.title(): Int =
+internal fun ScheduleProbeState.title(): Int =
     when (this) {
         ScheduleProbeState.Unknown -> R.string.schedule_unknown
         ScheduleProbeState.Unavailable -> R.string.schedule_unavailable
