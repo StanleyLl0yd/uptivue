@@ -89,8 +89,11 @@ jobs:
           profile: pixel_2
           disable-animations: true
           script: >-
-            bash scripts/release_smoke.sh --serial emulator-5554 &&
-            bash scripts/m2_storage_smoke.sh && python3 scripts/m2_recovery_smoke.py
+            bash -c 'status=0;
+            bash scripts/release_smoke.sh --serial emulator-5554 || status=1;
+            bash scripts/m2_storage_smoke.sh || status=1;
+            python3 scripts/m2_recovery_smoke.py || status=1;
+            exit "$status"'
       - name: Upload verification reports (no installable packages)
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

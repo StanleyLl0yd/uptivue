@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.database.sqlite.SQLiteDatabase
 import android.os.PowerManager
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -86,35 +87,28 @@ class ReleaseSmokeTest {
     }
 
     private fun tap(name: String) {
-        repeat(8) {
-            expect(name)
-            device.waitForIdle(2_000)
-            val node = device.findObject(By.text(label(name)))
-            val control =
-                requireNotNull(
-                    generateSequence(node) { it.parent }.firstOrNull {
-                        it.isEnabled && (it.isClickable || it.isCheckable)
-                    },
-                ) { "No enabled actionable control for $name" }
-            val bounds = control.visibleBounds
-            assertTrue("No visible bounds for $name", bounds.width() > 0 && bounds.height() > 0)
-            val viewport = generateSequence(control.parent) { it.parent }.firstOrNull { it.isScrollable }?.visibleBounds
-            val clippedTop = viewport != null && bounds.top <= viewport.top
-            val clippedBottom = viewport != null && bounds.bottom >= viewport.bottom
-            if (viewport == null || (!clippedTop && !clippedBottom)) {
-                assertTrue("Input injection failed for $name", device.click(bounds.centerX(), bounds.centerY()))
-                device.waitForIdle(1_000)
-                return
-            }
-            val x = viewport.left + viewport.width() * 4 / 5
-            val upper = viewport.top + viewport.height() * 2 / 5
-            val lower = viewport.top + viewport.height() * 3 / 5
-            val from = if (clippedTop) upper else lower
-            val to = if (clippedTop) lower else upper
-            device.swipe(x, from, x, to, 30)
-            device.waitForIdle(1_000)
+        expect(name)
+        device.waitForIdle(2_000)
+        val text = label(name)
+        val root = requireNotNull(instrumentation.uiAutomation.rootInActiveWindow)
+        val click = AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK.id
+        val controls =
+            root
+                .findAccessibilityNodeInfosByText(text)
+                .filter { it.text?.toString() == text && it.isVisibleToUser }
+                .mapNotNull { node ->
+                    generateSequence(node) { it.parent }
+                        .takeWhile { it.packageName?.toString() == context.packageName }
+                        .firstOrNull { control ->
+                            control.isVisibleToUser && control.isEnabled &&
+                                control.actionList.any { it.id == click }
+                        }
+                }.distinct()
+        val control = requireNotNull(controls.singleOrNull()) {
+            "Expected one enabled accessible action for $name; found ${controls.size}"
         }
-        throw AssertionError("Action remained clipped: $name")
+        assertTrue("Accessible action failed for $name", control.performAction(click))
+        device.waitForIdle(1_000)
     }
 
     private fun persistedCount(query: String): String =
@@ -139,6 +133,7 @@ class ReleaseSmokeTest {
             val count = persistedCount("SELECT COUNT(*) FROM test_evidence")
             throw AssertionError("Synthetic record UI assertion failed; persisted count: $count", failure)
         }
+        assertEquals("1", persistedCount("SELECT COUNT(*) FROM test_evidence"))
         tap("history")
         expect("point_coverage")
         tap("timeline_open")
@@ -160,8 +155,10 @@ class ReleaseSmokeTest {
     @Test fun verifyRetainedAndDelete() {
         tap("history")
         expect("point_coverage")
+        assertEquals("1", persistedCount("SELECT COUNT(*) FROM test_evidence"))
         tap("delete_tests")
         expect("no_tests")
+        assertEquals("0", persistedCount("SELECT COUNT(*) FROM test_evidence"))
         tap("timeline_open")
         expect("timeline_empty")
         expectText(quantityLabel("timeline_count", 0))
