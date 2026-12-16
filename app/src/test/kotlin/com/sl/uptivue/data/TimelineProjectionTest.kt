@@ -35,6 +35,14 @@ class TimelineProjectionTest {
     }
 
     @Test
+    fun onlyCanonicalEvidenceIdsArePresented() {
+        val id = "00000000-0000-0000-0000-000000000001"
+        assertEquals(id, network.copy(evidenceId = id).canonicalEvidenceId())
+        assertNull(network.copy(evidenceId = "1-1-1-1-1").canonicalEvidenceId())
+        assertNull(network.copy(evidenceId = "unexpected metadata").canonicalEvidenceId())
+    }
+
+    @Test
     fun notificationOffsetCannotBeNegativeButScheduleOffsetCan() {
         val callback =
             network.copy(kind = "CALLBACK", outcome = CallbackSource.SELECTED_NOTIFICATION_POST.name, numericValue = 5)

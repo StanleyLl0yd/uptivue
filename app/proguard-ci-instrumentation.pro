@@ -39,3 +39,4 @@
 # Read-only combined history fixtures, CI instrumentation only.
 -keep class com.sl.uptivue.data.TimelineDao { *; }
 -keep class com.sl.uptivue.data.TimelineRow { *; }
+-keep class com.sl.uptivue.data.RetainedSourcePoint { *; }

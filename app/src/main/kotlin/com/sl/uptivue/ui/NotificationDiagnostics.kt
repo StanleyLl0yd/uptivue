@@ -158,7 +158,7 @@ private fun NotificationSourceField(
     if (source.isNotEmpty() && !valid) Text(stringResource(R.string.notification_source_invalid))
 }
 
-private fun ListenerAccess.title(): Int =
+internal fun ListenerAccess.title(): Int =
     when (this) {
         ListenerAccess.UNKNOWN -> R.string.notification_access_unknown
         ListenerAccess.DENIED -> R.string.notification_access_denied
