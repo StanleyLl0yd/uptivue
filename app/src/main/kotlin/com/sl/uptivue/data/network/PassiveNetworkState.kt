@@ -22,7 +22,10 @@ internal fun readPassiveNetwork(context: Context): PassiveNetworkState =
         if (manager == null) {
             PassiveNetworkState.Unavailable
         } else {
-            readDefaultCapabilities({ manager.activeNetwork }, { manager.getNetworkCapabilities(it)?.pathCapabilities() })
+            readDefaultCapabilities(
+                { manager.activeNetwork },
+                { manager.getNetworkCapabilities(it)?.pathCapabilities() },
+            )
         }
     } catch (_: RuntimeException) {
         PassiveNetworkState.Unavailable
