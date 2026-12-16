@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 internal const val TIMELINE_VISIBLE_LIMIT = 100
+internal const val TIMELINE_SEARCH_LIMIT = 64
 private const val TIMELINE_QUERY_LIMIT = TIMELINE_VISIBLE_LIMIT + 1
 
 enum class TimelineFilter { ALL, NETWORK, POWER, CALLBACK, TEST }
@@ -66,12 +67,26 @@ interface TimelineDao {
                 completedElapsedMillis - referenceElapsedMillis, NULL, NULL
             FROM callback_receipt
         )
-        WHERE :filter = 'ALL' OR kind = :filter
+        WHERE (:filter = 'ALL' OR kind = :filter)
+        AND (
+            :search = ''
+            OR CASE
+                WHEN :search GLOB '[1-5][0-9][0-9]' THEN
+                    kind = 'NETWORK' AND outcome = 'HTTP' AND numericValue = CAST(:search AS INTEGER)
+                ELSE instr(lower(evidenceId), lower(:search)) > 0
+                    OR lower(outcome) = lower(:search)
+                    OR lower(detail) = lower(:search)
+                    OR lower(contextGap) = lower(:search)
+            END
+        )
         ORDER BY wallTimeMillis DESC, kind, sequence DESC, evidenceId
         LIMIT $TIMELINE_QUERY_LIMIT
         """,
     )
-    fun rows(filter: String): Flow<List<TimelineRow>>
+    fun rows(
+        filter: String,
+        search: String = "",
+    ): Flow<List<TimelineRow>>
 }
 
 class TimelineRepository
@@ -79,5 +94,11 @@ class TimelineRepository
     constructor(
         private val dao: TimelineDao,
     ) {
-        fun rows(filter: TimelineFilter): Flow<List<TimelineRow>> = dao.rows(filter.name)
+        fun rows(
+            filter: TimelineFilter,
+            search: String = "",
+        ): Flow<List<TimelineRow>> {
+            require(search.length <= TIMELINE_SEARCH_LIMIT)
+            return dao.rows(filter.name, search.trim())
+        }
     }

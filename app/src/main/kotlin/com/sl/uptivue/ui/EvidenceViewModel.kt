@@ -91,9 +91,12 @@ class EvidenceViewModel
         private val _settingsWriteFailed = MutableStateFlow(false)
         val settingsWriteFailed = _settingsWriteFailed.asStateFlow()
 
-        fun timeline(filter: TimelineFilter): Flow<TimelineState> =
+        fun timeline(
+            filter: TimelineFilter,
+            search: String = "",
+        ): Flow<TimelineState> =
             timelineRepository
-                .rows(filter)
+                .rows(filter, search)
                 .map<List<TimelineRow>, TimelineState> { TimelineState.Ready(it) }
                 .catch { emit(TimelineState.Unavailable) }
 

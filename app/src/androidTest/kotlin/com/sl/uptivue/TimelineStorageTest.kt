@@ -158,6 +158,36 @@ class TimelineStorageTest {
         }
 
     @Test
+    fun literalSearchAppliesBeforeDisplayLimitAndRespectsSource() =
+        runBlocking {
+            val database = Room.inMemoryDatabaseBuilder(context, EvidenceDatabase::class.java).build()
+            try {
+                seedPoints(database)
+                seedNetwork(database)
+                val dao = database.callbackReceipts()
+                val oldest = callback(100)
+                assertEquals(ReceiptSave.SAVED, dao.record(oldest))
+                repeat(101) { assertEquals(ReceiptSave.SAVED, dao.record(callback(200))) }
+                val timeline = database.timeline()
+                assertTrue(timeline.rows("CALLBACK").first().none { it.evidenceId == oldest.evidenceId })
+                assertEquals(
+                    listOf(oldest.evidenceId),
+                    timeline.rows("ALL", oldest.evidenceId.uppercase()).first().map { it.evidenceId },
+                )
+                assertEquals(503L, timeline.rows("ALL", "503").first().single().numericValue)
+                assertTrue(timeline.rows("CALLBACK", "503").first().isEmpty())
+                assertEquals("NETWORK", timeline.rows("ALL", "unavailable").first().single().kind)
+                assertEquals(101, timeline.rows("CALLBACK", "own_scheduled_work").first().size)
+                assertTrue(timeline.rows("ALL", "%").first().isEmpty())
+                assertTrue(timeline.rows("ALL", "_").first().isEmpty())
+                dao.deleteHistory()
+                assertTrue(timeline.rows("ALL", oldest.evidenceId).first().isEmpty())
+            } finally {
+                database.close()
+            }
+        }
+
+    @Test
     fun displayBoundDoesNotDeleteOrReplaceRecords() =
         runBlocking {
             val database = Room.inMemoryDatabaseBuilder(context, EvidenceDatabase::class.java).build()
