@@ -2,16 +2,16 @@
 
 Approved development strategy: Product-First, Expectation-Driven, Evidence-Based, Resource-Efficient, Risk-Based Security, Autonomous, Release-Oriented Development.
 
-Current milestone: **M1 — Engineering Foundation (in progress)**. The roadmap is the delivery sequence for the complete approved scope in FEATURES.md and USER_SCENARIOS.md. M1 engineering foundation integration is active; M2/M3 implementation and technical validation proceed in parallel. M1–M8 implementation is owner-authorized; milestone completion still requires applicable exit evidence. This document does not itself authorize implementation, release publication or payment activation.
+Current delivery focus: **M2/M3 — First Usable Product and Core Reliability Platform**. The roadmap is the delivery sequence for the complete approved scope in FEATURES.md and USER_SCENARIOS.md. M1 protected engineering integration and post-merge CI are complete; physical acceptance remains. M2/M3 implementation and technical validation proceed in parallel. M1–M8 implementation is owner-authorized; milestone completion still requires applicable exit evidence. This document does not itself authorize implementation, release publication or payment activation.
 
 ## Milestone overview
 
 | Milestone | Target | Indicative version | Status |
 | --- | --- | --- | --- |
 | M0 | Product Definition | — | Complete |
-| M1 | Engineering Foundation | 0.1.0 | Active |
-| M2 | First Usable Product | 0.2.0 | Pending |
-| M3 | Core Reliability Platform | 0.3.0 | Pending |
+| M1 | Engineering Foundation | 0.1.0 | Integrated; physical acceptance pending |
+| M2 | First Usable Product | 0.2.0 | Active; integration/physical acceptance pending |
+| M3 | Core Reliability Platform | 0.3.0 | Active |
 | M4 | Intelligent Diagnostics | 0.4.0 | Pending |
 | M5 | Complete Free Edition | 0.5.0 | Pending |
 | M6 | Complete Pro Edition | 0.6.0 | Pending |

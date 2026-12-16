@@ -1,0 +1,7 @@
+# M3 passive default-network snapshot
+
+User-visible Diagnostics card reads Android's accessible default network and reported transport/validation/metering flags without DNS, HTTP or any own traffic. It uses existing ACCESS_NETWORK_STATE permission and the same platform capability mapping as the path observer. Explicit read, displayed timestamp, no persistence, background observer, new permissions, endpoint or network identifiers; not a claim of continuous monitoring, reliable Internet access or other app behavior. No accessible default, unavailable properties and observed capability values are distinct; if the default network changes during the read, return unavailable. Equal before/after network handles do not prove uninterrupted continuity, and no path epoch or coverage attestation is created. Existing manual/foreground probes are not affected.
+
+Three unit fixtures cover absent default, unavailable capabilities and changed default. Actual Android positive platform/UI observation still required. This is staged with periodic contract windows for the next coherent M3 batch, after existing exact-head checks settle. No capability acceptance or release claim.
+
+Exact PR25 baseline 8869c41: Android49727742494 passed app JVM unit tests; optimized49727742483 job153186222230 logged `PASS: actual Android default-network capability snapshot` and all six journeys passed. This establishes the point-only AOSP API33 UI observation; physical and continuity acceptance remain pending.

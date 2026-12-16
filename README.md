@@ -10,7 +10,7 @@
 [![Kotlin-first](https://img.shields.io/badge/Kotlin-first-7F52FF?logo=kotlin&logoColor=white)](ARCHITECTURE.md)
 [![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)](DESIGN.md)
 [![Local-first](https://img.shields.io/badge/Privacy-local--first-287D74)](PRIVACY.md)
-[![Project status](https://img.shields.io/badge/Status-M1%20foundation-E0A336)](ROADMAP.md)
+[![Project status](https://img.shields.io/badge/Status-M2%2FM3%20development-E0A336)](ROADMAP.md)
 [![Source available](https://img.shields.io/badge/Source-available-2856B8)](LICENSING.md)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-64748B)](LICENSE)
 [![Monetization: no ads or subscriptions](https://img.shields.io/badge/Model-Free%20%2B%20Pro-087F76)](MONETIZATION.md)
@@ -45,7 +45,7 @@ The approved engineering direction is Android 13 and later, Kotlin, Jetpack Comp
 
 ## Where things stand
 
-Product definition is complete and M1 engineering work has started. The first implementation is under development; no verified installable release or diagnostic capability is available yet.
+The engineering foundation (M1) is integrated. We're now developing the first usable workflows (M2/M3): explicit HTTPS checks, local history and recovery evidence, plus limited notification, scheduling and power diagnostics. Controlled Android 13 emulator tests have exercised these workflows on development candidates. Physical-device validation and the required integration reviews remain pending. There is no public installable release yet.
 
 Curious about the details?
 

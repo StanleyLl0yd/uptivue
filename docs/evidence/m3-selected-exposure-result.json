@@ -1,0 +1,1021 @@
+{
+  "run": 49741129566,
+  "job": 153229824560,
+  "sourceCommit": "3ef32c488a776a07a7e1ad4f6b30cc407f1fa6b5",
+  "evidenceCommit": "5cf101287c5173c0ab6acae9ae5167ad622ed6cb",
+  "artifact": 16971219883,
+  "artifactSha256": "48c38030acd206ab3489db1dbbdb3d74f441bb30fcad7f9e688315f26f4f5ff3",
+  "source": "Actual workflow log JSON and artifact listing; archive bytes not independently downloaded in this session.",
+  "queried": 464,
+  "unresolved": 0,
+  "unresolvedDetails": 0,
+  "graph": {
+    "source": "3ef32c488a776a07a7e1ad4f6b30cc407f1fa6b5",
+    "base": "8c02e41cb1f8c147e3504303f4247dc2d5ccbd0e",
+    "resolved_scopes": 75,
+    "selected_coordinates": 340,
+    "runtime_coordinates": 137,
+    "utp_locked_coordinates": 153,
+    "utp_selected_intersection": [
+      [
+        "com.google.auto",
+        "auto-common",
+        "1.2.1"
+      ],
+      [
+        "com.google.code.findbugs",
+        "jsr305",
+        "3.0.2"
+      ],
+      [
+        "com.google.code.gson",
+        "gson",
+        "2.11.0"
+      ],
+      [
+        "com.google.guava",
+        "listenablefuture",
+        "9999.0-empty-to-avoid-conflict-with-guava"
+      ],
+      [
+        "com.google.jimfs",
+        "jimfs",
+        "1.1"
+      ],
+      [
+        "com.sun.istack",
+        "istack-commons-runtime",
+        "3.0.8"
+      ],
+      [
+        "com.sun.xml.fastinfoset",
+        "FastInfoset",
+        "1.2.16"
+      ],
+      [
+        "commons-codec",
+        "commons-codec",
+        "1.17.1"
+      ],
+      [
+        "commons-io",
+        "commons-io",
+        "2.16.1"
+      ],
+      [
+        "commons-logging",
+        "commons-logging",
+        "1.2"
+      ],
+      [
+        "jakarta.activation",
+        "jakarta.activation-api",
+        "1.2.1"
+      ],
+      [
+        "jakarta.xml.bind",
+        "jakarta.xml.bind-api",
+        "2.3.2"
+      ],
+      [
+        "javax.inject",
+        "javax.inject",
+        "1"
+      ],
+      [
+        "net.java.dev.jna",
+        "jna",
+        "5.6.0"
+      ],
+      [
+        "net.java.dev.jna",
+        "jna-platform",
+        "5.6.0"
+      ],
+      [
+        "net.sf.kxml",
+        "kxml2",
+        "2.3.0"
+      ],
+      [
+        "org.apache.commons",
+        "commons-compress",
+        "1.27.1"
+      ],
+      [
+        "org.apache.httpcomponents",
+        "httpcore",
+        "4.4.16"
+      ],
+      [
+        "org.glassfish.jaxb",
+        "jaxb-runtime",
+        "2.3.2"
+      ],
+      [
+        "org.glassfish.jaxb",
+        "txw2",
+        "2.3.2"
+      ],
+      [
+        "org.jetbrains",
+        "annotations",
+        "23.0.0"
+      ],
+      [
+        "org.jetbrains.kotlin",
+        "kotlin-reflect",
+        "2.2.10"
+      ],
+      [
+        "org.jetbrains.kotlin",
+        "kotlin-stdlib",
+        "2.2.10"
+      ],
+      [
+        "org.jetbrains.kotlin",
+        "kotlin-stdlib-jdk7",
+        "2.2.10"
+      ],
+      [
+        "org.jetbrains.kotlin",
+        "kotlin-stdlib-jdk8",
+        "2.2.10"
+      ],
+      [
+        "org.jetbrains.kotlinx",
+        "kotlinx-coroutines-bom",
+        "1.9.0"
+      ],
+      [
+        "org.jetbrains.kotlinx",
+        "kotlinx-coroutines-core",
+        "1.9.0"
+      ],
+      [
+        "org.jetbrains.kotlinx",
+        "kotlinx-coroutines-core-jvm",
+        "1.9.0"
+      ],
+      [
+        "org.jvnet.staxex",
+        "stax-ex",
+        "1.8.1"
+      ]
+    ],
+    "delta": {
+      ":app:releaseAndroidTestCompileClasspath": {
+        "added": [
+          [
+            "com.squareup.okhttp3",
+            "okhttp",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp-android",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.18.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.18.1"
+          ]
+        ],
+        "removed": [
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.9.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.9.1"
+          ]
+        ]
+      },
+      ":app:releaseAndroidTestLintChecksClasspath": {
+        "added": [
+          [
+            "androidx.annotation",
+            "annotation",
+            "1.10.0"
+          ],
+          [
+            "androidx.annotation",
+            "annotation-jvm",
+            "1.10.0"
+          ],
+          [
+            "androidx.startup",
+            "startup-runtime",
+            "1.2.0"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp-android",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.18.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.18.1"
+          ]
+        ],
+        "removed": [
+          [
+            "androidx.annotation",
+            "annotation",
+            "1.9.1"
+          ],
+          [
+            "androidx.annotation",
+            "annotation-jvm",
+            "1.9.1"
+          ],
+          [
+            "androidx.startup",
+            "startup-runtime",
+            "1.1.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.9.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.9.1"
+          ]
+        ]
+      },
+      ":app:releaseAndroidTestRuntimeClasspath": {
+        "added": [
+          [
+            "androidx.annotation",
+            "annotation",
+            "1.10.0"
+          ],
+          [
+            "androidx.annotation",
+            "annotation-jvm",
+            "1.10.0"
+          ]
+        ],
+        "removed": [
+          [
+            "androidx.annotation",
+            "annotation",
+            "1.9.1"
+          ],
+          [
+            "androidx.annotation",
+            "annotation-jvm",
+            "1.9.1"
+          ]
+        ]
+      },
+      ":app:releaseCompileClasspath": {
+        "added": [
+          [
+            "com.squareup.okhttp3",
+            "okhttp",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp-android",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.18.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.18.1"
+          ]
+        ],
+        "removed": [
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.9.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.9.1"
+          ]
+        ]
+      },
+      ":app:releaseLintChecksClasspath": {
+        "added": [
+          [
+            "androidx.annotation",
+            "annotation",
+            "1.10.0"
+          ],
+          [
+            "androidx.annotation",
+            "annotation-jvm",
+            "1.10.0"
+          ],
+          [
+            "androidx.startup",
+            "startup-runtime",
+            "1.2.0"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp-android",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.18.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.18.1"
+          ]
+        ],
+        "removed": [
+          [
+            "androidx.annotation",
+            "annotation",
+            "1.9.1"
+          ],
+          [
+            "androidx.annotation",
+            "annotation-jvm",
+            "1.9.1"
+          ],
+          [
+            "androidx.startup",
+            "startup-runtime",
+            "1.1.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.9.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.9.1"
+          ]
+        ]
+      },
+      ":app:releaseRuntimeClasspath": {
+        "added": [
+          [
+            "androidx.annotation",
+            "annotation",
+            "1.10.0"
+          ],
+          [
+            "androidx.annotation",
+            "annotation-jvm",
+            "1.10.0"
+          ],
+          [
+            "androidx.startup",
+            "startup-runtime",
+            "1.2.0"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp-android",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.18.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.18.1"
+          ]
+        ],
+        "removed": [
+          [
+            "androidx.annotation",
+            "annotation",
+            "1.9.1"
+          ],
+          [
+            "androidx.annotation",
+            "annotation-jvm",
+            "1.9.1"
+          ],
+          [
+            "androidx.startup",
+            "startup-runtime",
+            "1.1.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.9.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.9.1"
+          ]
+        ]
+      },
+      ":app:releaseUnitTestCompileClasspath": {
+        "added": [
+          [
+            "com.squareup.okhttp3",
+            "mockwebserver",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "mockwebserver3",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp-android",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp-tls",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.18.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.18.1"
+          ]
+        ],
+        "removed": [
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.9.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.9.1"
+          ]
+        ]
+      },
+      ":app:releaseUnitTestLintChecksClasspath": {
+        "added": [
+          [
+            "androidx.annotation",
+            "annotation",
+            "1.10.0"
+          ],
+          [
+            "androidx.annotation",
+            "annotation-jvm",
+            "1.10.0"
+          ],
+          [
+            "androidx.startup",
+            "startup-runtime",
+            "1.2.0"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "mockwebserver",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "mockwebserver3",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp-android",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp-tls",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.18.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.18.1"
+          ]
+        ],
+        "removed": [
+          [
+            "androidx.annotation",
+            "annotation",
+            "1.9.1"
+          ],
+          [
+            "androidx.annotation",
+            "annotation-jvm",
+            "1.9.1"
+          ],
+          [
+            "androidx.startup",
+            "startup-runtime",
+            "1.1.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.9.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.9.1"
+          ]
+        ]
+      },
+      ":app:releaseUnitTestRuntimeClasspath": {
+        "added": [
+          [
+            "androidx.annotation",
+            "annotation",
+            "1.10.0"
+          ],
+          [
+            "androidx.annotation",
+            "annotation-jvm",
+            "1.10.0"
+          ],
+          [
+            "androidx.startup",
+            "startup-runtime",
+            "1.2.0"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "mockwebserver",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "mockwebserver3",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp-android",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okhttp3",
+            "okhttp-tls",
+            "5.5.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.18.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.18.1"
+          ]
+        ],
+        "removed": [
+          [
+            "androidx.annotation",
+            "annotation",
+            "1.9.1"
+          ],
+          [
+            "androidx.annotation",
+            "annotation-jvm",
+            "1.9.1"
+          ],
+          [
+            "androidx.startup",
+            "startup-runtime",
+            "1.1.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio",
+            "3.9.1"
+          ],
+          [
+            "com.squareup.okio",
+            "okio-jvm",
+            "3.9.1"
+          ]
+        ]
+      }
+    },
+    "excluded": [
+      {
+        "configuration": ":app:_internal-unified-test-platform-android-device-provider-ddmlib",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:_internal-unified-test-platform-android-driver-instrumentation",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:_internal-unified-test-platform-android-test-plugin",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:_internal-unified-test-platform-android-test-plugin-host-additional-test-output",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:_internal-unified-test-platform-android-test-plugin-host-apk-installer",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:_internal-unified-test-platform-android-test-plugin-host-coverage",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:_internal-unified-test-platform-android-test-plugin-host-device-info",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:_internal-unified-test-platform-android-test-plugin-host-emulator-control",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:_internal-unified-test-platform-android-test-plugin-host-logcat",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:_internal-unified-test-platform-android-test-plugin-result-listener-gradle",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:_internal-unified-test-platform-core",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:_internal-unified-test-platform-gradle-work-action",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:_internal-unified-test-platform-launcher",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:androidApis",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:androidJacocoAnt",
+        "reason": "not independently resolvable"
+      },
+      {
+        "configuration": ":app:androidTestDebugProtobuf",
+        "reason": "debug not built or accepted"
+      },
+      {
+        "configuration": ":app:debugProtobuf",
+        "reason": "debug not built or accepted"
+      },
+      {
+        "configuration": ":app:testDebugProtobuf",
+        "reason": "debug not built or accepted"
+      },
+      {
+        "configuration": ":app:testFixturesDebugProtobuf",
+        "reason": "debug not built or accepted"
+      }
+    ]
+  },
+  "selected_matches": [],
+  "runtime_matches": [],
+  "utp_matches": [
+    {
+      "coordinate": [
+        "com.google.guava",
+        "guava",
+        "32.0.1-jre"
+      ],
+      "ids": [
+        "GHSA-xxph-c9ww-hj94"
+      ]
+    },
+    {
+      "coordinate": [
+        "com.google.guava",
+        "guava",
+        "33.3.1-jre"
+      ],
+      "ids": [
+        "GHSA-xxph-c9ww-hj94"
+      ]
+    },
+    {
+      "coordinate": [
+        "io.netty",
+        "netty-codec",
+        "4.1.110.Final"
+      ],
+      "ids": [
+        "GHSA-3p8m-j85q-pgmj",
+        "GHSA-558v-64gr-wgg4",
+        "GHSA-mj4r-2hfc-f8p6"
+      ]
+    },
+    {
+      "coordinate": [
+        "io.netty",
+        "netty-codec",
+        "4.1.93.Final"
+      ],
+      "ids": [
+        "GHSA-3p8m-j85q-pgmj",
+        "GHSA-558v-64gr-wgg4",
+        "GHSA-mj4r-2hfc-f8p6"
+      ]
+    },
+    {
+      "coordinate": [
+        "io.netty",
+        "netty-codec-http",
+        "4.1.110.Final"
+      ],
+      "ids": [
+        "GHSA-38f8-5428-x5cv",
+        "GHSA-4mp9-239f-g9hg",
+        "GHSA-57rv-r2g8-2cj3",
+        "GHSA-6cqp-g7gg-8hr5",
+        "GHSA-6jqx-86gh-f27w",
+        "GHSA-84h7-rjj3-6jx4",
+        "GHSA-8c42-7qj2-3j46",
+        "GHSA-f6hv-jmp6-3vwv",
+        "GHSA-fghv-69vj-qj49",
+        "GHSA-gcjf-9mgh-3p7g",
+        "GHSA-hvcg-qmg6-jm4c",
+        "GHSA-jppx-w49h-x2qq",
+        "GHSA-m4cv-j2px-7723",
+        "GHSA-mvh2-crg5-v77c",
+        "GHSA-pwqr-wmgm-9rr8",
+        "GHSA-q4f6-jm68-57ww",
+        "GHSA-v8h7-rr48-vmmv",
+        "GHSA-xxqh-mfjm-7mv9"
+      ]
+    },
+    {
+      "coordinate": [
+        "io.netty",
+        "netty-codec-http",
+        "4.1.93.Final"
+      ],
+      "ids": [
+        "GHSA-38f8-5428-x5cv",
+        "GHSA-4mp9-239f-g9hg",
+        "GHSA-57rv-r2g8-2cj3",
+        "GHSA-5jpm-x58v-624v",
+        "GHSA-6cqp-g7gg-8hr5",
+        "GHSA-6jqx-86gh-f27w",
+        "GHSA-84h7-rjj3-6jx4",
+        "GHSA-8c42-7qj2-3j46",
+        "GHSA-f6hv-jmp6-3vwv",
+        "GHSA-fghv-69vj-qj49",
+        "GHSA-gcjf-9mgh-3p7g",
+        "GHSA-hvcg-qmg6-jm4c",
+        "GHSA-jppx-w49h-x2qq",
+        "GHSA-m4cv-j2px-7723",
+        "GHSA-mvh2-crg5-v77c",
+        "GHSA-pwqr-wmgm-9rr8",
+        "GHSA-q4f6-jm68-57ww",
+        "GHSA-v8h7-rr48-vmmv",
+        "GHSA-xxqh-mfjm-7mv9"
+      ]
+    },
+    {
+      "coordinate": [
+        "io.netty",
+        "netty-codec-http2",
+        "4.1.110.Final"
+      ],
+      "ids": [
+        "GHSA-563q-j3cm-6jxm",
+        "GHSA-5x3r-wrvg-rp6q",
+        "GHSA-93wv-jw9v-4972",
+        "GHSA-c2gf-v879-257j",
+        "GHSA-c69g-56f8-xwqj",
+        "GHSA-f6hv-jmp6-3vwv",
+        "GHSA-prj3-ccx8-p6x4",
+        "GHSA-w9fj-cfpg-grvv"
+      ]
+    },
+    {
+      "coordinate": [
+        "io.netty",
+        "netty-codec-http2",
+        "4.1.93.Final"
+      ],
+      "ids": [
+        "GHSA-563q-j3cm-6jxm",
+        "GHSA-5x3r-wrvg-rp6q",
+        "GHSA-93wv-jw9v-4972",
+        "GHSA-c2gf-v879-257j",
+        "GHSA-c69g-56f8-xwqj",
+        "GHSA-f6hv-jmp6-3vwv",
+        "GHSA-prj3-ccx8-p6x4",
+        "GHSA-w9fj-cfpg-grvv",
+        "GHSA-xpw8-rcwv-8f8p"
+      ]
+    },
+    {
+      "coordinate": [
+        "io.netty",
+        "netty-common",
+        "4.1.110.Final"
+      ],
+      "ids": [
+        "GHSA-389x-839f-4rhx",
+        "GHSA-xq3w-v528-46rv"
+      ]
+    },
+    {
+      "coordinate": [
+        "io.netty",
+        "netty-common",
+        "4.1.93.Final"
+      ],
+      "ids": [
+        "GHSA-389x-839f-4rhx",
+        "GHSA-xq3w-v528-46rv"
+      ]
+    },
+    {
+      "coordinate": [
+        "io.netty",
+        "netty-handler",
+        "4.1.110.Final"
+      ],
+      "ids": [
+        "GHSA-3qp7-7mw8-wx86",
+        "GHSA-4g8c-wm8x-jfhw",
+        "GHSA-c4c3-7fpv-j4q5",
+        "GHSA-c653-97m9-rcg9",
+        "GHSA-fccg-mwvh-qqg4",
+        "GHSA-x4gw-5cx5-pgmh"
+      ]
+    },
+    {
+      "coordinate": [
+        "io.netty",
+        "netty-handler",
+        "4.1.93.Final"
+      ],
+      "ids": [
+        "GHSA-3qp7-7mw8-wx86",
+        "GHSA-4g8c-wm8x-jfhw",
+        "GHSA-6mjq-h674-j845",
+        "GHSA-c4c3-7fpv-j4q5",
+        "GHSA-c653-97m9-rcg9",
+        "GHSA-fccg-mwvh-qqg4",
+        "GHSA-x4gw-5cx5-pgmh"
+      ]
+    },
+    {
+      "coordinate": [
+        "io.netty",
+        "netty-handler-proxy",
+        "4.1.110.Final"
+      ],
+      "ids": [
+        "GHSA-45q3-82m4-75jr"
+      ]
+    },
+    {
+      "coordinate": [
+        "io.netty",
+        "netty-handler-proxy",
+        "4.1.93.Final"
+      ],
+      "ids": [
+        "GHSA-45q3-82m4-75jr"
+      ]
+    },
+    {
+      "coordinate": [
+        "org.apache.commons",
+        "commons-lang3",
+        "3.16.0"
+      ],
+      "ids": [
+        "GHSA-j288-q9x7-2f5v"
+      ]
+    },
+    {
+      "coordinate": [
+        "org.apache.httpcomponents",
+        "httpclient",
+        "4.5.6"
+      ],
+      "ids": [
+        "GHSA-7r82-7xv7-xcpj"
+      ]
+    },
+    {
+      "coordinate": [
+        "org.bouncycastle",
+        "bcpkix-jdk18on",
+        "1.79"
+      ],
+      "ids": [
+        "GHSA-wg6q-6289-32hp"
+      ]
+    },
+    {
+      "coordinate": [
+        "org.bouncycastle",
+        "bcprov-jdk18on",
+        "1.79"
+      ],
+      "ids": [
+        "GHSA-574f-3g2m-x479",
+        "GHSA-9pwp-9qqc-pr26",
+        "GHSA-c3fc-8qff-9hwx",
+        "GHSA-p93r-85wp-75v3",
+        "GHSA-qp49-qgx5-5m26"
+      ]
+    }
+  ],
+  "priorAdvisoryComparison": {
+    "historicalIds": 51,
+    "currentIds": 49,
+    "added": [],
+    "removed": [
+      "GHSA-2363-cqg2-863c",
+      "GHSA-3677-xxcr-wjqv"
+    ]
+  },
+  "limits": "Version-match evidence only. Static analysis tool inputs unchanged; historical UTP scopes not independently resolvable. No independent approval."
+}

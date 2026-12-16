@@ -1,0 +1,11 @@
+# M3 event-window candidate
+
+Implementation candidate only; no test result or source-coverage claim.
+
+The pure core resolves one already-defined monotonic event window against a specific contract revision, opaque source identity and process/session epoch. Window boundaries are inclusive; a matching observation up to the configured deadline is on time, and a matching observation after the deadline through the configured acceptance end is late. A point outside the window or later than the evaluation moment cannot satisfy it. Before the acceptance end has passed, absence remains pending, not a confirmed violation.
+
+A known false prerequisite is not applicable; unknown applicability and a different epoch remain unknown. Evidence IDs accompany the derived result. Matching points can establish an observed event, not continuous source availability or third-party send time. An absent observation can be reported only after the closed window and with a single complete verified continuity attestation through the acceptance end, no overlapping explicit gap, and complete retained observations. Partial intervals are not joined, and a point alone never establishes coverage. Conflicting duplicate evidence is unknown; identical duplicates and arrival order do not alter earliest-match selection.
+
+The current source adapters do not establish continuous coverage for these contracts. No adapter may manufacture such an attestation from listener connection, permission, process uptime, occasional samples or saved receipts. Periodic/heartbeat window generation, local civil-time and timezone policy, real applicability resolution, deduplication across windows, durable recorder binding, contract editor and source-specific UI remain outstanding. The provisional window-boundary rule is an implementation decision within approved scope, not a product quota or claim that U02 is accepted.
+
+Eleven JUnit methods cover positive, late, absence, pending, partial/gap/unknown, wrong scope/epoch, duplicate/conflict, out-of-order and invalid-window cases. Not executed on the approved toolchain yet. No runtime, dependency, Android schema, permission, signing, release or workflow changes in this candidate.

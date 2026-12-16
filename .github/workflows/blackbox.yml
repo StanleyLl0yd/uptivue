@@ -65,7 +65,7 @@ jobs:
           python3 scripts/verify_apk_signer.py "$RUNNER_TEMP/apk-signature.txt" "$expected"
           "$tools/zipalign" -c -P 16 -v 4 "$apk"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
-          grep -F "package: name='com.sl.uptivue' versionCode='1' versionName='0.1.0'" "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='com.sl.uptivue' versionCode='2' versionName='0.2.0'" "$RUNNER_TEMP/badging.txt"
           grep -F "sdkVersion:'33'" "$RUNNER_TEMP/badging.txt"
           grep -F "targetSdkVersion:'37'" "$RUNNER_TEMP/badging.txt"
           if grep -F "application-debuggable" "$RUNNER_TEMP/badging.txt"; then exit 1; fi
@@ -91,7 +91,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           script: >-
-            python3 scripts/release_blackbox.py --serial emulator-5554
+            python3 scripts/run_blackbox.py --serial emulator-5554
             --apk app/build/outputs/apk/release/app-release.apk
             --expected-cert "$(keytool -exportcert -keystore "$UPTIVUE_CI_KEYSTORE" -alias ci -storepass ci-only | sha256sum | cut -d' ' -f1)"
       - name: Upload verification reports (no installable packages)

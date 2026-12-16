@@ -3,13 +3,19 @@ package com.sl.uptivue.ui
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sl.uptivue.core.resource.MonitoringIntensity
 import com.sl.uptivue.data.EvidenceRepository
 import com.sl.uptivue.data.SettingsRepository
 import com.sl.uptivue.data.TestEvidenceRow
 import com.sl.uptivue.data.ThemePreference
+import com.sl.uptivue.data.TimelineFilter
+import com.sl.uptivue.data.TimelineRepository
+import com.sl.uptivue.data.TimelineRow
+import com.sl.uptivue.data.UserSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +49,7 @@ sealed interface SettingsState {
 
     data class Ready(
         val theme: ThemePreference,
+        val intensity: MonitoringIntensity,
     ) : SettingsState
 }
 
@@ -53,6 +60,7 @@ class EvidenceViewModel
     constructor(
         private val repository: EvidenceRepository,
         private val settings: SettingsRepository,
+        private val timelineRepository: TimelineRepository,
     ) : ViewModel() {
         private val historyAttempt = MutableStateFlow(0)
         val history: StateFlow<HistoryState> =
@@ -68,9 +76,9 @@ class EvidenceViewModel
         val settingsState: StateFlow<SettingsState> =
             settingsAttempt
                 .flatMapLatest {
-                    settings.theme
-                        .map<ThemePreference?, SettingsState> {
-                            if (it == null) SettingsState.Unavailable else SettingsState.Ready(it)
+                    settings.preferences
+                        .map<UserSettings?, SettingsState> {
+                            if (it == null) SettingsState.Unavailable else SettingsState.Ready(it.theme, it.intensity)
                         }.onStart { emit(SettingsState.Loading) }
                         .catch { error ->
                             Log.w("UptivueSettings", "Read failed: " + error.javaClass.simpleName)
@@ -83,6 +91,12 @@ class EvidenceViewModel
         private val _settingsWriteFailed = MutableStateFlow(false)
         val settingsWriteFailed = _settingsWriteFailed.asStateFlow()
 
+        fun timeline(filter: TimelineFilter): Flow<TimelineState> =
+            timelineRepository
+                .rows(filter)
+                .map<List<TimelineRow>, TimelineState> { TimelineState.Ready(it) }
+                .catch { emit(TimelineState.Unavailable) }
+
         fun retryHistory() {
             historyAttempt.value += 1
         }
@@ -91,15 +105,19 @@ class EvidenceViewModel
             settingsAttempt.value += 1
         }
 
+        fun setTheme(theme: ThemePreference) = saveSettings { settings.setTheme(theme) }
+
+        fun setIntensity(intensity: MonitoringIntensity) = saveSettings { settings.setIntensity(intensity) }
+
         // Fail closed at the UI boundary; cancellation still propagates.
         @Suppress("TooGenericExceptionCaught")
-        fun setTheme(theme: ThemePreference) {
+        private fun saveSettings(operation: suspend () -> Unit) {
             if (_settingsSaving.value || settingsState.value !is SettingsState.Ready) return
             _settingsSaving.value = true
             _settingsWriteFailed.value = false
             viewModelScope.launch {
                 try {
-                    settings.setTheme(theme)
+                    operation()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {

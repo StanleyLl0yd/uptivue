@@ -7,6 +7,7 @@ import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
 import androidx.datastore.dataStoreFile
 import com.google.protobuf.InvalidProtocolBufferException
+import com.sl.uptivue.core.resource.MonitoringIntensity
 import com.sl.uptivue.settings.AppSettings
 import dagger.Module
 import dagger.Provides
@@ -20,6 +21,11 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 enum class ThemePreference { SYSTEM, LIGHT, DARK }
+
+data class UserSettings(
+    val theme: ThemePreference,
+    val intensity: MonitoringIntensity,
+)
 
 object SettingsSerializer : Serializer<AppSettings> {
     override val defaultValue = AppSettings.getDefaultInstance()
@@ -51,21 +57,46 @@ object SettingsModule {
         )
 }
 
+private fun AppSettings.Theme.toPreference(): ThemePreference? =
+    when (this) {
+        AppSettings.Theme.SYSTEM -> ThemePreference.SYSTEM
+        AppSettings.Theme.LIGHT -> ThemePreference.LIGHT
+        AppSettings.Theme.DARK -> ThemePreference.DARK
+        else -> null
+    }
+
+private fun AppSettings.Intensity.toPreference(): MonitoringIntensity? =
+    when (this) {
+        AppSettings.Intensity.BALANCED -> MonitoringIntensity.BALANCED
+        AppSettings.Intensity.ECO -> MonitoringIntensity.ECO
+        AppSettings.Intensity.ENHANCED -> MonitoringIntensity.ENHANCED
+        else -> null
+    }
+
 @Singleton
 class SettingsRepository
     @Inject
     constructor(
         private val store: DataStore<AppSettings>,
     ) {
-        val theme =
+        val theme = store.data.map { it.theme.toPreference() }
+
+        val preferences =
             store.data.map { settings ->
-                when (settings.theme) {
-                    AppSettings.Theme.SYSTEM -> ThemePreference.SYSTEM
-                    AppSettings.Theme.LIGHT -> ThemePreference.LIGHT
-                    AppSettings.Theme.DARK -> ThemePreference.DARK
-                    else -> null
-                }
+                val theme = settings.theme.toPreference()
+                val intensity = settings.intensity.toPreference()
+                if (theme == null || intensity == null) null else UserSettings(theme, intensity)
             }
+
+        suspend fun setIntensity(intensity: MonitoringIntensity) {
+            val value =
+                when (intensity) {
+                    MonitoringIntensity.BALANCED -> AppSettings.Intensity.BALANCED
+                    MonitoringIntensity.ECO -> AppSettings.Intensity.ECO
+                    MonitoringIntensity.ENHANCED -> AppSettings.Intensity.ENHANCED
+                }
+            store.updateData { it.toBuilder().setIntensity(value).build() }
+        }
 
         suspend fun setTheme(theme: ThemePreference) {
             val value =
