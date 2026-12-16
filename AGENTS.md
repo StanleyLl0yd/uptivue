@@ -2,7 +2,7 @@
 
 Read PRODUCT.md, FEATURES.md, USER_SCENARIOS.md, ARCHITECTURE.md, SECURITY.md, PRIVACY.md, EVIDENCE_MODEL.md, RELIABILITY_MATRIX.md, PERFORMANCE.md, TESTING.md, RELEASE_CRITERIA.md, ROADMAP.md, DEVELOPMENT.md, BRAND.md, DESIGN.md, LICENSING.md, MONETIZATION.md and CHECKPOINT.md before work. Approved decisions in docs/adr are binding; pending proposals are not approvals.
 
-Current scope: owner authorized implementation of the complete approved M1–M8 scope on 2026-12-09. M1 engineering foundation is active. Proceed autonomously through the approved milestones; publish only authorized releases after all applicable gates. Do not decide pending brand production details, pricing, numerical Free/Pro limits, end-user and contribution terms on the owner's behalf.
+Current scope: owner authorized implementation of the complete approved M1–M8 scope on 2026-12-09. M1 engineering foundation is integrated and post-merge verified; M2/M3 are active. Proceed autonomously through the approved milestones; publish only authorized releases after all applicable gates. Do not decide pending brand production details, pricing, numerical Free/Pro limits, end-user and contribution terms on the owner's behalf.
 
 Prefer usable, secure, evidence-backed functionality, simple architecture and measured improvements over speculation. Reuse existing verified evidence; do not repeat unchanged work. Continue from the repository checkpoint across environments. Keep comments minimal, necessary and in English. Use focused changes, relevant tests and protected PR integration. Never bypass repository rules or fabricate approvals, results or device evidence.
 
