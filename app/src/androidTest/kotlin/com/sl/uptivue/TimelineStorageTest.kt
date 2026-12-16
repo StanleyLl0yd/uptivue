@@ -188,7 +188,7 @@ class TimelineStorageTest {
                         "INSERT INTO callback_receipt (evidenceId, sessionId, source, wallTimeMillis, " +
                             "startedElapsedMillis, referenceElapsedMillis, completedElapsedMillis) " +
                             "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                        arrayOf(
+                        arrayOf<Any>(
                             row.evidenceId,
                             row.sessionId,
                             row.source,
