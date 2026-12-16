@@ -54,6 +54,7 @@ class HttpsEndpoint private constructor(
 
         private fun validUrl(url: HttpUrl): Boolean =
             url.isHttps &&
+                url.toString().length <= MAX_ENDPOINT_LENGTH &&
                 url.encodedUsername.isEmpty() &&
                 url.encodedPassword.isEmpty() &&
                 noUrlExtras(url)

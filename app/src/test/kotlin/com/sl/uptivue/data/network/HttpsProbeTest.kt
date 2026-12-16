@@ -45,6 +45,18 @@ class HttpsProbeTest {
         }
     }
 
+    @Test
+    fun canonicalEndpointFitsTheSameBoundAndCanBeReopened() {
+        val base = "https://example.test/"
+        val count = (2048 - base.length) / 6
+        val input = base + "é".repeat(count) + "a".repeat(2048 - base.length - count * 6)
+        val canonical = requireNotNull(HttpsEndpoint.parse(input)).url.toString()
+        assertEquals(2048, canonical.length)
+        assertEquals(canonical, HttpsEndpoint.parse(canonical)?.url?.toString())
+        assertNull(HttpsEndpoint.parse(input + "a"))
+        assertNull(HttpsEndpoint.parse(base + "é".repeat(1000)))
+    }
+
     @Test fun endpointPolicy() {
         for (valid in listOf(
             "https://example.test/health",

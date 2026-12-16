@@ -90,6 +90,29 @@ class AvailabilityStorageTest {
         }
 
     @Test
+    fun unicodeEndpointSurvivesEncryptedPersistenceAndReopen() =
+        runBlocking {
+            val name = "endpoint-roundtrip-${UUID.randomUUID()}.db"
+            val input = "https://example.test/" + "é".repeat(330)
+            val canonical = "https://example.test/" + "%C3%A9".repeat(330)
+            try {
+                var savedId: UUID? = null
+                withDatabase(name) { database ->
+                    val store = AvailabilityStore(database.availability(), EndpointCipher())
+                    savedId = requireNotNull(store.create(requireNotNull(HttpsEndpoint.parse(input)), 0))
+                    assertEquals(canonical, store.load(requireNotNull(savedId))?.address())
+                }
+                withDatabase(name) { database ->
+                    val store = AvailabilityStore(database.availability(), EndpointCipher())
+                    assertEquals(canonical, store.load(requireNotNull(savedId))?.address())
+                }
+            } finally {
+                context.deleteDatabase(name)
+            }
+            Unit
+        }
+
+    @Test
     fun migratedV2PreservesExistingContractAndObservation() =
         runBlocking {
             val name = "stage-migration-${UUID.randomUUID()}.db"
