@@ -10,7 +10,7 @@
 [![Kotlin-first](https://img.shields.io/badge/Kotlin-first-7F52FF?logo=kotlin&logoColor=white)](ARCHITECTURE.md)
 [![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)](DESIGN.md)
 [![Локальная обработка](https://img.shields.io/badge/Privacy-local--first-287D74)](PRIVACY.md)
-[![Разработка основы M1](https://img.shields.io/badge/Status-M1%20foundation-E0A336)](ROADMAP.md)
+[![Разработка M2/M3](https://img.shields.io/badge/Status-M2%2FM3%20development-E0A336)](ROADMAP.md)
 [![Исходный код доступен](https://img.shields.io/badge/Source-available-2856B8)](LICENSING.md)
 [![Лицензия PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-64748B)](LICENSE)
 [![Модель: без рекламы и подписок](https://img.shields.io/badge/Model-Free%20%2B%20Pro-087F76)](MONETIZATION.md)
@@ -45,7 +45,7 @@ Uptivue проектируется с расчётом на локальную �
 
 ## На каком мы этапе
 
-Концепция и состав функций согласованы. Началась разработка технической основы (M1). Подтверждённых установочных релизов и проверенных возможностей диагностики пока нет.
+Техническая основа M1 уже интегрирована. Сейчас разрабатываем первые полезные сценарии (M2/M3): явные HTTPS-проверки, локальную историю и подтверждение восстановления, ограниченные проверки уведомлений, фоновых задач и состояния питания. Эти сценарии проверялись на кандидатах разработки в контролируемом эмуляторе Android 13. Испытания на физических устройствах и обязательные проверки перед интеграцией ещё предстоят. Общедоступного установочного релиза пока нет.
 
 Подробнее о проекте (техническая документация на английском):
 
