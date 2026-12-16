@@ -43,13 +43,18 @@ internal fun LazyListScope.integrityOverview(model: EvidenceViewModel) {
             Text(stringResource(R.string.integrity_access_limit))
             Text(stringResource(R.string.integrity_limit))
             when (val current = history) {
-                IntegrityHistoryState.Loading -> Text(stringResource(R.string.working))
+                IntegrityHistoryState.Loading -> {
+                    Text(stringResource(R.string.working))
+                }
+
                 IntegrityHistoryState.Unavailable -> {
                     Text(stringResource(R.string.integrity_unavailable))
                     OutlinedButton(onClick = { attempt += 1 }) { Text(stringResource(R.string.retry)) }
                 }
 
-                is IntegrityHistoryState.Ready -> RetainedSourcePoints(current.points)
+                is IntegrityHistoryState.Ready -> {
+                    RetainedSourcePoints(current.points)
+                }
             }
         }
     }

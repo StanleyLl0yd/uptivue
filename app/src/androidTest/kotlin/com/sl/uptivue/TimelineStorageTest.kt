@@ -200,15 +200,21 @@ class TimelineStorageTest {
                 val callbacks = database.callbackReceipts()
                 assertEquals(ReceiptSave.SAVED, callbacks.record(callback(400)))
                 assertEquals(ReceiptSave.SAVED, callbacks.record(callback(350)))
-                val notification = callback(450).copy(
-                    source = "SELECTED_NOTIFICATION_POST",
-                    referenceElapsedMillis = 10,
-                )
+                val notification =
+                    callback(450).copy(
+                        source = "SELECTED_NOTIFICATION_POST",
+                        referenceElapsedMillis = 10,
+                    )
                 assertEquals(ReceiptSave.SAVED, callbacks.record(notification))
                 val points = timeline.retainedSourcePoints().first().associate { it.source to it.wallTimeMillis }
                 assertEquals(
-                    mapOf("NETWORK" to 300L, "POWER" to 200L, "NOTIFICATION" to 450L,
-                        "SCHEDULE" to 350L, "TEST" to 100L),
+                    mapOf(
+                        "NETWORK" to 300L,
+                        "POWER" to 200L,
+                        "NOTIFICATION" to 450L,
+                        "SCHEDULE" to 350L,
+                        "TEST" to 100L,
+                    ),
                     points,
                 )
                 callbacks.deleteHistory()
