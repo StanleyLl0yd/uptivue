@@ -19,3 +19,23 @@
 -keep class androidx.datastore.core.DataStoreFactory { *; }
 -keep class androidx.datastore.core.CorruptionException { *; }
 -keep class androidx.datastore.core.DataStore { *; }
+
+-keep class com.sl.uptivue.data.system.PowerSnapshotDao { *; }
+-keep class com.sl.uptivue.data.system.PowerSnapshotRow { *; }
+
+# Preserve the exact migration getter used by the separately shrunk test APK.
+-keep class com.sl.uptivue.data.system.PowerSnapshotStoreKt {
+    public static androidx.room.migration.Migration getPOWER_SNAPSHOT_MIGRATION();
+}
+
+# Exact white-box receipt types and migration entry point, CI instrumentation only.
+-keep class com.sl.uptivue.data.CallbackReceiptDao { *; }
+-keep class com.sl.uptivue.data.CallbackReceiptRow { *; }
+-keep class com.sl.uptivue.data.ReceiptSave { *; }
+-keep class com.sl.uptivue.data.CallbackReceiptStoreKt {
+    public static androidx.room.migration.Migration getCALLBACK_RECEIPT_MIGRATION();
+}
+
+# Read-only combined history fixtures, CI instrumentation only.
+-keep class com.sl.uptivue.data.TimelineDao { *; }
+-keep class com.sl.uptivue.data.TimelineRow { *; }

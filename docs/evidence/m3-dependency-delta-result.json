@@ -1,0 +1,92 @@
+{
+  "sourceCommit": "4661684ebfe943f5b1c81d084a7f9b13489348d8",
+  "run": 49287232222,
+  "artifact": 16752268646,
+  "archiveSha256": "6e9c1b931cd0f178bbbbebf8c987e13009d897074cf1877210c200502ceb8ccb",
+  "summarySha256": "e2896f0f46756a98f23c47bf91876ef0a25ef9b2c6c40345b2bab8199566a5f7",
+  "advisoriesSha256": "5726789cac5d80779c07c9636bce8a8473ac67add64ec534067d0535aee99294",
+  "pomSourcesSha256": "235ab9295ca2223bbb895e0a3eb480697d95791050e602ce68ff78aaa19943cd",
+  "rows": [
+    {
+      "coordinate": "androidx.annotation:annotation:1.10.0",
+      "pomSha256": "880f7bf4b35d060746cbef319d4a052b4bd826bb71b40500e55319721ffa4e76",
+      "runtime": true,
+      "method": "license_only_published_checksum",
+      "declaredLicense": "Apache-2.0",
+      "osvMatches": []
+    },
+    {
+      "coordinate": "androidx.annotation:annotation-jvm:1.10.0",
+      "pomSha256": "5eece0903b4810aa1da85414dc4c2746046d878a543aa12dd4f1fe74171f7506",
+      "runtime": true,
+      "method": "license_only_published_checksum",
+      "declaredLicense": "Apache-2.0",
+      "osvMatches": []
+    },
+    {
+      "coordinate": "androidx.startup:startup-runtime:1.2.0",
+      "pomSha256": "69594163d8bb148df97a9fbb5aa8a92486bb8961db5f73871b8a84122616593b",
+      "runtime": true,
+      "method": "license_only_published_checksum",
+      "declaredLicense": "Apache-2.0",
+      "osvMatches": []
+    },
+    {
+      "coordinate": "com.squareup.okhttp3:mockwebserver:5.5.1",
+      "pomSha256": "3d909e56dc15f0e579e68e46a981d5f3034a019eb5751a49b0bf9621b124e3b1",
+      "runtime": false,
+      "method": "license_only_two_authoritative_downloads",
+      "declaredLicense": "Apache-2.0",
+      "osvMatches": []
+    },
+    {
+      "coordinate": "com.squareup.okhttp3:mockwebserver3:5.5.1",
+      "pomSha256": "c37e2d3701e917d929d969e65850c414d95f981bdf0d1c5ed05475ccec1cd146",
+      "runtime": false,
+      "method": "license_only_two_authoritative_downloads",
+      "declaredLicense": "Apache-2.0",
+      "osvMatches": []
+    },
+    {
+      "coordinate": "com.squareup.okhttp3:okhttp:5.5.1",
+      "pomSha256": "a834a8f02cbcaaf6a3968b439596e14d528a32160d4b235d95f2ab51163bbf2f",
+      "runtime": true,
+      "method": "license_only_two_authoritative_downloads",
+      "declaredLicense": "Apache-2.0",
+      "osvMatches": []
+    },
+    {
+      "coordinate": "com.squareup.okhttp3:okhttp-android:5.5.1",
+      "pomSha256": "d9aa6a615a54146f08ce0e298b382e79ebe310161992040b07ed52ed29de8c3b",
+      "runtime": true,
+      "method": "license_only_two_authoritative_downloads",
+      "declaredLicense": "Apache-2.0",
+      "osvMatches": []
+    },
+    {
+      "coordinate": "com.squareup.okhttp3:okhttp-tls:5.5.1",
+      "pomSha256": "85fc3a7ef2d6e2d190fa504004ef5f42d2ff85a1169b135bc7470bf552b5a2eb",
+      "runtime": false,
+      "method": "license_only_two_authoritative_downloads",
+      "declaredLicense": "Apache-2.0",
+      "osvMatches": []
+    },
+    {
+      "coordinate": "com.squareup.okio:okio:3.18.1",
+      "pomSha256": "3320a24236b2b43db1515b56587b18a8a1cdf238f4465e20e3e19e5f4fd10214",
+      "runtime": true,
+      "method": "license_only_two_authoritative_downloads",
+      "declaredLicense": "Apache-2.0",
+      "osvMatches": []
+    },
+    {
+      "coordinate": "com.squareup.okio:okio-jvm:3.18.1",
+      "pomSha256": "6457712bf7dfdfa0d1b25a303600288c34a1ff8613d55c24c8c99bcc63301dd0",
+      "runtime": true,
+      "method": "license_only_two_authoritative_downloads",
+      "declaredLicense": "Apache-2.0",
+      "osvMatches": []
+    }
+  ],
+  "scope": "License-only declaration evidence and exact-version OSV query at acquisition time; not build hash admission, reachability, legal clearance, independent review or release disposition."
+}

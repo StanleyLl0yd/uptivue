@@ -1,7 +1,11 @@
 package com.sl.uptivue
 
+import android.app.ActivityManager
+import android.app.job.JobScheduler
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.database.sqlite.SQLiteDatabase
+import android.os.PowerManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -34,23 +38,106 @@ class ReleaseSmokeTest {
         return context.getString(id)
     }
 
-    private fun expect(name: String) {
-        val label = label(name)
-        assertTrue("Missing: $label", device.wait(Until.hasObject(By.text(label)), 15_000))
+    private fun expect(name: String) = expectText(label(name))
+
+    private fun expectText(label: String) {
+        val selector = By.text(label)
+        if (device.wait(Until.hasObject(selector), 3_000)) return
+        val width = device.displayWidth
+        val height = device.displayHeight
+        for (down in listOf(true, false)) {
+            repeat(12) {
+                val from = if (down) height * 3 / 4 else height / 3
+                val to = if (down) height / 3 else height * 3 / 4
+                device.swipe(width / 2, from, width / 2, to, 40)
+                device.waitForIdle(1_000)
+                if (device.wait(Until.hasObject(selector), 1_000)) return
+            }
+        }
+        val knownStates =
+            listOf(
+                "test_idle",
+                "working",
+                "test_full",
+                "storage_unavailable",
+                "test_recorded",
+                "power_unobserved",
+                "power_history_loaded",
+                "power_history_failed",
+                "power_history_deleted",
+            )
+        val visibleStates = knownStates.filter { device.hasObject(By.text(label(it))) }
+        assertTrue(
+            "Missing: $label; visible storage states: $visibleStates",
+            device.wait(Until.hasObject(selector), 3_000),
+        )
     }
 
     private fun tap(name: String) {
-        expect(name)
-        device.findObject(By.text(label(name))).click()
+        repeat(8) {
+            expect(name)
+            val node = device.findObject(By.text(label(name)))
+            val control =
+                requireNotNull(
+                    generateSequence(node) { it.parent }.firstOrNull {
+                        it.isEnabled && (it.isClickable || it.isCheckable)
+                    },
+                ) { "No enabled actionable control for $name" }
+            val bounds = control.visibleBounds
+            assertTrue("No visible bounds for $name", bounds.width() > 0 && bounds.height() > 0)
+            val viewport = generateSequence(control.parent) { it.parent }.firstOrNull { it.isScrollable }?.visibleBounds
+            val clippedTop = viewport != null && bounds.top <= viewport.top
+            val clippedBottom = viewport != null && bounds.bottom >= viewport.bottom
+            if (viewport == null || (!clippedTop && !clippedBottom)) {
+                assertTrue("Input injection failed for $name", device.click(bounds.centerX(), bounds.centerY()))
+                device.waitForIdle(1_000)
+                return
+            }
+            val x = viewport.left + viewport.width() * 4 / 5
+            val upper = viewport.top + viewport.height() * 2 / 5
+            val lower = viewport.top + viewport.height() * 3 / 5
+            val from = if (clippedTop) upper else lower
+            val to = if (clippedTop) lower else upper
+            device.swipe(x, from, x, to, 30)
+            device.waitForIdle(1_000)
+        }
+        throw AssertionError("Action remained clipped: $name")
     }
+
+    private fun persistedCount(query: String): String =
+        runCatching {
+            SQLiteDatabase
+                .openDatabase(context.getDatabasePath("evidence.db").path, null, SQLiteDatabase.OPEN_READONLY)
+                .use { db ->
+                    db.rawQuery(query, null).use { cursor ->
+                        check(cursor.moveToFirst())
+                        cursor.getInt(0).toString()
+                    }
+                }
+        }.getOrDefault("unavailable")
 
     @Test fun recordAndInspect() {
         tap("diagnostics")
         expect("test_explanation")
         tap("record_test")
-        expect("test_recorded")
+        try {
+            expect("test_recorded")
+        } catch (failure: AssertionError) {
+            val count = persistedCount("SELECT COUNT(*) FROM test_evidence")
+            throw AssertionError("Synthetic record UI assertion failed; persisted count: $count", failure)
+        }
         tap("history")
         expect("point_coverage")
+        tap("timeline_open")
+        expect("timeline_scope")
+        expectText(quantityLabel("timeline_count", 1))
+        expect("timeline_point")
+        tap("timeline_network")
+        expect("timeline_empty")
+        expectText(quantityLabel("timeline_count", 0))
+        tap("timeline_all")
+        expectText(quantityLabel("timeline_count", 1))
+        tap("timeline_close")
         tap("settings")
         tap("dark_theme")
         device.waitForIdle()
@@ -62,7 +149,112 @@ class ReleaseSmokeTest {
         expect("point_coverage")
         tap("delete_tests")
         expect("no_tests")
+        tap("timeline_open")
+        expect("timeline_empty")
+        expectText(quantityLabel("timeline_count", 0))
+        tap("timeline_close")
         tap("overview")
         expect("coverage_unknown")
+    }
+
+    @Test
+    fun inspectPowerSnapshot() {
+        tap("diagnostics")
+        expect("power_unobserved")
+        tap("power_read")
+        expect("power_snapshot_saved")
+        val power = requireNotNull(context.getSystemService(PowerManager::class.java))
+        val activity = requireNotNull(context.getSystemService(ActivityManager::class.java))
+        expectFlag("power_saver", power.isPowerSaveMode)
+        expectFlag("power_idle", power.isDeviceIdleMode)
+        expectFlag("power_background_restriction", activity.isBackgroundRestricted)
+        expectFlag("power_allowlist", power.isIgnoringBatteryOptimizations(context.packageName))
+    }
+
+    @Test
+    fun retainedPowerHistoryAndDeletion() {
+        tap("diagnostics")
+        expect("power_unobserved")
+        val countQuery = "SELECT COUNT(*) FROM power_snapshot"
+        assertEquals("1", persistedCount(countQuery))
+        tap("power_history_load")
+        expect("power_history_loaded")
+        expectText(quantityLabel("power_history_count", 1))
+        tap("power_history_delete")
+        tap("network_delete_confirm")
+        expect("power_history_deleted")
+        expectText(quantityLabel("power_history_count", 0))
+        assertEquals("0", persistedCount(countQuery))
+    }
+
+    private fun quantityLabel(
+        name: String,
+        count: Int,
+    ): String {
+        val id = context.resources.getIdentifier(name, "string", context.packageName)
+        assertTrue(id != 0)
+        return context.getString(id, count)
+    }
+
+    @Test
+    fun notificationAccessDeniedLeavesObservationUnavailable() {
+        tap("diagnostics")
+        expect("notification_access_denied")
+        expect("notification_idle")
+        expect("notification_source")
+        val field = requireNotNull(device.findObject(By.clazz("android.widget.EditText")))
+        field.click()
+        field.text = "com.android.shell"
+        device.pressBack()
+        expect("notification_start")
+        val start = device.findObject(By.text(label("notification_start")))
+        val control = generateSequence(start) { it.parent }.firstOrNull { it.isClickable }
+        assertTrue("Denied access exposes an enabled start action", control == null || !control.isEnabled)
+        start.click()
+        expect("notification_idle")
+        expect("notification_access_denied")
+    }
+
+    @Test
+    fun cancelScheduledWork() {
+        openScheduleProbe()
+        expectSchedulePending()
+        tap("schedule_cancel")
+        expect("schedule_cancelled")
+        assertTrue("Cancelled job still pending", scheduler().getPendingJob(87013) == null)
+    }
+
+    @Test
+    fun inspectScheduledWork() {
+        openScheduleProbe()
+        expectSchedulePending()
+        val observed = By.text(label("schedule_observed"))
+        assertTrue("No natural scheduled callback in fixture", device.wait(Until.hasObject(observed), 90_000))
+    }
+
+    private fun openScheduleProbe() {
+        tap("diagnostics")
+        expect("schedule_unknown")
+        tap("schedule_start")
+    }
+
+    private fun scheduler(): JobScheduler = requireNotNull(context.getSystemService(JobScheduler::class.java))
+
+    private fun expectSchedulePending() {
+        val pending = By.text(label("schedule_pending"))
+        assertTrue(
+            "Pending state not visible; scheduler job present: ${scheduler().getPendingJob(87013) != null}",
+            device.wait(Until.hasObject(pending), 5_000),
+        )
+        assertTrue("Accepted job missing from Android scheduler", scheduler().getPendingJob(87013) != null)
+    }
+
+    private fun expectFlag(
+        name: String,
+        expected: Boolean,
+    ) {
+        val id = context.resources.getIdentifier("power_flag_value", "string", context.packageName)
+        assertTrue(id != 0)
+        expectText(context.getString(id, label(name), label(if (expected) "power_yes" else "power_no")))
     }
 }

@@ -14,6 +14,14 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import com.sl.uptivue.core.evidence.EvidenceFactory
+import com.sl.uptivue.data.network.AVAILABILITY_MIGRATION
+import com.sl.uptivue.data.network.AvailabilityContractRow
+import com.sl.uptivue.data.network.AvailabilityDao
+import com.sl.uptivue.data.network.AvailabilityObservationRow
+import com.sl.uptivue.data.network.STAGE_TRACE_MIGRATION
+import com.sl.uptivue.data.system.POWER_SNAPSHOT_MIGRATION
+import com.sl.uptivue.data.system.PowerSnapshotDao
+import com.sl.uptivue.data.system.PowerSnapshotRow
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -61,9 +69,27 @@ abstract class TestEvidenceDao {
     abstract suspend fun deleteTests()
 }
 
-@Database(entities = [TestEvidenceRow::class], version = 1, exportSchema = true)
+@Database(
+    entities = [
+        TestEvidenceRow::class,
+        AvailabilityContractRow::class,
+        AvailabilityObservationRow::class,
+        PowerSnapshotRow::class,
+        CallbackReceiptRow::class,
+    ],
+    version = 5,
+    exportSchema = true,
+)
 abstract class EvidenceDatabase : RoomDatabase() {
     abstract fun tests(): TestEvidenceDao
+
+    abstract fun availability(): AvailabilityDao
+
+    abstract fun powerSnapshots(): PowerSnapshotDao
+
+    abstract fun callbackReceipts(): CallbackReceiptDao
+
+    abstract fun timeline(): TimelineDao
 }
 
 @Module
@@ -76,11 +102,28 @@ object EvidenceModule {
     ): EvidenceDatabase =
         Room
             .databaseBuilder(context, EvidenceDatabase::class.java, "evidence.db")
-            .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
+            .addMigrations(
+                AVAILABILITY_MIGRATION,
+                STAGE_TRACE_MIGRATION,
+                POWER_SNAPSHOT_MIGRATION,
+                CALLBACK_RECEIPT_MIGRATION,
+            ).setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .build()
 
     @Provides
     fun dao(database: EvidenceDatabase): TestEvidenceDao = database.tests()
+
+    @Provides
+    fun availability(database: EvidenceDatabase): AvailabilityDao = database.availability()
+
+    @Provides
+    fun powerSnapshots(database: EvidenceDatabase): PowerSnapshotDao = database.powerSnapshots()
+
+    @Provides
+    fun callbackReceipts(database: EvidenceDatabase): CallbackReceiptDao = database.callbackReceipts()
+
+    @Provides
+    fun timeline(database: EvidenceDatabase): TimelineDao = database.timeline()
 }
 
 @Singleton
