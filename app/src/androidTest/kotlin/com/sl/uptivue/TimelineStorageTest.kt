@@ -108,7 +108,7 @@ class TimelineStorageTest {
                 val contractId = seedNetwork(database)
                 assertEquals(ReceiptSave.SAVED, database.callbackReceipts().record(callback(400)))
                 val timeline = database.timeline()
-                val all = timeline.rows("ALL").first()
+                val all = timeline.rows("ALL", "").first()
                 assertEquals(listOf("CALLBACK", "NETWORK", "POWER", "TEST"), all.map { it.kind })
                 assertEquals(listOf(400L, 300L, 200L, 100L), all.map { it.wallTimeMillis })
                 assertEquals(5L, all[0].numericValue)
@@ -116,14 +116,14 @@ class TimelineStorageTest {
                 assertEquals("UNAVAILABLE", all[1].contextGap)
                 assertNull(all[2].numericValue)
                 for (kind in all.map { it.kind }) {
-                    assertEquals(all.filter { it.kind == kind }, timeline.rows(kind).first())
+                    assertEquals(all.filter { it.kind == kind }, timeline.rows(kind, "").first())
                 }
                 database.callbackReceipts().deleteHistory()
                 database.availability().deleteContract(contractId)
-                assertEquals(listOf("POWER", "TEST"), timeline.rows("ALL").first().map { it.kind })
+                assertEquals(listOf("POWER", "TEST"), timeline.rows("ALL", "").first().map { it.kind })
                 database.powerSnapshots().deleteHistory()
                 database.tests().deleteTests()
-                assertTrue(timeline.rows("ALL").first().isEmpty())
+                assertTrue(timeline.rows("ALL", "").first().isEmpty())
             } finally {
                 database.close()
             }
@@ -137,7 +137,7 @@ class TimelineStorageTest {
                 val updates = Channel<List<String>>(Channel.CONFLATED)
                 val collector =
                     launch {
-                        database.timeline().rows("CALLBACK").collect { rows ->
+                        database.timeline().rows("CALLBACK", "").collect { rows ->
                             updates.send(rows.map { it.evidenceId })
                         }
                     }
@@ -169,7 +169,7 @@ class TimelineStorageTest {
                 assertEquals(ReceiptSave.SAVED, dao.record(oldest))
                 repeat(101) { assertEquals(ReceiptSave.SAVED, dao.record(callback(200))) }
                 val timeline = database.timeline()
-                assertTrue(timeline.rows("CALLBACK").first().none { it.evidenceId == oldest.evidenceId })
+                assertTrue(timeline.rows("CALLBACK", "").first().none { it.evidenceId == oldest.evidenceId })
                 assertEquals(
                     listOf(oldest.evidenceId),
                     timeline.rows("ALL", oldest.evidenceId.uppercase()).first().map { it.evidenceId },
@@ -194,7 +194,7 @@ class TimelineStorageTest {
             try {
                 val dao = database.callbackReceipts()
                 repeat(102) { assertEquals(ReceiptSave.SAVED, dao.record(callback(200))) }
-                val rows = database.timeline().rows("CALLBACK").first()
+                val rows = database.timeline().rows("CALLBACK", "").first()
                 assertEquals(101, rows.size)
                 assertEquals((102L downTo 2L).toList(), rows.map { it.sequence })
                 assertEquals(102, dao.history().size)

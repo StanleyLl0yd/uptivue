@@ -5,6 +5,7 @@ import androidx.room.Query
 import com.sl.uptivue.core.availability.ProbeOutcome
 import com.sl.uptivue.data.network.decodeStoredProbeOutcome
 import kotlinx.coroutines.flow.Flow
+import java.util.UUID
 import javax.inject.Inject
 
 internal const val TIMELINE_VISIBLE_LIMIT = 100
@@ -23,6 +24,9 @@ data class TimelineRow(
     val detail: String?,
     val contextGap: String?,
 )
+
+internal fun TimelineRow.canonicalEvidenceId(): String? =
+    runCatching { UUID.fromString(evidenceId).toString().takeIf { it == evidenceId } }.getOrNull()
 
 internal fun TimelineRow.networkOutcome(): ProbeOutcome? =
     if (kind != TimelineFilter.NETWORK.name) {
@@ -85,7 +89,7 @@ interface TimelineDao {
     )
     fun rows(
         filter: String,
-        search: String = "",
+        search: String,
     ): Flow<List<TimelineRow>>
 }
 

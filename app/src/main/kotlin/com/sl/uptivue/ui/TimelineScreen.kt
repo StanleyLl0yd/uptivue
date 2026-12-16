@@ -33,6 +33,7 @@ import com.sl.uptivue.data.TIMELINE_VISIBLE_LIMIT
 import com.sl.uptivue.data.TimelineFilter
 import com.sl.uptivue.data.TimelineRow
 import com.sl.uptivue.data.callbackOffset
+import com.sl.uptivue.data.canonicalEvidenceId
 import com.sl.uptivue.data.networkOutcome
 
 internal fun LazyListScope.timelineEntry(open: () -> Unit) {
@@ -197,7 +198,9 @@ private fun TimelineEntry(row: TimelineRow) {
     NetworkCard {
         Text(stringResource(row.title()), style = MaterialTheme.typography.titleMedium)
         Text(formatTime(row.wallTimeMillis))
-        SelectionContainer { Text(stringResource(R.string.timeline_evidence_id, row.evidenceId)) }
+        row.canonicalEvidenceId()?.let { id ->
+            SelectionContainer { Text(stringResource(R.string.timeline_evidence_id, id)) }
+        }
         when (row.kind) {
             "NETWORK" -> TimelineNetworkResult(row)
             "CALLBACK" -> TimelineCallbackResult(row)
