@@ -221,8 +221,12 @@ class Emulator:
         self.reveal("Retained point observation only; the interval was not observed.")
         self.tap_revealed("Find saved records")
         self.adb("shell", "input", "text", "TEST_RECORDED")
-        self.expect("TEST_RECORDED")
-        self.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        self.wait(
+            lambda root: any(node.get("class") == "android.widget.EditText" and
+                             node.get("text") == "TEST_RECORDED" for node in root.iter("node")
+                             if node.get("package") == APP),
+            "typed literal history search",
+        )
         self.tap_revealed("Search")
         self.reveal("Search applied: TEST_RECORDED")
         self.reveal("Showing records: 1")
