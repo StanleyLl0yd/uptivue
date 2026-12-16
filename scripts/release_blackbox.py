@@ -196,6 +196,8 @@ class Emulator:
         if self.adb("shell", "pm", "clear", APP).strip() != "Success":
             raise ValueError("Unable to initialize clean fixture")
         self.launch()
+        self.reveal("Monitoring integrity")
+        self.reveal("Synthetic storage tests: no saved point")
         self.tap("History")
         self.reveal("No test records.")
         self.tap("Diagnostics")
@@ -216,6 +218,17 @@ class Emulator:
         self.tap("History")
         self.reveal("One test record; no monitoring coverage.")
         print("PASS: synthetic record creation and visible history", flush=True)
+        self.tap("Overview")
+        self.reveal(
+            "retained synthetic point",
+            predicate=lambda root: any(
+                node.get("package") == APP and
+                node.get("text", "").startswith("Synthetic storage tests: last saved point at ")
+                for node in root.iter("node")
+            ),
+        )
+        self.reveal("Own scheduled-work callbacks: no saved point")
+        self.tap("History")
         self.tap_revealed("Open combined history")
         self.reveal("Showing records: 1")
         self.reveal("Retained point observation only; the interval was not observed.")
@@ -256,6 +269,8 @@ class Emulator:
         self.reveal("No test records.")
         self.stop()
         self.launch()
+        self.reveal("Synthetic storage tests: no saved point")
+        print("PASS: per-source retained point summary and deletion", flush=True)
         self.tap("History")
         self.reveal("No test records.")
         self.tap_revealed("Open combined history")
