@@ -24,7 +24,7 @@ jobs:
           import urllib.request
 
           base = "https://api.github.com/repos/StanleyLl0yd/uptivue"
-          expected = "a2feba8ee027918f829f782cdbea2a879f2d7ca0"
+          expected = "feb9b26c4fe66b2e5348bae210b1a935a4f7da77"
           ref = "refs/pull/25/merge"
           limit = 32 * 1024 * 1024
           def get(path, accept="application/vnd.github+json"):
