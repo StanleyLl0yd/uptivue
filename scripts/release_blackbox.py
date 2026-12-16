@@ -106,14 +106,28 @@ class Emulator:
 
     def wait(self, predicate, description, timeout=30):
         deadline = time.monotonic() + timeout
+        snapshot_failures = 0
+        valid_snapshots = 0
+        last_error = None
+        self.last_snapshot = None
         while time.monotonic() < deadline:
             try:
-                result = predicate(self.snapshot())
+                root = self.snapshot()
+                valid_snapshots += 1
+                result = predicate(root)
                 if result:
                     return result
-            except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ET.ParseError):
-                pass
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ET.ParseError) as error:
+                snapshot_failures += 1
+                last_error = type(error).__name__
             time.sleep(0.5)
+        print("UI observation summary:", {
+            "valid_snapshots": valid_snapshots,
+            "snapshot_failures": snapshot_failures,
+            "last_error_type": last_error,
+            "app_nodes": sum(1 for node in self.last_snapshot.iter("node")
+                             if node.get("package") == APP) if self.last_snapshot is not None else 0,
+        }, file=sys.stderr)
         if self.last_snapshot is not None:
             for node in self.last_snapshot.iter("node"):
                 if node.get("package") == APP:
@@ -178,7 +192,10 @@ class Emulator:
         if "Status: ok" not in report.splitlines():
             raise ValueError("Activity did not report successful launch")
         try:
-            self.expect("Monitoring coverage: unknown")
+            # A cold emulator can still be settling after boot. Require actual
+            # app UI evidence; never treat a successful am start as sufficient.
+            self.wait(lambda root: bool(find_nodes(root, "Monitoring coverage: unknown")),
+                      "Monitoring coverage: unknown", timeout=60)
         except ValueError:
             print("Guarded release launch report:", report.strip(), file=sys.stderr)
             print("App process present:", bool(self.adb("shell", "pidof", APP).strip()), file=sys.stderr)

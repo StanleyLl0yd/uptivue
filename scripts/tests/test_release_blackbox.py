@@ -1,3 +1,4 @@
+import subprocess
 import sys
 from pathlib import Path
 import unittest
@@ -78,6 +79,33 @@ class ReleaseBlackBoxTest(unittest.TestCase):
         )
         self.assertTrue(selected(root, "Dark"))
         self.assertFalse(selected(root, "Light"))
+
+    def test_launch_requires_visible_app_evidence(self):
+        emulator = object.__new__(Emulator)
+        emulator.adb = Mock(return_value="Status: ok\n")
+        emulator.wait = Mock(side_effect=ValueError("UI unavailable"))
+        with self.assertRaises(ValueError), patch("builtins.print"):
+            emulator.launch()
+        predicate, label = emulator.wait.call_args.args
+        self.assertEqual(label, "Monitoring coverage: unknown")
+        self.assertFalse(predicate(self.tree(
+            '<node package="com.other.app" text="Monitoring coverage: unknown"/>')))
+        self.assertTrue(predicate(self.tree(
+            '<node package="com.sl.uptivue" text="Monitoring coverage: unknown"/>')))
+        self.assertEqual(emulator.wait.call_args.kwargs["timeout"], 60)
+
+    def test_wait_reports_failed_snapshots_without_accepting_stale_state(self):
+        emulator = object.__new__(Emulator)
+        emulator.last_snapshot = self.tree(
+            '<node package="com.sl.uptivue" text="old"/>')
+        emulator.snapshot = Mock(side_effect=subprocess.TimeoutExpired("dump", 15))
+        with patch("release_blackbox.time.monotonic", side_effect=[0, 0, 31]), \
+                patch("release_blackbox.time.sleep"), patch("builtins.print") as report:
+            with self.assertRaises(ValueError):
+                emulator.wait(lambda root: True, "fresh evidence")
+        self.assertIsNone(emulator.last_snapshot)
+        self.assertEqual(report.call_args.args[1]["snapshot_failures"], 1)
+        self.assertEqual(report.call_args.args[1]["valid_snapshots"], 0)
 
     def test_never_operates_on_physical_device_or_local_session(self):
         with patch.dict("os.environ", {"GITHUB_ACTIONS": "true"}, clear=True):
