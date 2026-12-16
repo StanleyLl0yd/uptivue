@@ -36,8 +36,7 @@ internal fun notificationWindow(
         NotificationCheck.Waiting(
             source,
             now,
-            now + template.durationMillis,
-            now + template.deadlineMillis - 1,
+            template,
             scope,
         )
     }

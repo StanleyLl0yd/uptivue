@@ -71,7 +71,10 @@ private fun NotificationCard(
             Text(stringResource(R.string.notification_refresh))
         }
         NotificationSourceField(source, current, valid, updateSource)
-        NotificationTemplatePicker(template, current !is NotificationCheck.Waiting) { template = it }
+        NotificationTemplatePicker(
+            (current as? NotificationCheck.Waiting)?.template ?: template,
+            current !is NotificationCheck.Waiting,
+        ) { template = it }
         OutlinedButton(
             enabled = valid && access == ListenerAccess.CONNECTED && current !is NotificationCheck.Waiting,
             onClick = { NotificationObservation.start(context.applicationContext, source, template) },
@@ -186,6 +189,7 @@ private fun NotificationResult(check: NotificationCheck) {
         is NotificationCheck.Observed -> {
             Text(stringResource(R.string.notification_observed, check.source))
             Text(stringResource(R.string.notification_elapsed, check.elapsedMillis))
+            Text(stringResource(R.string.notification_evaluated_template, stringResource(check.template.title())))
             Text(
                 stringResource(
                     when (check.assessment?.outcome) {

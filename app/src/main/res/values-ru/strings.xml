@@ -242,6 +242,7 @@
     <string name="passive_network_not_read">Снимок сети ещё не считан.</string>
     <string name="passive_network_read_at">Время считывания: %1$s</string>
     <string name="notification_contract_template">Разовое ожидание</string>
+    <string name="notification_evaluated_template">Проверенное ожидание: %1$s</string>
     <string name="notification_template_standard">Первые 120 с, без допуска</string>
     <string name="notification_template_quick">Первые 30 с, затем допуск 15 с</string>
     <string name="notification_template_medium">Первые 60 с, затем допуск 30 с</string>

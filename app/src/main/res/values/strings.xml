@@ -242,6 +242,7 @@
     <string name="passive_network_not_read">Network snapshot not read.</string>
     <string name="passive_network_read_at">Read at: %1$s</string>
     <string name="notification_contract_template">One-off expectation</string>
+    <string name="notification_evaluated_template">Evaluated expectation: %1$s</string>
     <string name="notification_template_standard">First 120 s, no grace</string>
     <string name="notification_template_quick">First 30 s, then 15 s grace</string>
     <string name="notification_template_medium">First 60 s, then 30 s grace</string>

@@ -27,9 +27,19 @@ class NotificationObservationTest {
     fun onlyMatchingCallbackInsideWindowIsObserved() {
         assertEquals(waiting, observeNotificationPost(waiting, "com.other.app", 200))
         assertEquals(waiting, observeNotificationPost(waiting, null, 200))
-        val observed = NotificationCheck.Observed("com.example.source", 100)
+        val observed = NotificationCheck.Observed("com.example.source", 100, NotificationWindowTemplate.STANDARD)
         assertEquals(observed, observeNotificationPost(waiting, "com.example.source", 200))
         assertEquals(observed, observeNotificationPost(observed, "com.example.source", 300))
+    }
+
+    @Test
+    fun observationRetainsTheOriginalTemplate() {
+        val quick =
+            requireNotNull(notificationWindow(waiting.source, 100, NotificationWindowTemplate.QUICK, scope))
+        val observed = observeNotificationPost(quick, quick.source, 200) as NotificationCheck.Observed
+        assertEquals(NotificationWindowTemplate.QUICK, observed.template)
+        assertEquals(30_099L, quick.deadlineAt)
+        assertEquals(45_100L, quick.expiresAt)
     }
 
     @Test

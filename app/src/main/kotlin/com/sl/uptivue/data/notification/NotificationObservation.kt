@@ -28,14 +28,17 @@ internal sealed interface NotificationCheck {
     data class Waiting(
         val source: String,
         val startedAt: Long,
-        val expiresAt: Long,
-        val deadlineAt: Long,
+        val template: NotificationWindowTemplate,
         val scope: EventScope,
-    ) : NotificationCheck
+    ) : NotificationCheck {
+        val expiresAt: Long get() = startedAt + template.durationMillis
+        val deadlineAt: Long get() = startedAt + template.deadlineMillis - 1
+    }
 
     data class Observed(
         val source: String,
         val elapsedMillis: Long,
+        val template: NotificationWindowTemplate,
         val receipt: CallbackReceipt? = null,
         val assessment: WindowAssessment? = null,
     ) : NotificationCheck
@@ -64,7 +67,7 @@ internal fun observeNotificationPost(
 ): NotificationCheck {
     val current = expireCheck(check, now)
     if (current !is NotificationCheck.Waiting || current.source != source) return current
-    return NotificationCheck.Observed(current.source, now - current.startedAt)
+    return NotificationCheck.Observed(current.source, now - current.startedAt, current.template)
 }
 
 internal object NotificationObservation {
