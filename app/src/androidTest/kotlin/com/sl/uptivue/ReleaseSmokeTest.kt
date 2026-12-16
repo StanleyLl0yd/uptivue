@@ -93,9 +93,7 @@ class ReleaseSmokeTest {
         val root = requireNotNull(instrumentation.uiAutomation.rootInActiveWindow)
         val click = AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK.id
         val controls =
-            root
-                .findAccessibilityNodeInfosByText(text)
-                .filter { it.text?.toString() == text && it.isVisibleToUser }
+            visibleLabels(root, text)
                 .mapNotNull { node ->
                     generateSequence(node) { it.parent }
                         .takeWhile { it.packageName?.toString() == context.packageName }
@@ -109,6 +107,25 @@ class ReleaseSmokeTest {
         }
         assertTrue("Accessible action failed for $name", control.performAction(click))
         device.waitForIdle(1_000)
+    }
+
+    private fun visibleLabels(
+        root: AccessibilityNodeInfo,
+        text: String,
+    ): List<AccessibilityNodeInfo> {
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        val matches = mutableListOf<AccessibilityNodeInfo>()
+        queue.addLast(root)
+        while (queue.isNotEmpty()) {
+            val node = queue.removeFirst()
+            if (node.packageName?.toString() == context.packageName) {
+                if (node.isVisibleToUser && node.text?.toString() == text) matches += node
+                for (index in 0 until node.childCount) {
+                    node.getChild(index)?.let(queue::addLast)
+                }
+            }
+        }
+        return matches
     }
 
     private fun persistedCount(query: String): String =
