@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sl.uptivue.core.resource.MonitoringIntensity
 import com.sl.uptivue.data.EvidenceRepository
+import com.sl.uptivue.data.RetainedSourcePoint
 import com.sl.uptivue.data.SettingsRepository
 import com.sl.uptivue.data.TestEvidenceRow
 import com.sl.uptivue.data.ThemePreference
@@ -90,6 +91,12 @@ class EvidenceViewModel
         val settingsSaving = _settingsSaving.asStateFlow()
         private val _settingsWriteFailed = MutableStateFlow(false)
         val settingsWriteFailed = _settingsWriteFailed.asStateFlow()
+
+        val retainedSourcePoints: Flow<IntegrityHistoryState> =
+            timelineRepository.retainedSourcePoints
+                .map<List<RetainedSourcePoint>, IntegrityHistoryState> { IntegrityHistoryState.Ready(it) }
+                .onStart { emit(IntegrityHistoryState.Loading) }
+                .catch { emit(IntegrityHistoryState.Unavailable) }
 
         fun timeline(
             filter: TimelineFilter,

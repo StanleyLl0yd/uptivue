@@ -255,4 +255,17 @@
     <string name="timeline_search_clear">Очистить поиск</string>
     <string name="timeline_search_active">Активный поиск: %1$s</string>
     <string name="timeline_evidence_id">Идентификатор наблюдения: %1$s</string>
+    <string name="integrity_title">Целостность мониторинга</string>
+    <string name="integrity_limit">Последние сохранённые точки в порядке записи не подтверждают текущую надёжность или непрерывное наблюдение. Время зависит от часов устройства и их изменений.</string>
+    <string name="integrity_network">Собственные HTTPS-проверки</string>
+    <string name="integrity_power">Снимки энергопотребления</string>
+    <string name="integrity_notification">Выбранные события уведомлений</string>
+    <string name="integrity_schedule">События собственных запланированных задач</string>
+    <string name="integrity_test">Синтетические тесты хранилища</string>
+    <string name="integrity_last_point">%1$s: последняя сохранённая точка в %2$s</string>
+    <string name="integrity_no_point">%1$s: нет сохранённой точки</string>
+    <string name="integrity_unknown_time">%1$s: время сохранённой точки неизвестно</string>
+    <string name="integrity_unavailable">История источников недоступна.</string>
+    <string name="integrity_access_heading">Последнее известное состояние доступа и сеанса</string>
+    <string name="integrity_access_limit">Состояние доступа и сеанса не зависит от сохранённой истории. Непрерывное наблюдение не подтверждено.</string>
 </resources>

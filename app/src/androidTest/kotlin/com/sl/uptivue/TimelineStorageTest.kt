@@ -188,6 +188,43 @@ class TimelineStorageTest {
         }
 
     @Test
+    fun lastRetainedSourcePointsRespectInsertionOrderAndDeletion() =
+        runBlocking {
+            val database = Room.inMemoryDatabaseBuilder(context, EvidenceDatabase::class.java).build()
+            try {
+                val timeline = database.timeline()
+                assertEquals(5, timeline.retainedSourcePoints().first().size)
+                assertTrue(timeline.retainedSourcePoints().first().all { it.wallTimeMillis == null })
+                seedPoints(database)
+                val contract = seedNetwork(database)
+                val callbacks = database.callbackReceipts()
+                assertEquals(ReceiptSave.SAVED, callbacks.record(callback(400)))
+                assertEquals(ReceiptSave.SAVED, callbacks.record(callback(350)))
+                val notification = callback(450).copy(
+                    source = "SELECTED_NOTIFICATION_POST",
+                    referenceElapsedMillis = 10,
+                )
+                assertEquals(ReceiptSave.SAVED, callbacks.record(notification))
+                val points = timeline.retainedSourcePoints().first().associate { it.source to it.wallTimeMillis }
+                assertEquals(
+                    mapOf("NETWORK" to 300L, "POWER" to 200L, "NOTIFICATION" to 450L,
+                        "SCHEDULE" to 350L, "TEST" to 100L),
+                    points,
+                )
+                callbacks.deleteHistory()
+                database.availability().deleteContract(contract)
+                val remaining = timeline.retainedSourcePoints().first().associate { it.source to it.wallTimeMillis }
+                assertNull(remaining["NETWORK"])
+                assertNull(remaining["NOTIFICATION"])
+                assertNull(remaining["SCHEDULE"])
+                assertEquals(200L, remaining["POWER"])
+                assertEquals(100L, remaining["TEST"])
+            } finally {
+                database.close()
+            }
+        }
+
+    @Test
     fun displayBoundDoesNotDeleteOrReplaceRecords() =
         runBlocking {
             val database = Room.inMemoryDatabaseBuilder(context, EvidenceDatabase::class.java).build()

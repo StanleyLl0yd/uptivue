@@ -44,6 +44,7 @@ import com.sl.uptivue.ui.WriteState
 import com.sl.uptivue.ui.callbackHistory
 import com.sl.uptivue.ui.currentColorScheme
 import com.sl.uptivue.ui.intensityTitle
+import com.sl.uptivue.ui.integrityOverview
 import com.sl.uptivue.ui.networkContracts
 import com.sl.uptivue.ui.networkDiagnostics
 import com.sl.uptivue.ui.networkHistory
@@ -137,6 +138,7 @@ private fun Uptivue(
             } else {
                 if (destination == Destination.HISTORY) timelineEntry { timelineOpen = true }
                 destinationItems(destination, history, write, model, NetworkScreen(networkState, network))
+                if (destination == Destination.OVERVIEW) integrityOverview(model)
                 if (destination == Destination.DIAGNOSTICS) {
                     powerDiagnostics(powerState, power)
                     notificationDiagnostics(callbackState, callbacks, notificationSource) {

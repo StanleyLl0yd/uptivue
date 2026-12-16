@@ -255,4 +255,17 @@
     <string name="timeline_search_clear">Clear search</string>
     <string name="timeline_search_active">Search applied: %1$s</string>
     <string name="timeline_evidence_id">Evidence ID: %1$s</string>
+    <string name="integrity_title">Monitoring integrity</string>
+    <string name="integrity_limit">These are the last retained points by insertion order, not proof of current reliability or continuous coverage. Times use the device clock and may be affected by clock changes.</string>
+    <string name="integrity_network">Own HTTPS checks</string>
+    <string name="integrity_power">Power snapshots</string>
+    <string name="integrity_notification">Selected notification callbacks</string>
+    <string name="integrity_schedule">Own scheduled-work callbacks</string>
+    <string name="integrity_test">Synthetic storage tests</string>
+    <string name="integrity_last_point">%1$s: last saved point at %2$s</string>
+    <string name="integrity_no_point">%1$s: no saved point</string>
+    <string name="integrity_unknown_time">%1$s: saved point time unknown</string>
+    <string name="integrity_unavailable">Saved source history unavailable.</string>
+    <string name="integrity_access_heading">Last known access and session state</string>
+    <string name="integrity_access_limit">Access and session state are separate from saved history. No uninterrupted observation is established.</string>
 </resources>

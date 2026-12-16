@@ -48,8 +48,31 @@ internal fun TimelineRow.callbackOffset(): Long? =
         }
     }
 
+data class RetainedSourcePoint(
+    val source: String,
+    val wallTimeMillis: Long?,
+)
+
 @Dao
 interface TimelineDao {
+    @Query(
+        """
+        SELECT 'NETWORK' AS source, (SELECT completedWallMillis FROM availability_observation
+            ORDER BY sequence DESC LIMIT 1) AS wallTimeMillis
+        UNION ALL
+        SELECT 'POWER', (SELECT wallTimeMillis FROM power_snapshot ORDER BY sequence DESC LIMIT 1)
+        UNION ALL
+        SELECT 'NOTIFICATION', (SELECT wallTimeMillis FROM callback_receipt
+            WHERE source = 'SELECTED_NOTIFICATION_POST' ORDER BY sequence DESC LIMIT 1)
+        UNION ALL
+        SELECT 'SCHEDULE', (SELECT wallTimeMillis FROM callback_receipt
+            WHERE source = 'OWN_SCHEDULED_WORK' ORDER BY sequence DESC LIMIT 1)
+        UNION ALL
+        SELECT 'TEST', (SELECT wallTimeMillis FROM test_evidence ORDER BY sequence DESC LIMIT 1)
+        """,
+    )
+    fun retainedSourcePoints(): Flow<List<RetainedSourcePoint>>
+
     @Query(
         """
         SELECT kind, sequence, evidenceId, wallTimeMillis, outcome, numericValue, detail, contextGap
@@ -98,6 +121,8 @@ class TimelineRepository
     constructor(
         private val dao: TimelineDao,
     ) {
+        val retainedSourcePoints: Flow<List<RetainedSourcePoint>> = dao.retainedSourcePoints()
+
         fun rows(
             filter: TimelineFilter,
             search: String = "",
