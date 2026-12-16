@@ -26,11 +26,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sl.uptivue.R
 import com.sl.uptivue.core.availability.CoverageGap
-import com.sl.uptivue.core.availability.ProbeFailure
-import com.sl.uptivue.core.availability.ProbeOutcome
 import com.sl.uptivue.data.TIMELINE_VISIBLE_LIMIT
 import com.sl.uptivue.data.TimelineFilter
 import com.sl.uptivue.data.TimelineRow
+import com.sl.uptivue.data.callbackOffset
+import com.sl.uptivue.data.networkOutcome
 
 internal fun LazyListScope.timelineEntry(open: () -> Unit) {
     item("timeline-open") {
@@ -165,15 +165,7 @@ private fun TimelineEntry(row: TimelineRow) {
 @Suppress("FunctionNaming")
 @Composable
 private fun TimelineNetworkResult(row: TimelineRow) {
-    val result =
-        runCatching {
-            when (row.outcome) {
-                "HTTP" -> ProbeOutcome.HttpResponse(Math.toIntExact(requireNotNull(row.numericValue)))
-                "FAILURE" -> ProbeOutcome.Failed(ProbeFailure.valueOf(requireNotNull(row.detail)))
-                "UNKNOWN" -> ProbeOutcome.Unobserved(CoverageGap.valueOf(requireNotNull(row.detail)))
-                else -> null
-            }
-        }.getOrNull()
+    val result = row.networkOutcome()
     Text(result?.let { resultDescription(it) } ?: stringResource(R.string.network_unknown))
     if (row.contextGap != null) {
         val label =
@@ -192,7 +184,7 @@ private fun TimelineCallbackResult(row: TimelineRow) {
             "OWN_SCHEDULED_WORK" -> R.string.schedule_offset
             else -> null
         }
-    val value = row.numericValue
+    val value = row.callbackOffset()
     Text(
         if (label != null && value != null) {
             stringResource(label, value)

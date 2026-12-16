@@ -2,6 +2,8 @@ package com.sl.uptivue.data
 
 import androidx.room.Dao
 import androidx.room.Query
+import com.sl.uptivue.core.availability.ProbeOutcome
+import com.sl.uptivue.data.network.decodeStoredProbeOutcome
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
@@ -20,6 +22,26 @@ data class TimelineRow(
     val detail: String?,
     val contextGap: String?,
 )
+
+internal fun TimelineRow.networkOutcome(): ProbeOutcome? =
+    if (kind != TimelineFilter.NETWORK.name) {
+        null
+    } else {
+        runCatching {
+            decodeStoredProbeOutcome(outcome, numericValue?.let { Math.toIntExact(it) }, detail)
+        }.getOrNull()
+    }
+
+internal fun TimelineRow.callbackOffset(): Long? =
+    if (kind != TimelineFilter.CALLBACK.name || detail != null || contextGap != null) {
+        null
+    } else {
+        when (outcome) {
+            CallbackSource.SELECTED_NOTIFICATION_POST.name -> numericValue?.takeIf { it >= 0 }
+            CallbackSource.OWN_SCHEDULED_WORK.name -> numericValue
+            else -> null
+        }
+    }
 
 @Dao
 interface TimelineDao {

@@ -86,14 +86,7 @@ data class AvailabilityObservationRow(
     }
 
     fun evidence(): ProbeEvidence {
-        val outcome =
-            when (outcomeKind) {
-                "HTTP" -> ProbeOutcome.HttpResponse(requireNotNull(httpStatus))
-                "FAILURE" -> ProbeOutcome.Failed(ProbeFailure.valueOf(requireNotNull(detail)))
-                "UNKNOWN" -> ProbeOutcome.Unobserved(CoverageGap.valueOf(requireNotNull(detail)))
-                else -> error("Unsupported observation kind")
-            }
-        require(if (outcomeKind == "HTTP") detail == null else httpStatus == null)
+        val outcome = decodeStoredProbeOutcome(outcomeKind, httpStatus, detail)
         return ProbeEvidence(
             UUID.fromString(evidenceId),
             UUID.fromString(contractId),
@@ -150,6 +143,20 @@ data class AvailabilityObservationRow(
                 stageTrace = evidence.stages?.let(StageTraceCodec::encode),
             )
         }
+    }
+}
+
+internal fun decodeStoredProbeOutcome(
+    kind: String,
+    httpStatus: Int?,
+    detail: String?,
+): ProbeOutcome {
+    require(if (kind == "HTTP") detail == null else httpStatus == null)
+    return when (kind) {
+        "HTTP" -> ProbeOutcome.HttpResponse(requireNotNull(httpStatus))
+        "FAILURE" -> ProbeOutcome.Failed(ProbeFailure.valueOf(requireNotNull(detail)))
+        "UNKNOWN" -> ProbeOutcome.Unobserved(CoverageGap.valueOf(requireNotNull(detail)))
+        else -> error("Unsupported observation kind")
     }
 }
 
