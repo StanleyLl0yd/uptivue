@@ -102,9 +102,10 @@ class ReleaseSmokeTest {
                                 control.actionList.any { it.id == click }
                         }
                 }.distinct()
-        val control = requireNotNull(controls.singleOrNull()) {
-            "Expected one enabled accessible action for $name; found ${controls.size}"
-        }
+        val control =
+            requireNotNull(controls.singleOrNull()) {
+                "Expected one enabled accessible action for $name; found ${controls.size}"
+            }
         assertTrue("Accessible action failed for $name", control.performAction(click))
         device.waitForIdle(1_000)
     }
