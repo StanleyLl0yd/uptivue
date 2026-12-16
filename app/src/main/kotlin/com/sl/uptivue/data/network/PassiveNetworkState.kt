@@ -22,7 +22,7 @@ internal fun readPassiveNetwork(context: Context): PassiveNetworkState =
         if (manager == null) {
             PassiveNetworkState.Unavailable
         } else {
-            readDefaultCapabilities({ manager.activeNetwork }, { manager.getNetworkCapabilities(it) })
+            readDefaultCapabilities({ manager.activeNetwork }, { manager.getNetworkCapabilities(it)?.pathCapabilities() })
         }
     } catch (_: RuntimeException) {
         PassiveNetworkState.Unavailable
@@ -30,7 +30,7 @@ internal fun readPassiveNetwork(context: Context): PassiveNetworkState =
 
 internal fun <N : Any> readDefaultCapabilities(
     active: () -> N?,
-    capabilities: (N) -> NetworkCapabilities?,
+    capabilities: (N) -> PathCapabilities?,
 ): PassiveNetworkState {
     val first = active()
     val result = first?.let(capabilities)
@@ -38,7 +38,7 @@ internal fun <N : Any> readDefaultCapabilities(
         first != active() -> PassiveNetworkState.Unavailable
         first == null -> PassiveNetworkState.NoAccessibleDefault
         result == null -> PassiveNetworkState.Unavailable
-        else -> PassiveNetworkState.Observed(result.pathCapabilities())
+        else -> PassiveNetworkState.Observed(result)
     }
 }
 
