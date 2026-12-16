@@ -43,14 +43,18 @@ class ReleaseSmokeTest {
     private fun expectText(label: String) {
         val selector = By.text(label)
         if (device.wait(Until.hasObject(selector), 3_000)) return
-        val width = device.displayWidth
-        val height = device.displayHeight
         for (down in listOf(true, false)) {
-            repeat(12) {
-                val from = if (down) height * 3 / 4 else height / 3
-                val to = if (down) height / 3 else height * 3 / 4
-                device.swipe(width / 2, from, width / 2, to, 40)
-                device.waitForIdle(1_000)
+            repeat(16) {
+                val viewport = device.findObject(By.scrollable(true))?.visibleBounds
+                if (viewport != null && viewport.height() > 0 && viewport.width() > 0) {
+                    val x = viewport.left + viewport.width() * 4 / 5
+                    val upper = viewport.top + viewport.height() / 3
+                    val lower = viewport.top + viewport.height() * 3 / 4
+                    val from = if (down) lower else upper
+                    val to = if (down) upper else lower
+                    device.swipe(x, from, x, to, 70)
+                    device.waitForIdle(1_000)
+                }
                 if (device.wait(Until.hasObject(selector), 1_000)) return
             }
         }
@@ -65,10 +69,18 @@ class ReleaseSmokeTest {
                 "power_history_loaded",
                 "power_history_failed",
                 "power_history_deleted",
+                "schedule_unknown",
+                "schedule_pending",
+                "schedule_unavailable",
+                "schedule_observed",
+                "schedule_cancelled",
+                "notification_idle",
+                "notification_access_denied",
+                "notification_access_unknown",
             )
         val visibleStates = knownStates.filter { device.hasObject(By.text(label(it))) }
         assertTrue(
-            "Missing: $label; visible storage states: $visibleStates",
+            "Missing: $label; visible diagnostic states: $visibleStates; package: ${device.currentPackageName}",
             device.wait(Until.hasObject(selector), 3_000),
         )
     }
@@ -76,6 +88,7 @@ class ReleaseSmokeTest {
     private fun tap(name: String) {
         repeat(8) {
             expect(name)
+            device.waitForIdle(2_000)
             val node = device.findObject(By.text(label(name)))
             val control =
                 requireNotNull(
@@ -202,10 +215,13 @@ class ReleaseSmokeTest {
         expect("notification_access_denied")
         expect("notification_idle")
         expect("notification_source")
+        val source = "com.android.shell"
         val field = requireNotNull(device.findObject(By.clazz("android.widget.EditText")))
-        field.click()
-        field.text = "com.android.shell"
-        device.pressBack()
+        field.text = source
+        assertTrue(
+            "Synthetic source was not entered",
+            device.wait(Until.hasObject(By.clazz("android.widget.EditText").text(source)), 5_000),
+        )
         expect("notification_start")
         val start = device.findObject(By.text(label("notification_start")))
         val control = generateSequence(start) { it.parent }.firstOrNull { it.isClickable }
@@ -213,6 +229,7 @@ class ReleaseSmokeTest {
         start.click()
         expect("notification_idle")
         expect("notification_access_denied")
+        expectText(source)
     }
 
     @Test
@@ -242,9 +259,14 @@ class ReleaseSmokeTest {
 
     private fun expectSchedulePending() {
         val pending = By.text(label("schedule_pending"))
+        val visible = device.wait(Until.hasObject(pending), 5_000)
+        val jobPresent = scheduler().getPendingJob(87013) != null
+        val states =
+            listOf("schedule_unknown", "schedule_unavailable", "schedule_cancelled", "schedule_observed")
+                .filter { device.hasObject(By.text(label(it))) }
         assertTrue(
-            "Pending state not visible; scheduler job present: ${scheduler().getPendingJob(87013) != null}",
-            device.wait(Until.hasObject(pending), 5_000),
+            "Pending state not visible; scheduler job present: $jobPresent; visible states: $states",
+            visible,
         )
         assertTrue("Accepted job missing from Android scheduler", scheduler().getPendingJob(87013) != null)
     }
