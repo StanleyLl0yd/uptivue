@@ -69,6 +69,7 @@ def exercise(emulator, apk):
         reveal(WAITING)
         post(emulator, "uptivue-matching-callback")
         reveal(OBSERVED)
+        reveal("Callback observed within the expectation.")
         tap_revealed("Save callback evidence")
         reveal("Callback evidence saved.")
         if tap_bounds(emulator.snapshot(), "Callback evidence saved.") is not None:

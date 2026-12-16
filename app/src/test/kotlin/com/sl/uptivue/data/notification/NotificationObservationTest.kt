@@ -1,12 +1,16 @@
 package com.sl.uptivue.data.notification
 
+import com.sl.uptivue.core.contract.EventScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.UUID
 
 class NotificationObservationTest {
-    private val waiting = NotificationCheck.Waiting("com.example.source", 100, 120_100)
+    private val scope = EventScope(UUID(0, 1), 1, UUID(0, 2), UUID(0, 3))
+    private val waiting =
+        requireNotNull(notificationWindow("com.example.source", 100, NotificationWindowTemplate.STANDARD, scope))
 
     @Test
     fun acceptsOnlyBoundedPackageIdentifiers() {

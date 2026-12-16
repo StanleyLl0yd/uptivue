@@ -149,7 +149,7 @@
     <string name="power_snapshot_number">Снимок энергосбережения №%1$d</string>
     <string name="power_comparison_unknown">В двух последних снимках нет сопоставимых признаков. Интервал между снимками не наблюдался.</string>
     <string name="notification_title">Наблюдение за уведомлениями</string>
-    <string name="notification_limit">Android предоставляет широкий доступ к уведомлениям. Uptivue использует только идентификатор пакета при явной двухминутной проверке, останавливается после первого совпадающего события и не читает и не хранит сообщения, заголовки, ключи или содержимое уведомлений. Только обезличенная запись вызова сохраняется при явном сохранении. Событие не доказывает доставку с сервера или воспроизведение звука.</string>
+    <string name="notification_limit">Android предоставляет широкий доступ к уведомлениям. Uptivue использует только идентификатор пакета при явной проверке длительностью не более двух минут, останавливается после первого совпадающего события и не читает и не хранит сообщения, заголовки, ключи или содержимое уведомлений. Только обезличенная запись вызова сохраняется при явном сохранении. Событие не доказывает доставку с сервера или воспроизведение звука.</string>
     <string name="notification_settings">Открыть доступ к уведомлениям в Android</string>
     <string name="notification_settings_unavailable">Не удалось открыть настройки доступа к уведомлениям.</string>
     <string name="notification_refresh">Обновить состояние доступа</string>
@@ -241,4 +241,11 @@
     <string name="passive_network_read">Считать снимок сети</string>
     <string name="passive_network_not_read">Снимок сети ещё не считан.</string>
     <string name="passive_network_read_at">Время считывания: %1$s</string>
+    <string name="notification_contract_template">Разовое ожидание</string>
+    <string name="notification_template_standard">Первые 120 с, без допуска</string>
+    <string name="notification_template_quick">Первые 30 с, затем допуск 15 с</string>
+    <string name="notification_template_medium">Первые 60 с, затем допуск 30 с</string>
+    <string name="notification_contract_on_time">Событие наблюдалось вовремя.</string>
+    <string name="notification_contract_late">Событие наблюдалось в пределах допуска.</string>
+    <string name="notification_contract_unknown">Результат ожидания неизвестен.</string>
 </resources>

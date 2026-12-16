@@ -7,11 +7,14 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import androidx.annotation.MainThread
+import com.sl.uptivue.core.contract.EventScope
+import com.sl.uptivue.core.contract.WindowAssessment
 import com.sl.uptivue.data.CallbackReceipt
 import com.sl.uptivue.data.CallbackReceiptFactory
 import com.sl.uptivue.data.CallbackSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.UUID
 
 internal enum class ListenerAccess { UNKNOWN, DENIED, GRANTED_NOT_CONNECTED, CONNECTED }
 
@@ -26,17 +29,19 @@ internal sealed interface NotificationCheck {
         val source: String,
         val startedAt: Long,
         val expiresAt: Long,
+        val deadlineAt: Long,
+        val scope: EventScope,
     ) : NotificationCheck
 
     data class Observed(
         val source: String,
         val elapsedMillis: Long,
         val receipt: CallbackReceipt? = null,
+        val assessment: WindowAssessment? = null,
     ) : NotificationCheck
 }
 
 internal const val MAX_PACKAGE_LENGTH = 255
-private const val WINDOW_MILLIS = 120_000L
 private val packagePattern = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
 
 internal fun validNotificationSource(id: String) = id.length <= MAX_PACKAGE_LENGTH && packagePattern.matches(id)
@@ -105,14 +110,15 @@ internal object NotificationObservation {
     fun start(
         context: Context,
         source: String,
+        template: NotificationWindowTemplate = NotificationWindowTemplate.STANDARD,
     ) {
         refresh(context)
         if (check.value is NotificationCheck.Waiting || access.value != ListenerAccess.CONNECTED) return
-        if (!validNotificationSource(source)) return
-        val now = SystemClock.elapsedRealtime()
-        mutableCheck.value = NotificationCheck.Waiting(source, now, now + WINDOW_MILLIS)
+        val scope = EventScope(UUID.randomUUID(), 1, UUID.randomUUID(), CallbackReceiptFactory.sessionId)
+        val waiting = notificationWindow(source, SystemClock.elapsedRealtime(), template, scope) ?: return
+        mutableCheck.value = waiting
         handler.removeCallbacks(expiry)
-        handler.postDelayed(expiry, WINDOW_MILLIS)
+        handler.postDelayed(expiry, template.durationMillis)
     }
 
     @MainThread
@@ -146,16 +152,15 @@ internal object NotificationObservation {
             val observed = observeNotificationPost(check.value, source, now)
             mutableCheck.value =
                 if (observed is NotificationCheck.Observed) {
-                    observed.copy(
-                        receipt =
-                            CallbackReceiptFactory.capture(
-                                CallbackSource.SELECTED_NOTIFICATION_POST,
-                                System.currentTimeMillis(),
-                                pending.startedAt,
-                                pending.startedAt,
-                                now,
-                            ),
-                    )
+                    val receipt =
+                        CallbackReceiptFactory.capture(
+                            CallbackSource.SELECTED_NOTIFICATION_POST,
+                            System.currentTimeMillis(),
+                            pending.startedAt,
+                            pending.startedAt,
+                            now,
+                        )
+                    observed.copy(receipt = receipt, assessment = assessNotificationReceipt(pending, receipt))
                 } else {
                     observed
                 }

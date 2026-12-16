@@ -3,7 +3,10 @@ package com.sl.uptivue.ui
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -12,15 +15,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sl.uptivue.R
+import com.sl.uptivue.core.contract.WindowOutcome
 import com.sl.uptivue.data.notification.ListenerAccess
 import com.sl.uptivue.data.notification.MAX_PACKAGE_LENGTH
 import com.sl.uptivue.data.notification.NotificationCheck
 import com.sl.uptivue.data.notification.NotificationObservation
+import com.sl.uptivue.data.notification.NotificationWindowTemplate
 import com.sl.uptivue.data.notification.validNotificationSource
 
 internal fun LazyListScope.notificationDiagnostics(
@@ -53,6 +59,7 @@ private fun NotificationCard(
     val check by NotificationObservation.check.collectAsStateWithLifecycle()
     val current = check
     var settingsUnavailable by remember { mutableStateOf(false) }
+    var template by rememberSaveable { mutableStateOf(NotificationWindowTemplate.STANDARD) }
     val valid = validNotificationSource(source)
     NetworkCard {
         Text(stringResource(access.title()))
@@ -64,9 +71,10 @@ private fun NotificationCard(
             Text(stringResource(R.string.notification_refresh))
         }
         NotificationSourceField(source, current, valid, updateSource)
+        NotificationTemplatePicker(template, current !is NotificationCheck.Waiting) { template = it }
         OutlinedButton(
             enabled = valid && access == ListenerAccess.CONNECTED && current !is NotificationCheck.Waiting,
-            onClick = { NotificationObservation.start(context.applicationContext, source) },
+            onClick = { NotificationObservation.start(context.applicationContext, source, template) },
         ) {
             Text(stringResource(R.string.notification_start))
         }
@@ -84,6 +92,40 @@ private fun NotificationCard(
         }
     }
 }
+
+@Suppress("FunctionNaming")
+@Composable
+private fun NotificationTemplatePicker(
+    template: NotificationWindowTemplate,
+    enabled: Boolean,
+    select: (NotificationWindowTemplate) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Text(stringResource(R.string.notification_contract_template))
+    Box {
+        OutlinedButton(enabled = enabled, onClick = { expanded = true }) {
+            Text(stringResource(template.title()))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            NotificationWindowTemplate.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(option.title())) },
+                    onClick = {
+                        expanded = false
+                        select(option)
+                    },
+                )
+            }
+        }
+    }
+}
+
+private fun NotificationWindowTemplate.title(): Int =
+    when (this) {
+        NotificationWindowTemplate.STANDARD -> R.string.notification_template_standard
+        NotificationWindowTemplate.QUICK -> R.string.notification_template_quick
+        NotificationWindowTemplate.MEDIUM -> R.string.notification_template_medium
+    }
 
 private fun openNotificationSettings(context: Context): Boolean =
     try {
@@ -144,6 +186,15 @@ private fun NotificationResult(check: NotificationCheck) {
         is NotificationCheck.Observed -> {
             Text(stringResource(R.string.notification_observed, check.source))
             Text(stringResource(R.string.notification_elapsed, check.elapsedMillis))
+            Text(
+                stringResource(
+                    when (check.assessment?.outcome) {
+                        WindowOutcome.ON_TIME -> R.string.notification_contract_on_time
+                        WindowOutcome.LATE -> R.string.notification_contract_late
+                        else -> R.string.notification_contract_unknown
+                    },
+                ),
+            )
         }
     }
 }

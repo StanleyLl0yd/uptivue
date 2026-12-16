@@ -37,7 +37,7 @@ data class CallbackReceipt(
 }
 
 internal object CallbackReceiptFactory {
-    private val sessionId = UUID.randomUUID()
+    val sessionId = UUID.randomUUID()
 
     fun capture(
         source: CallbackSource,
