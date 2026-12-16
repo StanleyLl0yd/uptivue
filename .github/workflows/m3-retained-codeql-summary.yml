@@ -1,0 +1,92 @@
+name: M3 retained CodeQL diagnostic summary
+on:
+  push:
+    branches: [audit/m3-codeql-summary]
+permissions: {}
+jobs:
+  retained-analysis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      security-events: read
+    steps:
+      - name: Read exact retained analysis without exposing raw SARIF
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import collections
+          import json
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          base = "https://api.github.com/repos/StanleyLl0yd/uptivue"
+          expected = "a2feba8ee027918f829f782cdbea2a879f2d7ca0"
+          ref = "refs/pull/25/merge"
+          limit = 32 * 1024 * 1024
+          def get(path, accept="application/vnd.github+json"):
+              request = urllib.request.Request(base + path, headers={
+                  "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                  "Accept": accept, "X-GitHub-Api-Version": "2022-11-28",
+                  "User-Agent": "uptivue-retained-analysis-summary",
+              })
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      data = response.read(limit + 1)
+              except urllib.error.HTTPError as error:
+                  raise SystemExit("GitHub retained evidence request HTTP " + str(error.code)) from None
+              if len(data) > limit:
+                  raise SystemExit("Retained evidence exceeds bounded response limit")
+              return json.loads(data)
+
+          matches = []
+          for page in range(1, 6):
+              params = urllib.parse.urlencode({"ref": ref, "tool_name": "CodeQL", "per_page": 100, "page": page})
+              rows = get("/code-scanning/analyses?" + params)
+              if not isinstance(rows, list):
+                  raise SystemExit("Unexpected analysis inventory")
+              matches.extend(a for a in rows if a.get("commit_sha") == expected and a.get("ref") == ref)
+              if len(rows) < 100:
+                  break
+          if not matches:
+              raise SystemExit("Exact retained CodeQL analysis unavailable")
+          known_levels = {"error", "warning", "note", "none"}
+          def level(value):
+              return value if value in known_levels else "unspecified"
+          for analysis in matches:
+              analysis_id = analysis.get("id")
+              if not isinstance(analysis_id, int):
+                  raise SystemExit("Unexpected analysis identifier")
+              sarif = get("/code-scanning/analyses/" + str(analysis_id), "application/sarif+json")
+              runs = sarif.get("runs", [])
+              if not runs:
+                  raise SystemExit("Retained SARIF has no runs")
+              summaries = []
+              for run in runs:
+                  invocations = run.get("invocations", [])
+                  summaries.append({
+                      "results_by_level": dict(collections.Counter(level(result.get("level")) for result in run.get("results", []))),
+                      "execution_notifications_by_level": dict(collections.Counter(
+                          level(notification.get("level"))
+                          for invocation in invocations
+                          for notification in invocation.get("toolExecutionNotifications", [])
+                      )),
+                      "configuration_notifications_by_level": dict(collections.Counter(
+                          level(notification.get("level"))
+                          for invocation in invocations
+                          for notification in invocation.get("toolConfigurationNotifications", [])
+                      )),
+                      "invocations": len(invocations),
+                      "reported_execution_success": [invocation.get("executionSuccessful") is True for invocation in invocations],
+                  })
+              print(json.dumps({
+                  "analysis_id": analysis_id, "commit_sha": expected,
+                  "results_count": analysis.get("results_count"),
+                  "rules_count": analysis.get("rules_count"),
+                  "analysis_error_reported": bool(analysis.get("error")),
+                  "sarif_runs": summaries,
+              }, sort_keys=True))
+          PY
