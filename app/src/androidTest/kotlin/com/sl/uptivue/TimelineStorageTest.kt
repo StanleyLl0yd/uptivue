@@ -158,6 +158,62 @@ class TimelineStorageTest {
         }
 
     @Test
+    fun invalidRetainedCallbacksRemainVisibleWithoutOffsets() =
+        runBlocking {
+            val database = Room.inMemoryDatabaseBuilder(context, EvidenceDatabase::class.java).build()
+            try {
+                val dao = database.callbackReceipts()
+                val notification =
+                    callback(100).copy(
+                        source = "SELECTED_NOTIFICATION_POST",
+                        referenceElapsedMillis = 10,
+                        completedElapsedMillis = 15,
+                    )
+                val early = callback(200).copy(completedElapsedMillis = 15)
+                assertEquals(ReceiptSave.SAVED, dao.record(notification))
+                assertEquals(ReceiptSave.SAVED, dao.record(early))
+                val invalid =
+                    listOf(
+                        callback(300).copy(source = "SELECTED_NOTIFICATION_POST"),
+                        callback(301).copy(startedElapsedMillis = -1),
+                        callback(302).copy(referenceElapsedMillis = 9),
+                        callback(303).copy(completedElapsedMillis = 9),
+                        callback(304).copy(source = "INVALID"),
+                        callback(305).copy(evidenceId = "1-1-1-1-1"),
+                        callback(306).copy(sessionId = "1-1-1-1-1"),
+                    )
+                for (row in invalid) {
+                    assertTrue(runCatching { dao.record(row) }.isFailure)
+                    database.openHelper.writableDatabase.execSQL(
+                        "INSERT INTO callback_receipt (evidenceId, sessionId, source, wallTimeMillis, " +
+                            "startedElapsedMillis, referenceElapsedMillis, completedElapsedMillis) " +
+                            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        arrayOf(
+                            row.evidenceId,
+                            row.sessionId,
+                            row.source,
+                            row.wallTimeMillis,
+                            row.startedElapsedMillis,
+                            row.referenceElapsedMillis,
+                            row.completedElapsedMillis,
+                        ),
+                    )
+                }
+                val rows = database.timeline().rows("CALLBACK").first()
+                assertEquals(invalid.size + 2, rows.size)
+                val byId = rows.associateBy { it.evidenceId }
+                assertEquals(5L, byId.getValue(notification.evidenceId).numericValue)
+                assertEquals(-5L, byId.getValue(early.evidenceId).numericValue)
+                for (row in invalid) {
+                    assertNull(byId.getValue(row.evidenceId).numericValue)
+                }
+                assertEquals(rows, database.timeline().rows("ALL").first())
+            } finally {
+                database.close()
+            }
+        }
+
+    @Test
     fun displayBoundDoesNotDeleteOrReplaceRecords() =
         runBlocking {
             val database = Room.inMemoryDatabaseBuilder(context, EvidenceDatabase::class.java).build()

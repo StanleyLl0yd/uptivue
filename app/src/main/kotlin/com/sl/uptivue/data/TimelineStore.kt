@@ -9,6 +9,13 @@ import javax.inject.Inject
 
 internal const val TIMELINE_VISIBLE_LIMIT = 100
 private const val TIMELINE_QUERY_LIMIT = TIMELINE_VISIBLE_LIMIT + 1
+private const val CALLBACK_UUID_PATTERN =
+    "[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-" +
+        "[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-" +
+        "[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-" +
+        "[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-" +
+        "[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]" +
+        "[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]"
 
 enum class TimelineFilter { ALL, NETWORK, POWER, CALLBACK, TEST }
 
@@ -43,6 +50,7 @@ internal fun TimelineRow.callbackOffset(): Long? =
         }
     }
 
+// Keep the callback CASE consistent with CallbackReceiptRow.receipt() before deriving an offset.
 @Dao
 interface TimelineDao {
     @Query(
@@ -63,7 +71,22 @@ interface TimelineDao {
             FROM power_snapshot
             UNION ALL
             SELECT 'CALLBACK', sequence, evidenceId, wallTimeMillis, source,
-                completedElapsedMillis - referenceElapsedMillis, NULL, NULL
+                CASE
+                    WHEN typeof(startedElapsedMillis) = 'integer'
+                        AND typeof(referenceElapsedMillis) = 'integer'
+                        AND typeof(completedElapsedMillis) = 'integer'
+                        AND startedElapsedMillis >= 0
+                        AND referenceElapsedMillis >= startedElapsedMillis
+                        AND completedElapsedMillis >= startedElapsedMillis
+                        AND (source = 'OWN_SCHEDULED_WORK' OR
+                            (source = 'SELECTED_NOTIFICATION_POST' AND referenceElapsedMillis = startedElapsedMillis))
+                        AND typeof(evidenceId) = 'text' AND length(CAST(evidenceId AS BLOB)) = 36
+                        AND evidenceId GLOB '$CALLBACK_UUID_PATTERN'
+                        AND typeof(sessionId) = 'text' AND length(CAST(sessionId AS BLOB)) = 36
+                        AND sessionId GLOB '$CALLBACK_UUID_PATTERN'
+                    THEN completedElapsedMillis - referenceElapsedMillis
+                    ELSE NULL
+                END, NULL, NULL
             FROM callback_receipt
         )
         WHERE :filter = 'ALL' OR kind = :filter
