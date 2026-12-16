@@ -12,7 +12,7 @@ buildscript {
                 version { strictly("3.18.0") }
                 because("Evaluate verified scoped host-tool advisory remediation")
             }
-            add("classpath", "org.bouncycastle:bcpkix-jdk18on:1.85") {
+            add("classpath", "org.bouncycastle:bcpkix-jdk18on:1.87") {
                 version { strictly("1.85") }
                 because("Evaluate verified scoped host-tool advisory remediation")
             }
