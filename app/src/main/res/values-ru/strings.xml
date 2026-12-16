@@ -232,7 +232,7 @@
     <string name="timeline_callback">Сохранённые события</string>
     <string name="timeline_test">Локальные тесты</string>
     <string name="timeline_count">Показано записей: %1$d</string>
-    <string name="timeline_more">Есть другие сохранённые записи. Здесь показано до 100 последних записей выбранного типа; ничего не удалено.</string>
+    <string name="timeline_more">Есть другие сохранённые записи. Здесь показано до 100 последних подходящих записей; ничего не удалено.</string>
     <string name="timeline_empty">Нет сохранённых записей в этом представлении. Покрытие мониторинга неизвестно.</string>
     <string name="timeline_unavailable">Общая история недоступна. Текущие результаты неизвестны.</string>
     <string name="timeline_point">Только сохранённое точечное наблюдение; интервал не наблюдался.</string>
@@ -249,4 +249,10 @@
     <string name="notification_contract_on_time">Событие наблюдалось вовремя.</string>
     <string name="notification_contract_late">Событие наблюдалось в пределах допуска.</string>
     <string name="notification_contract_unknown">Результат ожидания неизвестен.</string>
+    <string name="timeline_search">Поиск сохранённых записей</string>
+    <string name="timeline_search_hint">Поиск по идентификатору, точному HTTP-статусу (503) или коду диагностики (TLS, CANCELLED). Поиск только по сохранённым метаданным.</string>
+    <string name="timeline_search_apply">Найти</string>
+    <string name="timeline_search_clear">Очистить поиск</string>
+    <string name="timeline_search_active">Активный поиск: %1$s</string>
+    <string name="timeline_evidence_id">Идентификатор наблюдения: %1$s</string>
 </resources>

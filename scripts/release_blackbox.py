@@ -219,14 +219,27 @@ class Emulator:
         self.tap_revealed("Open combined history")
         self.reveal("Showing records: 1")
         self.reveal("Retained point observation only; the interval was not observed.")
+        self.tap_revealed("Find saved records")
+        self.adb("shell", "input", "text", "TEST_RECORDED")
+        self.wait(
+            lambda root: any(node.get("class") == "android.widget.EditText" and
+                             node.get("text") == "TEST_RECORDED" for node in root.iter("node")
+                             if node.get("package") == APP),
+            "typed literal history search",
+        )
+        self.tap_revealed("Search")
+        self.reveal("Search applied: TEST_RECORDED")
+        self.reveal("Showing records: 1")
         self.tap_revealed("Network checks")
         self.reveal("Showing records: 0")
         self.reveal("No saved records in this view. Monitoring coverage remains unknown.")
         self.tap_revealed("All sources")
         self.reveal("Showing records: 1")
+        self.tap_revealed("Clear search")
+        self.reveal("Showing records: 1")
         self.tap_revealed("Back to detailed history")
         self.reveal("One test record; no monitoring coverage.")
-        print("PASS: optimized combined history, point evidence and source filtering", flush=True)
+        print("PASS: optimized combined history, point evidence, literal search and source filtering", flush=True)
         self.tap("Settings")
         self.expect("Appearance")
         self.tap("Dark")

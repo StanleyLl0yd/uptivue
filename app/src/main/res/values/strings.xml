@@ -249,4 +249,10 @@
     <string name="notification_contract_on_time">Callback observed within the expectation.</string>
     <string name="notification_contract_late">Callback observed during the grace period.</string>
     <string name="notification_contract_unknown">Expectation outcome unknown.</string>
+    <string name="timeline_search">Find saved records</string>
+    <string name="timeline_search_hint">Search retained evidence by ID, exact HTTP status (503), or diagnostic code (TLS, CANCELLED). Only stored metadata is searched.</string>
+    <string name="timeline_search_apply">Search</string>
+    <string name="timeline_search_clear">Clear search</string>
+    <string name="timeline_search_active">Search applied: %1$s</string>
+    <string name="timeline_evidence_id">Evidence ID: %1$s</string>
 </resources>
