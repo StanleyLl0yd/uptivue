@@ -75,4 +75,4 @@ jobs:
           queries: security-extended
       - name: Compile release sources for analysis
         run: ./gradlew --no-daemon --dependency-verification=strict clean :app:compileReleaseKotlin :app:compileReleaseJavaWithJavac --no-build-cache --rerun-tasks --info
-      - uses: github/codeql-action/analyze@cdf488f595d80d6e07e03d4674febd5ab45fa938
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3
