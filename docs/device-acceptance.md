@@ -1,6 +1,6 @@
 # Private physical-device acceptance
 
-No CI-only or debug APK may be installed on an owner device. Use only the verified existing permanent app-signing identity under ADR-0007. Independent review, protected integration and actual required CI on main must be complete before these commands are used for owner acceptance. This procedure is private acceptance, not distribution.
+No CI-only or debug APK may be installed on an owner device. Use only the verified existing permanent app-signing identity under ADR-0007. Applicable independent review of production signing boundaries and critical signing mechanisms, protected integration and actual required CI on main must be complete before these commands are used for owner acceptance. This procedure is private acceptance, not distribution.
 
 ## 1. Prepare unsigned release inputs
 

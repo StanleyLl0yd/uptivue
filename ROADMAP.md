@@ -1,8 +1,8 @@
 # Roadmap
 
-Approved development strategy: Product-First, Expectation-Driven, Evidence-Based, Resource-Efficient, Security-by-Design, Autonomous, Release-Oriented Development.
+Approved development strategy: Product-First, Expectation-Driven, Evidence-Based, Resource-Efficient, Risk-Based Security, Autonomous, Release-Oriented Development.
 
-Current milestone: **M1 — Engineering Foundation (in progress)**. The roadmap is the delivery sequence for the complete approved scope in FEATURES.md and USER_SCENARIOS.md. M1 implementation is authorized and active; all subsequent milestones remain pending. This document does not itself authorize implementation, release publication or payment activation.
+Current milestone: **M1 — Engineering Foundation (in progress)**. The roadmap is the delivery sequence for the complete approved scope in FEATURES.md and USER_SCENARIOS.md. M1 engineering foundation integration is active; M2/M3 implementation and technical validation proceed in parallel. M1–M8 implementation is owner-authorized; milestone completion still requires applicable exit evidence. This document does not itself authorize implementation, release publication or payment activation.
 
 ## Milestone overview
 
@@ -38,7 +38,7 @@ Exit met: mandatory bootstrap decisions accepted; implementation authorized on 2
 - Bootstrap a minimal installable app with applicationId and namespace com.sl.uptivue using the approved Kotlin-first stack, Compose/Material 3, Hilt/KSP, Room, Proto DataStore and independent analytical core; choose practical module boundaries.
 - Establish design tokens, light/dark/system themes, five-destination navigation, natural EN/RU localization, canonical U-Signal adaptive/themed icon; no fake diagnostic data presented as real.
 - Implement minimal typed local evidence persistence, provenance, coverage representation and basic history display. Test schema/migration and failure behavior.
-- Establish reproducible build controls, dependency verification, pinned actions, CI tests and static analysis on GitHub Actions; configure required checks after successful runs. Preserve least privilege, protected integration and Independent AI Security Review (ADR-0008).
+- Establish reproducible build controls, dependency verification, pinned actions, CI tests and static analysis on GitHub Actions; configure required checks after successful runs. Preserve least privilege, protected integration and proportionate risk-based review under ADR-0008, with mandatory separate review for material security changes.
 
 Exit: reproducible build path established; app builds, installs, launches and stores/displays clearly labeled test observations using release configuration; actual owner-device acceptance requires the permanent signing identity; relevant tests pass; actual protected PR/CI integration verified. Record environment and evidence. No claim of full diagnostic readiness.
 
@@ -94,7 +94,7 @@ Close approved scope and release blockers. Apply TESTING.md, PERFORMANCE.md, COM
 - Compatibility: emulator and physical evidence for APIs 33–37; risk-oriented OEM matrix, ARM64/x86-64, 4 KB/16 KB compatibility including transitive native libraries and AAB-derived APKs; GMS independence.
 - Physical performance and energy: defined representative workloads, baseline/control, measured variability and applicable resource budgets.
 - Stability: 1h/24h/72h/7d/30d evidence; 30-day stability evidence mandatory before first stable release. Begin long-running testing as early as useful in M2–M6; reuse only demonstrably applicable evidence for the actual candidate, retest affected behavior after changes.
-- Full repository-wide audit and full security audit; privacy, dependencies/licenses, performance/architecture and release audits as required. Remediate all blockers; Independent AI Security Review (ADR-0008) for security-affecting changes; no self-approval. Full audits remain repository-wide.
+- Full repository-wide audit and full security audit; privacy, dependencies/licenses, performance/architecture and release audits as required. Remediate all blockers; Risk-based security review (ADR-0008); mandatory separate independent review for material threat-model changes, critical security mechanisms, production signing boundaries and first stable acceptance; no self-approval where independence is required. Full audits remain repository-wide.
 - Production branding, UX, accessibility, localized texts, privacy disclosures, user terms, signing identity, store materials and compliant distribution. Signed AAB primary, APK secondary; mapping, SHA-256, SBOM, attestations/provenance, signature and certificate verification.
 
 Exit: all mandatory applicable gates satisfied with commit/artifact-linked evidence, findings closed and protected integration/post-merge verification complete. Actual physical-device, independent review, signing and store-access blockers cannot be replaced with emulation or assertions. Candidate status is not authorization to publish.
